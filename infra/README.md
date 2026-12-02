@@ -270,6 +270,42 @@ migraciones.
 > SCRAM guarda un hash con salt propio por rol, así que dos contraseñas iguales
 > producen verificadores distintos. Esa garantía depende de qué valores se inyectan.
 
+### 2c. Runtime de embeddings del índice de ayuda
+
+El índice de ayuda del asistente necesita un modelo de embeddings (`BAAI/bge-m3`, 1024
+dimensiones). Corre en su propio contenedor, **una instancia por host**, definido en
+[`compose/compose.embeddings.yml`](compose/compose.embeddings.yml): Text Embeddings
+Inference `cpu-1.10` fijada por digest, con la revisión del modelo fijada en el comando
+(el runtime no la informa).
+
+```bash
+docker compose -p embeddings -f infra/compose/compose.embeddings.yml up -d
+docker inspect -f '{{.State.Health.Status}}' arsdocendi-embeddings   # -> healthy
+docker port arsdocendi-embeddings                                    # -> (vacío)
+```
+
+- **Sólo CPU, nunca en el Ollama compartido ni en la GPU**: la 5070 ya está ocupada por el
+  modelo de chat. El compose no declara `gpus`, `devices` ni `runtime` y deja
+  `CUDA_VISIBLE_DEVICES` vacío; `infra/tests/embeddings.test.mjs` falla si eso cambia.
+- **RAM**: `--max-batch-tokens 2048` es obligatorio. Sin él `bge-m3` residente ronda los
+  10 GiB; con él, unos 3,1 GiB, con vectores idénticos y arranque en caliente de unos 9 s
+  (medido en el spike). El compose limita el contenedor a **4 GiB**
+  (`mem_limit`/`memswap_limit`) y a `EMBEDDINGS_LIMITE_CPU` CPUs (4 por defecto). Antes de
+  arrancarlo, verificar en cada host que hay esa RAM libre además de PostgreSQL y los
+  backends.
+- **Acceso sólo interno**: no publica ningún puerto. Vive en la red `arsdocendi-datos` y los
+  backends lo alcanzan como `http://arsdocendi-embeddings:80`; `compose.base.yml` se lo
+  entrega con `Asistente__Ayuda__UrlDeEmbeddings` (override: `ASISTENTE_URL_EMBEDDINGS`;
+  definida y vacía significa runtime ausente, y el carril de ayuda se omite).
+- **Primer arranque**: descarga los pesos (unos 2,2 GB) al volumen `arsdocendi-embeddings-hf`;
+  tarda unos 3 minutos y el healthcheck espera hasta 5. Los siguientes arrancan en segundos.
+  El host necesita salida a `huggingface.co` sólo en ese primer arranque.
+- **Verificación**: `GET /health` responde 200 al estar listo y `GET /info` informa
+  `model_id: BAAI/bge-m3`. La memoria residente se mira con `docker stats --no-stream
+arsdocendi-embeddings`.
+- **Cambiar modelo o revisión** obliga a reindexar la ayuda; no se hace sobre un host en uso
+  sin ese plan. Detenerlo es seguro: el carril de ayuda se omite mientras no responda.
+
 ## 3. Traefik (reverse proxy interno)
 
 Rutea el túnel hacia el contenedor de cada ambiente leyendo sus labels vía el

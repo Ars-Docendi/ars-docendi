@@ -92,6 +92,10 @@ services:
       Almacenamiento__ClamAvPort: ${ALMACENAMIENTO_CLAMAV_PORT:-3310}
       # Inferencia (Ollama): vacía = deshabilitada. Los workflows la toman del entorno
       # del proceso, no del .env temporal; prod usa la red local y no lleva Service Token.
+      # Runtime de embeddings del índice de ayuda (compose.embeddings.yml): una instancia
+      # por host en la red arsdocendi-datos. Vacía = runtime ausente: el carril de ayuda
+      # se omite y el turno sigue como si no existiera.
+      Asistente__Ayuda__UrlDeEmbeddings: ${ASISTENTE_URL_EMBEDDINGS-http://arsdocendi-embeddings:80}
       Inferencia__Url: ${INFERENCIA_URL:-}
       Inferencia__Usuario: ${INFERENCIA_USUARIO:-}
       Inferencia__Contrasena: ${INFERENCIA_CONTRASENA:-}

@@ -87,11 +87,12 @@ Docs in this commit: `infra/README.md`, `docs/operations/migrations-persistence.
 
 Docs in this commit: `infra/README.md`.
 
-- [ ] 3.1 Create `infra/compose/compose.embeddings.yml`: TEI image tag cpu-1.10 pinned by digest (recorded by the spike), container `arsdocendi-embeddings`, internal network only, no published port, no gpus, devices or runtime, `CUDA_VISIBLE_DEVICES` empty, named weights volume, command with the model id, the pinned Hugging Face revision (look it up at apply) and `--max-batch-tokens 2048`, memory limit 4 GiB, a CPU limit, healthcheck on the health route.
-- [ ] 3.2 Create `infra/tests/embeddings.test.mjs`: image pinned by digest, `--max-batch-tokens 2048` present, no `gpus`, `devices` or `runtime`. Spec: asistente-indice-de-ayuda «The embedding model runs on CPU and is never loaded in the shared Ollama».
-- [ ] 3.3 Read `infra/Makefile` (read-only) and add the start target and the backend environment key for the embeddings URL to `infra/compose/compose.base.yml`, mirroring how the LLM compose files are started.
-- [ ] 3.4 Docs: runtime, RAM, internal-only access and start procedure in `infra/README.md`.
-- [ ] 3.5 Verify: `node --test infra/tests/*.test.mjs`, `pnpm format:check`, and start the container locally and call its health route.
+- [x] 3.1 Create `infra/compose/compose.embeddings.yml`: TEI image tag cpu-1.10 pinned by digest (recorded by the spike), container `arsdocendi-embeddings`, internal network only, no published port, no gpus, devices or runtime, `CUDA_VISIBLE_DEVICES` empty, named weights volume, command with the model id, the pinned Hugging Face revision (look it up at apply) and `--max-batch-tokens 2048`, memory limit 4 GiB, a CPU limit, healthcheck on the health route.
+- [x] 3.2 Create `infra/tests/embeddings.test.mjs`: image pinned by digest, `--max-batch-tokens 2048` present, no `gpus`, `devices` or `runtime`. Spec: asistente-indice-de-ayuda «The embedding model runs on CPU and is never loaded in the shared Ollama».
+- [x] 3.3 Read `infra/Makefile` (read-only) and add the start target and the backend environment key for the embeddings URL to `infra/compose/compose.base.yml`, mirroring how the LLM compose files are started.
+  - Applied: the Makefile has no LLM target (it is per environment and requires `AMBIENTE`), and the LLM compose is started by the command in its header. The embeddings compose does the same, so no Makefile target was added; the key is `Asistente__Ayuda__UrlDeEmbeddings` in `compose.base.yml`.
+- [x] 3.4 Docs: runtime, RAM, internal-only access and start procedure in `infra/README.md`.
+- [x] 3.5 Verify: `node --test infra/tests/*.test.mjs`, `pnpm format:check`, and start the container locally and call its health route.
 
 ## 4. Commit 3: Schema 013 and migrator registration
 
