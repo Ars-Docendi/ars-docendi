@@ -273,8 +273,6 @@ public sealed class CapacidadesTests(PostgresFixture postgres)
     [Fact]
     public async Task La_meta_pregunta_dice_que_las_preguntas_de_como_se_hace_se_responden_con_articulos()
     {
-        // asistente-capacidades: the answer says the actor can ask how-to questions and get help
-        // articles, with no flag and still at zero model calls.
         await SembrarAsync();
         var banco = Banco();
 

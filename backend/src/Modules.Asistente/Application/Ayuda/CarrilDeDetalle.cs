@@ -8,16 +8,12 @@ namespace Modules.Asistente.Application;
 /// <summary>How a «Más detalle» request ended.</summary>
 internal enum DesenlaceDelCarrilDeDetalle
 {
-    /// <summary>Not served: never listed here, the thread expired, or the actor lost visibility. No call was made.</summary>
     NoDisponible,
 
-    /// <summary>The model wrote prose from the article.</summary>
     Detalle,
 
-    /// <summary>The model said the article does not answer, or its output could not be used.</summary>
     SinRespuesta,
 
-    /// <summary>The call failed; the turn is degraded service.</summary>
     Degradado,
 }
 
@@ -34,16 +30,10 @@ internal sealed record ResultadoDelCarrilDeDetalle(
 }
 
 /// <summary>
-/// The «Más detalle» lane (design D9): one chat-model call grounded only on the article the user
-/// chose. The request is served only for an article this thread listed, and visibility is checked
-/// again now with the permissions identity holds today. Everything that cannot be served ends in
-/// the same answer with no call, so the response never tells the requester whether the article
-/// exists.
+/// The «Más detalle» lane (design D9): one chat-model call grounded only on the article the user chose.
+/// The request is served only for an article this thread listed, and visibility is checked again now
+/// with the permissions identity holds today.
 /// </summary>
-/// <remarks>
-/// Public only because <see cref="CapaConversacional"/> is: every member is internal, and it is
-/// registered through a factory because the container does not see internal constructors.
-/// </remarks>
 public sealed class CarrilDeDetalle
 {
     private readonly IProveedorDeModelo modelo;
@@ -198,7 +188,7 @@ public sealed class CarrilDeDetalle
 
     /// <summary>
     /// The user message: the original question (never the button label) and the article rendered as
-    /// plain text. Nothing else is in the grounding.
+    /// plain text.
     /// </summary>
     internal static string ArmarMensaje(string pregunta, string articuloRenderizado) =>
         $"Pregunta del usuario:\n{pregunta}\n\nArtículo del Centro de ayuda:\n\n{articuloRenderizado}";

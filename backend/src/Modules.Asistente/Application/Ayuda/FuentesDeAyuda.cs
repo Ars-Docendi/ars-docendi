@@ -33,18 +33,14 @@ internal sealed class FuentesDeAyuda
     /// <summary>The calibration list. Throws <see cref="InvalidOperationException"/> when malformed.</summary>
     public CalibracionDeAyuda Calibracion => _calibracion.Value;
 
-    /// <summary>Every fragment of the snapshot under the current chunk rule.</summary>
     public IReadOnlyList<FragmentoDeAyuda> Fragmentos => _indices.Value.Fragmentos;
 
-    /// <summary>The fragment with this id, or null.</summary>
     public FragmentoDeAyuda? Fragmento(string id) =>
         _indices.Value.PorId.GetValueOrDefault(id);
 
-    /// <summary>The article with this public reference <c>modulo/articulo</c>, or null.</summary>
     public ArticuloDeAyuda? Articulo(string referencia) =>
         _indices.Value.Articulos.GetValueOrDefault(referencia);
 
-    /// <summary>The module with this slug, or null.</summary>
     public ModuloDeAyuda? Modulo(string slug) =>
         _indices.Value.Modulos.GetValueOrDefault(slug);
 

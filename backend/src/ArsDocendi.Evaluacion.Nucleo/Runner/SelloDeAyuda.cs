@@ -8,15 +8,13 @@ using Modules.Asistente.Application;
 namespace ArsDocendi.Evaluacion.Nucleo.Runner;
 
 /// <summary>
-/// The seal of the help axis, with the same three-hash scheme as the SQL axes
-/// (<see cref="SelloDeIdentidad"/>): the prefix hashes everything that decides what the lane does
-/// (embedding model and revision, dimension, both prefixes, chunk rule, abstention floor) and the
-/// «Más detalle» instructions; the dataset hashes <c>ayuda.json</c>; the fixture slot holds the
-/// snapshot fingerprint. The four SQL axes are sealed by other inputs and are not touched.
+/// The seal of the help axis, with the same three-hash scheme as the SQL axes (<see
+/// cref="SelloDeIdentidad"/>): the prefix hashes everything that decides what the lane does (embedding
+/// model and revision, dimension, both prefixes, chunk rule, abstention floor) and the «Más detalle»
+/// instructions; the dataset hashes <c>ayuda.json</c>; the fixture slot holds the snapshot fingerprint.
 /// </summary>
 public static class SelloDeAyuda
 {
-    /// <summary>The seal for a run with this configuration and floor.</summary>
     internal static SelloDeIdentidad Calcular(
         DatasetDeAyuda dataset, SnapshotDeAyuda snapshot, OpcionesDeAyuda opciones, double piso)
     {
@@ -49,7 +47,6 @@ public static class SelloDeAyuda
         return Sha256(canonico);
     }
 
-    /// <summary>SHA-256 of the «Más detalle» system message.</summary>
     internal static string HuellaDeLasInstrucciones() => Sha256(InstruccionesDelDetalle.Texto);
 
     /// <summary>

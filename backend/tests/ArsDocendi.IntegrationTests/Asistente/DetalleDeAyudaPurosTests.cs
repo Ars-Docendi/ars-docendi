@@ -6,17 +6,12 @@ using Modules.Asistente.Infrastructure;
 
 namespace ArsDocendi.IntegrationTests.Asistente;
 
-/// <summary>
-/// The pure guarantees behind «Más detalle» (design D9/D11): the sealed instructions do not drift, the
-/// model is grounded on the whole article as text, a refusal is recognised however it is worded, and
-/// no article can silently outgrow the model's context.
-/// </summary>
+/// <summary>The pure guarantees behind «Más detalle»</summary>
 public sealed class DetalleDeAyudaPurosTests
 {
     /// <summary>
-    /// SHA-256 of the spike's run-C instructions with the file's final newline trimmed, which is how
-    /// the spike sent them (the untrimmed file hashes to 667e0ba3…3678). The faithfulness the spike
-    /// measured, and the help axis seals, belong to exactly these bytes.
+    /// SHA-256 of the spike's run-C instructions with the file's final newline trimmed, which is how the
+    /// spike sent them (the untrimmed file hashes to 667e0ba3…3678).
     /// </summary>
     private const string HuellaDeLasInstrucciones = "ad561b32059fa5ef0b25a06dcdd14774da2f4a903c9681a02eba77d42bfe15ec";
 
@@ -70,8 +65,6 @@ public sealed class DetalleDeAyudaPurosTests
                 Assert.Contains($"- {vineta.Termino}: {vineta.Descripcion}", texto);
             }
 
-            // The first spike run rendered notes as dictionaries and one answer degraded: no record
-            // or collection ever reaches the prompt.
             Assert.DoesNotContain("NotaDeAyuda", texto);
             Assert.DoesNotContain("VinetaDeAyuda", texto);
             Assert.DoesNotContain("KeyValuePair", texto);

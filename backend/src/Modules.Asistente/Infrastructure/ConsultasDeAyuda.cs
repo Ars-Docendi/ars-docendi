@@ -6,21 +6,17 @@ using NpgsqlTypes;
 namespace Modules.Asistente.Infrastructure;
 
 /// <summary>
-/// The retrieval query of the help lane (design D4/D6). One statement over the active generation:
-/// the permission predicate is part of the WHERE, so it filters BEFORE ranking and a hidden article
-/// never competes for a position; then the best fragment of each article, the floor, and the top
-/// few. It opens the owner connection because the <c>asistente</c> schema is denied to both
-/// read-only roles.
+/// The retrieval query of the help lane (design D4/D6). One statement over the active generation: the
+/// permission predicate is part of the WHERE, so it filters BEFORE ranking and a hidden article never
+/// competes for a position; then the best fragment of each article, the floor, and the top few.
 /// </summary>
 internal sealed class ConsultasDeAyuda(CadenaDuena cadena) : IConsultasDeAyuda
 {
-    /// <summary>Upper bound of the statement, transaction-local so no other connection inherits it.</summary>
     private const int TopeDeLaSentenciaMs = 2000;
 
     /// <summary>
     /// <c>DISTINCT ON</c> keeps the best fragment of each article (ties broken by fragment id so the
-    /// answer is stable). Cosine similarity is <c>1 - distance</c>. The query vector is a
-    /// <c>real[]</c> cast to the dimensionless <c>vector</c> column's type.
+    /// answer is stable).
     /// </summary>
     internal static readonly string Sql =
         $"""
@@ -43,7 +39,7 @@ internal sealed class ConsultasDeAyuda(CadenaDuena cadena) : IConsultasDeAyuda
 
     /// <summary>
     /// Visibility of one article under the same predicate as <see cref="Sql"/>, read from the active
-    /// generation. The embedding never enters into it, so it works with the runtime down.
+    /// generation.
     /// </summary>
     internal static readonly string SqlDeVisibilidad =
         $"""

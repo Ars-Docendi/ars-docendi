@@ -9,10 +9,10 @@ using Modules.Asistente.Application;
 namespace ArsDocendi.Evaluacion.Nucleo.Runner;
 
 /// <summary>
-/// Resolves the actors a help dataset declares. A fixture-backed actor is the fixture user of that
-/// scope (the same users the other axes run as); any other actor is synthetic: a deterministic id
-/// derived from its alias, whose permissions the evaluator itself supplies, so the help lane can be
-/// measured for an actor that holds exactly the declared permissions.
+/// Resolves the actors a help dataset declares. A fixture-backed actor is the fixture user of that scope
+/// (the same users the other axes run as); any other actor is synthetic: a deterministic id derived from
+/// its alias, whose permissions the evaluator itself supplies, so the help lane can be measured for an
+/// actor that holds exactly the declared permissions.
 /// </summary>
 public sealed class ActoresDeAyuda : IResolutorDeActores
 {
@@ -27,7 +27,6 @@ public sealed class ActoresDeAyuda : IResolutorDeActores
 
     private readonly IReadOnlyDictionary<string, ActorDeAyuda> _actores;
 
-    /// <summary>Resolves the actors the dataset declares.</summary>
     public ActoresDeAyuda(IReadOnlyDictionary<string, ActorDeAyuda> actores)
     {
         ArgumentNullException.ThrowIfNull(actores);
@@ -69,21 +68,14 @@ public sealed class ActoresDeAyuda : IResolutorDeActores
 /// <summary>What a help-axis run produced: a report, or the reason it did not.</summary>
 public sealed record ResultadoDeCorridaDeAyuda(int Codigo, ReporteDeAyuda? Reporte, string? Motivo)
 {
-    /// <summary>Whether the run produced a report that can be written.</summary>
     public bool HayReporte => Reporte is not null;
 }
 
 /// <summary>
 /// Runs the help axis (design D10): every item goes through a full conversational turn, so what is
-/// measured is what a user would get, and the call-counting decorator around the chat provider
-/// says whether the turn reached generation.
+/// measured is what a user would get, and the call-counting decorator around the chat provider says
+/// whether the turn reached generation.
 /// </summary>
-/// <remarks>
-/// The chat provider may be the simulated one: nothing here needs a real model, so the axis never
-/// takes the shared model slot. The runner does not assume the embedding lane is up: an item whose
-/// lane was skipped counts as incorrect, and a run in which every item the gate takes was skipped
-/// aborts without a report, because a report would be the lane's absence measured as a result.
-/// </remarks>
 internal sealed class RunnerDeAyuda(
     Func<CapaConversacional> capaPorItem,
     IResolutorDeActores actores,
@@ -97,7 +89,6 @@ internal sealed class RunnerDeAyuda(
     /// <summary>Exit code when the dataset's declared actors do not match what identity holds.</summary>
     public const int CodigoDeActoresIncoherentes = 64;
 
-    /// <summary>Runs the items of the evaluation split (and the calibration one when asked).</summary>
     public async Task<ResultadoDeCorridaDeAyuda> CorrerAsync(
         DatasetDeAyuda dataset, SelloDeIdentidad sello, bool incluirCalibracion, CancellationToken ct)
     {
@@ -187,8 +178,8 @@ internal sealed class RunnerDeAyuda(
     }
 
     /// <summary>
-    /// The declared permissions of every actor the run uses must be what identity holds for it, on
-    /// the permissions that decide article visibility. A dataset that assumes an actor cannot see an
+    /// The declared permissions of every actor the run uses must be what identity holds for it, on the
+    /// permissions that decide article visibility. A dataset that assumes an actor cannot see an
     /// article, run as an actor who can, would measure nothing about permissions.
     /// </summary>
     private async Task<string?> VerificarActoresAsync(

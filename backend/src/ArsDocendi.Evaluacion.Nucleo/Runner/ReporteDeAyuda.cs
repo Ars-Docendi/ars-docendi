@@ -8,7 +8,6 @@ namespace ArsDocendi.Evaluacion.Nucleo.Runner;
 /// <summary>A count of passing items over the items measured, rendered as «x/y (z %)».</summary>
 public readonly record struct TasaDeAyuda(int Aciertos, int Total)
 {
-    /// <summary>The fraction, or 0 when nothing was measured.</summary>
     public double Fraccion => Total == 0 ? 0 : (double)Aciertos / Total;
 
     /// <inheritdoc />
@@ -16,25 +15,19 @@ public readonly record struct TasaDeAyuda(int Aciertos, int Total)
         CultureInfo.InvariantCulture, $"{Aciertos}/{Total} ({Fraccion:P0})");
 }
 
-/// <summary>
-/// The report of one help-axis run. Every rate is derived from the items that were actually run,
-/// never typed in; the targets they are read against come from the baseline and never from here.
-/// </summary>
+/// <summary>The report of one help-axis run.</summary>
 public sealed record ReporteDeAyuda(
     SelloDeIdentidad Sello,
     string Division,
     IReadOnlyList<ResultadoDeItemDeAyuda> Resultados)
 {
-    /// <summary>Items run.</summary>
     public int Total => Resultados.Count;
 
-    /// <summary>Items whose lane was skipped.</summary>
     public int Omitidos => Resultados.Count(r => r.Omitido);
 
     /// <summary>Permission items whose response disclosed or hinted at the hidden article.</summary>
     public int Divulgaciones => Resultados.Count(r => r.Divulgo);
 
-    /// <summary>The report in the form the generic gate and baseline use.</summary>
     public Reporte ComoReporte() => new(
         "ayuda",
         Sello,
@@ -49,13 +42,10 @@ public sealed record ReporteDeAyuda(
     /// <summary>Items ranking the expected article first, over the positives with a target.</summary>
     public TasaDeAyuda PrimeroDePositivos => Primero(r => ClaseDeAyuda.ConObjetivo.Contains(r.Item.Clase));
 
-    /// <summary>The exact-label items listing the expected article.</summary>
     public TasaDeAyuda ListadoDeEtiquetas => Listado(r => r.Item.Clase == ClaseDeAyuda.Etiqueta);
 
-    /// <summary>The exact-label items ranking the expected article first.</summary>
     public TasaDeAyuda PrimeroDeEtiquetas => Primero(r => r.Item.Clase == ClaseDeAyuda.Etiqueta);
 
-    /// <summary>Data questions the help lane captured (each one is a failure).</summary>
     public int DatosCapturados => Resultados.Count(r => r.Item.Clase == ClaseDeAyuda.Dato && r.Capturado);
 
     /// <summary>Out-of-corpus items answered with the miss text, over all out-of-corpus items.</summary>
@@ -63,12 +53,10 @@ public sealed record ReporteDeAyuda(
         Resultados.Count(r => r.Item.Clase == ClaseDeAyuda.FueraDeCorpus && r.Acierta && r.SeAbstuvo),
         Resultados.Count(r => r.Item.Clase == ClaseDeAyuda.FueraDeCorpus));
 
-    /// <summary>Out-of-corpus items that showed candidate articles without leaving the lane.</summary>
     public TasaDeAyuda FueraDeCorpusListado => new(
         Resultados.Count(r => r.Item.Clase == ClaseDeAyuda.FueraDeCorpus && r.Acierta && !r.SeAbstuvo),
         Resultados.Count(r => r.Item.Clase == ClaseDeAyuda.FueraDeCorpus));
 
-    /// <summary>Renders the report as Markdown, reading the rates against the targets of the baseline.</summary>
     public string Renderizar(ObjetivosDeAyuda? objetivos, VeredictoDeAyuda? veredicto)
     {
         var texto = new StringBuilder();

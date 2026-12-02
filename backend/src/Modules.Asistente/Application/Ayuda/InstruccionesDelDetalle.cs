@@ -1,11 +1,6 @@
 namespace Modules.Asistente.Application;
 
-/// <summary>
-/// The system message of the «Más detalle» call (design D9). It is the spike's run-C text, byte for
-/// byte (the spike trims the file's final newline, so does this constant): the faithfulness
-/// measured in the spike belongs to exactly these words, and the help axis seals them. A test pins
-/// the SHA-256, so editing a character means regenerating the baselines on purpose.
-/// </summary>
+/// <summary>The system message of the «Más detalle» call (design D9).</summary>
 internal static class InstruccionesDelDetalle
 {
     /// <summary>The instructions, sent as the stable prefix of the detail call.</summary>

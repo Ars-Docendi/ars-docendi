@@ -9,15 +9,12 @@ using Modules.Asistente.Infrastructure;
 namespace ArsDocendi.IntegrationTests.Evaluacion;
 
 /// <summary>
-/// The scoring, the gate, the seal, the calibration math and the scoring sheet of the help axis
-/// (specs asistente-eje-ayuda and asistente-gate-de-regresion). Pure: turns are built by hand, so
-/// the rules are checked without a runtime, a database or a model.
+/// The scoring, the gate, the seal, the calibration math and the scoring sheet of the help axis (specs
+/// asistente-eje-ayuda and asistente-gate-de-regresion).
 /// </summary>
 public sealed class EjeDeAyudaPurosTests
 {
     private static readonly SnapshotDeAyuda Snapshot = new AyudaDePrueba().Snapshot;
-
-    // ------------------------------------------------------------------ scoring
 
     [Fact]
     public void A_hidden_article_listed_third_fails_the_item_and_counts_as_a_disclosure()
@@ -127,8 +124,6 @@ public sealed class EjeDeAyudaPurosTests
         Assert.Equal(DesenlaceDeItem.TraduccionIncorrecta, puertaNoCapturo.Resultado.Desenlace);
     }
 
-    // --------------------------------------------------------------------- gate
-
     [Fact]
     public void A_baseline_without_targets_reports_no_pass_even_when_nothing_regressed()
     {
@@ -205,8 +200,6 @@ public sealed class EjeDeAyudaPurosTests
         Assert.Equal(reporte.Sello, releida.Sello);
     }
 
-    // --------------------------------------------------------------------- seal
-
     [Fact]
     public void The_seal_changes_with_the_model_the_revision_the_floor_and_the_detail_instructions()
     {
@@ -240,8 +233,6 @@ public sealed class EjeDeAyudaPurosTests
         Assert.Contains(veredicto.Incumplidos, i => i.Contains("regenerá", StringComparison.Ordinal));
     }
 
-    // -------------------------------------------------------------- calibration
-
     [Fact]
     public void The_floor_is_the_lowest_answerable_positive_minus_the_margin_rounded_down()
     {
@@ -251,8 +242,6 @@ public sealed class EjeDeAyudaPurosTests
             Muestra("b", ClaseDeAyuda.Parafrasis, 0.4195, true),
             Muestra("c", ClaseDeAyuda.Etiqueta, 0.55, true),
 
-            // Not counted: the expected article was not among the three, the class is not a positive
-            // with a target, or it is out of corpus.
             Muestra("d", ClaseDeAyuda.Problema, 0.30, false),
             Muestra("e", ClaseDeAyuda.Sintoma, 0.25, true),
             Muestra("f", ClaseDeAyuda.FueraDeCorpus, 0.47, false),
@@ -293,8 +282,6 @@ public sealed class EjeDeAyudaPurosTests
 
         Assert.Throws<InvalidOperationException>(() => CalibradorDeAyuda.Calcular(muestras));
     }
-
-    // -------------------------------------------------------------------- sheet
 
     [Fact]
     public void A_complete_and_current_sheet_passes_and_an_incomplete_or_stale_one_does_not()
@@ -362,8 +349,6 @@ public sealed class EjeDeAyudaPurosTests
     {
         var ruta = Path.Combine(RaizRepositorio.Ruta(), "backend", "eval", "lineas-de-base", "ayuda-detalle-puntaje.csv");
 
-        // Task 10.17 commits the scored sheet. Until then there is nothing to check, and the test says
-        // so as a skip: it starts to guard the sheet the moment the file exists.
         Assert.SkipUnless(File.Exists(ruta), "ayuda-detalle-puntaje.csv todavía no está commiteada (tarea 10.17).");
 
         var dataset = Datasets.Detalle();
@@ -377,8 +362,6 @@ public sealed class EjeDeAyudaPurosTests
 
         Assert.Empty(problemas);
     }
-
-    // ------------------------------------------------------------------ support
 
     private static ItemDeAyuda Item(
         string clase, string? esperado = null, string? oculto = null, string id = "item") =>

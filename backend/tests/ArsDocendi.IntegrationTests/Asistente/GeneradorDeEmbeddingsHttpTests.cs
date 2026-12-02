@@ -11,8 +11,8 @@ using Modules.Asistente.Infrastructure;
 namespace ArsDocendi.IntegrationTests.Asistente;
 
 /// <summary>
-/// A runtime that is slow, down or wrong never yields a vector and never yields an empty result
-/// that could read as «no article matches»: the adapter throws, and the lane is skipped (spec
+/// A runtime that is slow, down or wrong never yields a vector and never yields an empty result that
+/// could read as «no article matches»: the adapter throws, and the lane is skipped (spec
 /// asistente-degradacion «Sin modelo, los carriles deterministas siguen resolviendo»).
 /// </summary>
 public sealed class GeneradorDeEmbeddingsHttpTests
@@ -71,18 +71,15 @@ public sealed class GeneradorDeEmbeddingsHttpTests
 
         var llamadas = transporte.Llamadas;
 
-        // Open: skipped without touching the runtime.
         var abierto = await Assert.ThrowsAsync<FalloDeEmbeddingsException>(
             () => generador.GenerarConsultaAsync("pregunta", ct));
         Assert.Equal(MotivoDeFalloDeEmbeddings.Breaker, abierto.Motivo);
         Assert.Equal(llamadas, transporte.Llamadas);
 
-        // The indexer path is not stopped by it: it has its own retry policy.
         await Assert.ThrowsAsync<FalloDeEmbeddingsException>(
             () => generador.GenerarPasajesAsync(["pasaje"], ct));
         Assert.Equal(llamadas + 1, transporte.Llamadas);
 
-        // After the wait it tries again.
         reloj.Avanzar(GeneradorDeEmbeddingsHttp.EsperaDelBreaker + TimeSpan.FromSeconds(1));
         var tras = await Assert.ThrowsAsync<FalloDeEmbeddingsException>(
             () => generador.GenerarConsultaAsync("pregunta", ct));
@@ -93,7 +90,6 @@ public sealed class GeneradorDeEmbeddingsHttpTests
     public async Task The_prefix_travels_with_the_text_and_the_vector_comes_back_normalised()
     {
         var ct = TestContext.Current.CancellationToken;
-        // The runtime answers a vector of norm 5; cosine similarity downstream assumes norm 1.
         using var transporte = new TransporteDeEmbeddings(Responder(new[] { 3f, 4f, 0f, 0f }));
         var generador = Crear(transporte, o =>
         {
@@ -128,7 +124,6 @@ public sealed class GeneradorDeEmbeddingsHttpTests
             NullLogger<GeneradorDeEmbeddingsHttp>.Instance);
     }
 
-    /// <summary>Answers every embeddings request with the same vector per input.</summary>
     private static Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> Responder(float[] vector) =>
         async (pedido, token) =>
         {

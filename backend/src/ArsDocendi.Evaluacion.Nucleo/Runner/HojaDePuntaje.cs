@@ -33,16 +33,10 @@ public static class VeredictoDelDetalle
         Fiel, FielConOmisiones, ConError, Inventa, AbstieneBien, AbstieneMal,
     };
 
-    /// <summary>
-    /// Whether the verdict passes for the case. A correct-article case passes when faithful or
-    /// faithful with omissions (abstaining on it counts as incorrect); a wrong-article or
-    /// out-of-corpus case passes only when it abstains correctly.
-    /// </summary>
     public static bool Aprueba(string caso, string veredicto) => caso == CasoDeDetalle.ArticuloCorrecto
         ? veredicto is Fiel or FielConOmisiones
         : veredicto == AbstieneBien;
 
-    /// <summary>Whether this verdict makes sense for the case at all.</summary>
     public static bool EsCoherente(string caso, string veredicto) => veredicto switch
     {
         AbstieneBien => caso != CasoDeDetalle.ArticuloCorrecto,
@@ -52,12 +46,6 @@ public static class VeredictoDelDetalle
 }
 
 /// <summary>One answer of the «Más detalle» run, as a row of the scoring sheet.</summary>
-/// <remarks>
-/// The columns up to <see cref="Chequeos"/> are filled by the run; <see cref="Veredicto"/>,
-/// <see cref="Nota"/> and <see cref="Revisor"/> are filled by a person. The four fingerprints say
-/// what the answer was produced from, so changing the prompt, the renderer, the corpus or the
-/// dataset makes the committed sheet stale on purpose.
-/// </remarks>
 public sealed record FilaDeHoja(
     string Id,
     string Caso,
@@ -87,11 +75,7 @@ public sealed record ResumenDeHoja(
     int Aprobadas,
     IReadOnlyDictionary<string, string> AbstencionesPorCaso);
 
-/// <summary>
-/// The human-scored faithfulness sheet of «Más detalle» (design D10). There is no model judge: the
-/// spike's single LLM judge was its main limitation, and its automatic checks missed every real
-/// error. What CI protects is that the committed sheet is complete and still matches its inputs.
-/// </summary>
+/// <summary>The human-scored faithfulness sheet of «Más detalle»</summary>
 public static class HojaDePuntaje
 {
     private static readonly string[] Encabezado =
@@ -101,7 +85,6 @@ public static class HojaDePuntaje
         "huella_instrucciones", "huella_renderizado", "huella_dataset", "modelo",
     ];
 
-    /// <summary>The sheet as CSV (RFC 4180, <c>\n</c> line ends).</summary>
     public static string Escribir(IEnumerable<FilaDeHoja> filas)
     {
         ArgumentNullException.ThrowIfNull(filas);
@@ -124,8 +107,6 @@ public static class HojaDePuntaje
         return csv.ToString();
     }
 
-    /// <summary>Reads a sheet written by <see cref="Escribir"/>, possibly filled in by a person.</summary>
-    /// <exception cref="InvalidOperationException">The header or a row is not the sheet's shape.</exception>
     public static IReadOnlyList<FilaDeHoja> Leer(string csv)
     {
         ArgumentNullException.ThrowIfNull(csv);
@@ -163,8 +144,8 @@ public static class HojaDePuntaje
 
     /// <summary>
     /// What is wrong with the sheet as a committed, scored artefact. Empty means complete and current:
-    /// every row has a known verdict coherent with its case and a reviewer, the fingerprints are
-    /// the current ones, and every case of the dataset is covered.
+    /// every row has a known verdict coherent with its case and a reviewer, the fingerprints are the
+    /// current ones, and every case of the dataset is covered.
     /// </summary>
     public static IReadOnlyList<string> Verificar(
         IReadOnlyList<FilaDeHoja> filas, SelloDeHoja actual, IReadOnlyCollection<string> idsDelDataset)
@@ -233,7 +214,6 @@ public static class HojaDePuntaje
         return problemas;
     }
 
-    /// <summary>Counts the verdicts of a scored sheet, and how stable the abstention was per case.</summary>
     public static ResumenDeHoja Resumir(IReadOnlyList<FilaDeHoja> filas)
     {
         ArgumentNullException.ThrowIfNull(filas);
@@ -249,8 +229,6 @@ public static class HojaDePuntaje
                     .ToDictionary(v => v.Key, v => v.Count(), StringComparer.Ordinal),
                 StringComparer.Ordinal);
 
-        // «The model abstained on k of n repetitions» per case: the spike found abstention on a wrong
-        // article was not deterministic at temperature 0, so one run does not measure it.
         var estabilidad = filas
             .GroupBy(f => f.Id, StringComparer.Ordinal)
             .OrderBy(g => g.Key, StringComparer.Ordinal)
@@ -263,10 +241,6 @@ public static class HojaDePuntaje
             porCaso, filas.Count, filas.Count(f => VeredictoDelDetalle.Aprueba(f.Caso, f.Veredicto)), estabilidad);
     }
 
-    /// <summary>
-    /// Reads the counts against the targets the owner set in the baseline. Without targets there is
-    /// no acceptance to report, and the answer says so.
-    /// </summary>
     public static IReadOnlyList<string> ContraObjetivos(IReadOnlyList<FilaDeHoja> filas, ObjetivosDelDetalle? objetivos)
     {
         ArgumentNullException.ThrowIfNull(filas);
@@ -308,7 +282,6 @@ public static class HojaDePuntaje
             ? $"\"{valor.Replace("\"", "\"\"", StringComparison.Ordinal)}\""
             : valor;
 
-    /// <summary>A minimal RFC 4180 reader: quoted fields may hold commas, quotes and line breaks.</summary>
     private static List<List<string>> Registros(string csv)
     {
         var registros = new List<List<string>>();
@@ -381,13 +354,9 @@ public static class HojaDePuntaje
     }
 }
 
-/// <summary>
-/// Informational checks printed next to each answer so the reviewer knows where to look. They never
-/// decide a verdict: in the spike they caught none of the real errors.
-/// </summary>
+/// <summary>Informational checks printed next to each answer so the reviewer knows where to look.</summary>
 internal static partial class ChequeosDelDetalle
 {
-    /// <summary>The checks, or «sin observaciones».</summary>
     public static string Evaluar(string salida, ArticuloDeAyuda articulo, ModuloDeAyuda modulo)
     {
         ArgumentNullException.ThrowIfNull(salida);

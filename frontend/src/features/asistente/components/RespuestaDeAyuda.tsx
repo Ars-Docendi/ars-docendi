@@ -141,9 +141,6 @@ export function RespuestaDeAyuda({
       );
 
     default: {
-      // `sin_articulo`, `descartada`, `detalle_no_disponible` and anything this client does not
-      // know yet: the text, plus the home link only when the backend asks for it. A miss also
-      // offers to look in the data, which costs a model call like any data question.
       const buscaEnLosDatos =
         ayuda.resultado === "sin_articulo" &&
         onAyuda !== undefined &&

@@ -117,7 +117,6 @@ describe("La lista de artículos", () => {
   it("muestra el primero como ficha y los otros dos como enlaces, sin chips ni sugerencias", () => {
     montarMensaje({});
 
-    // The text the server built is shown as is.
     expect(screen.getByText(/Encontré 3 artículos/)).toBeInTheDocument();
 
     const ficha = screen.getByText("Artículo de ayuda").closest("article")!;
@@ -127,12 +126,10 @@ describe("La lista de artículos", () => {
       "data-vinculo-del-asistente",
     );
 
-    // The other two: title as a link, module next to it.
     expect(screen.getByRole("link", { name: "Completar datos de contacto" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Crear una tarea" })).toBeInTheDocument();
     expect(screen.getByText(/· Tareas/)).toBeInTheDocument();
 
-    // The list is an answer, not a suggestion.
     expect(document.querySelector(".adoc-asistente-chip")).toBeNull();
     expect(screen.queryByText("Elegí una para continuar:")).toBeNull();
   });
@@ -218,14 +215,11 @@ describe("«Más detalle»", () => {
     );
   });
 
-  it("no se ofrece sin cupo ni con el asistente bloqueado, y «Ninguno me sirve» sí", () => {
-    montarMensaje({ cupoRestante: 0 });
-    expect(screen.queryByRole("button", { name: /^Más detalle/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "Ninguno me sirve" })).toBeEnabled();
-  });
-
-  it("no se ofrece con el asistente bloqueado", () => {
-    montarMensaje({}, { bloqueado: true });
+  it.each([
+    ["sin cupo", { cupoRestante: 0 }, {}],
+    ["con el asistente bloqueado", {}, { bloqueado: true }],
+  ] as const)("no se ofrece %s, y «Ninguno me sirve» sí", (_caso, parcial, props) => {
+    montarMensaje({ ...parcial }, { ...props });
     expect(screen.queryByRole("button", { name: /^Más detalle/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Ninguno me sirve" })).toBeEnabled();
   });
@@ -283,10 +277,8 @@ describe("«Más detalle»", () => {
       const texto = await screen.findByText(/Entrá a Mi portal\./);
       const rotulo = screen.getByText("Redactado por el modelo");
       const prosa = screen.getByText("Seguí el Paso 1: ubicá la sección CV.");
-      // The list's own card is still above, in the earlier turn: the detail's is the last one.
       const ficha = screen.getAllByText("Artículo de ayuda").at(-1)!;
 
-      // Verbatim text first, then the label with the prose, then the card.
       const antes = (a: Node, b: Node) =>
         Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       expect(antes(texto, rotulo)).toBe(true);
@@ -301,13 +293,9 @@ describe("«Más detalle»", () => {
       });
       expect(pedido.reemplaza).toBeUndefined();
       expect(pedido.referencias).toBeUndefined();
-      // Same thread as the list.
       expect(pedido.hilo).toBe(lista().hilo);
 
-      // The turn born from a button is not a question: it cannot be repeated as free text.
       expect(screen.queryByRole("button", { name: "Repetir consulta" })).toBeNull();
-      // The detail is not a list: it adds no offers. The list above keeps its three, because
-      // the backend does not consume it and another article of the same list can be asked.
       const turnos = within(screen.getByRole("log")).getAllByRole("listitem");
       expect(within(turnos.at(-1)!).queryByRole("button", { name: /^Más detalle/ })).toBeNull();
       expect(screen.getAllByRole("button", { name: /^Más detalle: / })).toHaveLength(3);
@@ -336,15 +324,6 @@ describe("«Más detalle»", () => {
 });
 
 describe("«Ninguno me sirve» y el fallo", () => {
-  it("manda la acción sin artículo", async () => {
-    const user = userEvent.setup();
-    const alAyudar = montarMensaje({});
-
-    await user.click(screen.getByRole("button", { name: "Ninguno me sirve" }));
-
-    expect(alAyudar).toHaveBeenCalledWith({ accion: "ninguno_me_sirve" }, "Ninguno me sirve");
-  });
-
   it(
     "de punta a punta termina con el texto fijo y el enlace a la portada del Centro de ayuda",
     async () => {
@@ -370,8 +349,6 @@ describe("«Ninguno me sirve» y el fallo", () => {
       expect(await screen.findByText(FALLO, undefined, TOPE_DE_ESPERA_PAREJA)).toBeInTheDocument();
       expect(consultar.mock.calls[1][0].ayuda).toEqual({ accion: "ninguno_me_sirve" });
 
-      // Only the text and the Help Center home: the list's own buttons and links are gone from the
-      // newest turn, and the older list no longer offers anything.
       expect(screen.getByRole("link", { name: "Ir al Centro de ayuda" })).toHaveAttribute(
         "href",
         "/ayuda",
@@ -516,7 +493,6 @@ describe("Una lista que ya no es la del hilo", () => {
       />,
     );
 
-    // Three buttons of the last list only, not twelve.
     expect(screen.getAllByRole("button", { name: /^Más detalle: / })).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: "Ninguno me sirve" })).toHaveLength(1);
   });

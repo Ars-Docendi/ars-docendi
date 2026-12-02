@@ -19,7 +19,6 @@ public sealed class MedicionDelProveedor
     private MedidorDeConsumo? _medidor;
     private GrabadorDeSalida? _grabador;
 
-    /// <summary>The factory to pass to <c>AddAsistenteModule</c>.</summary>
     public Func<IProveedorDeModelo, IProveedorDeModelo> Envolver => interno =>
     {
         _medidor = new MedidorDeConsumo(interno);
@@ -27,7 +26,6 @@ public sealed class MedicionDelProveedor
         return _grabador;
     };
 
-    /// <summary>Resolves the provider base so the wrappers exist, and returns them.</summary>
     public (MedidorDeConsumo Medidor, GrabadorDeSalida Grabador) Resolver(IServiceProvider raiz)
     {
         ArgumentNullException.ThrowIfNull(raiz);

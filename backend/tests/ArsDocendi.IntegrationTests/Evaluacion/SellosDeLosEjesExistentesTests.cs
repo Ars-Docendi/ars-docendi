@@ -10,10 +10,10 @@ using Npgsql;
 namespace ArsDocendi.IntegrationTests.Evaluacion;
 
 /// <summary>
-/// Adding the help lane and its axis leaves the seals of the four SQL axes valid
-/// (spec asistente-gate-de-regresion «Adding the help axis leaves the SQL-axis seals and baselines
-/// valid»): the committed baselines were sealed with the dataset, the fixture and the schema prefix,
-/// and none of those inputs moved.
+/// Adding the help lane and its axis leaves the seals of the four SQL axes valid (spec
+/// asistente-gate-de-regresion «Adding the help axis leaves the SQL-axis seals and baselines valid»):
+/// the committed baselines were sealed with the dataset, the fixture and the schema prefix, and none of
+/// those inputs moved.
 /// </summary>
 public sealed class SellosDeLosEjesExistentesTests(PostgresFixture postgres)
     : ClasePostgresAislada(postgres, "eval_sellos")
@@ -39,11 +39,10 @@ public sealed class SellosDeLosEjesExistentesTests(PostgresFixture postgres)
     public async Task The_schema_block_the_sql_axes_seal_never_mentions_the_help_tables()
     {
         // The SQL axes' prefix hash is the hash of the system prompt's schema block, read from the
-        // database as the read-only role sees it. Both read-only roles are denied the help tables, so
-        // the block cannot contain them and adding the help index cannot move that hash. (Checked once
-        // against the commit before this change: same block text, same hash.) The prefix hash in the
-        // committed baselines is not recomputed here: it depends on the database the operator ran
-        // against, and the on-demand run of task 1.10 is the evidence for it.
+        // database as the read-only role sees it. (Checked once against the commit before this change:
+        // same block text, same hash.) The prefix hash in the committed baselines is not recomputed
+        // here: it depends on the database the operator ran against, and the on-demand run of task 1.10
+        // is the evidence for it.
         await using (var conexion = new NpgsqlConnection(Cadena))
         {
             await conexion.OpenAsync(TestContext.Current.CancellationToken);

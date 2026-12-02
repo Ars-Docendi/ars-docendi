@@ -9,9 +9,8 @@ using Modules.Asistente.Infrastructure;
 namespace ArsDocendi.IntegrationTests.Infraestructura;
 
 /// <summary>
-/// A small Help Center corpus, an embedding generator that places every fragment where the test
-/// wants it, and the machinery to index it and build a lane over it. Vectors are built by hand
-/// (one axis per article), so similarities are exact and no model is involved.
+/// A small Help Center corpus, an embedding generator that places every fragment where the test wants
+/// it, and the machinery to index it and build a lane over it.
 /// </summary>
 internal sealed class AyudaDePrueba
 {
@@ -63,7 +62,6 @@ internal sealed class AyudaDePrueba
                     return vector;
                 }
 
-                // A fragment: its article's axis plus a little noise on a private axis.
                 var (eje, ruido) = ejePorTexto[texto];
                 var v = new float[Dimension];
                 v[eje] = 1f;
@@ -79,7 +77,6 @@ internal sealed class AyudaDePrueba
 
     public GeneradorDeEmbeddingsDePrueba Generador { get; }
 
-    /// <summary>Declares what a question embeds to: weights by article index (or axis).</summary>
     public string Pregunta(string texto, params (int Eje, float Peso)[] pesos)
     {
         var v = new float[Dimension];
@@ -103,7 +100,6 @@ internal sealed class AyudaDePrueba
         },
     };
 
-    /// <summary>Builds the index in the given database and returns the state the lane reads.</summary>
     public async Task<EstadoDelIndiceDeAyuda> IndexarAsync(string cadena, OpcionesAsistente? opciones = null)
     {
         var estado = new EstadoDelIndiceDeAyuda();

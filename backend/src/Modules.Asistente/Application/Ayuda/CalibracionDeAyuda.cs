@@ -4,8 +4,7 @@ namespace Modules.Asistente.Application;
 
 /// <summary>
 /// One reviewed calibration of the help lane for a (model, dimension, chunk rule)
-/// (<c>calibracion-ayuda.json</c>, design D7). The floor is the minimum similarity an article
-/// needs to be listed.
+/// (<c>calibracion-ayuda.json</c>, design D7).
 /// </summary>
 internal sealed record EntradaDeCalibracionDeAyuda(
     string Modelo,
@@ -30,7 +29,6 @@ internal sealed class CalibracionDeAyuda(IReadOnlyList<EntradaDeCalibracionDeAyu
 
     public IReadOnlyList<EntradaDeCalibracionDeAyuda> Entradas { get; } = entradas;
 
-    /// <summary>The entry for this model, dimension and chunk rule, or null when there is none.</summary>
     public EntradaDeCalibracionDeAyuda? Buscar(string modelo, int dimension, int reglaDeFragmentos) =>
         Entradas.SingleOrDefault(e =>
             string.Equals(e.Modelo, modelo, StringComparison.Ordinal)

@@ -3,10 +3,8 @@ namespace Modules.Asistente.Application;
 /// <summary>What the user asked the help list to do (the request field <c>ayuda</c>).</summary>
 public enum TipoDeAccionDeAyuda
 {
-    /// <summary>Expand one listed article with model-written prose.</summary>
     MasDetalle,
 
-    /// <summary>None of the listed articles helps: end the list.</summary>
     NingunoMeSirve,
 }
 
@@ -16,40 +14,23 @@ public sealed record AccionDeAyuda(TipoDeAccionDeAyuda Accion, string? Articulo 
 /// <summary>How a help turn ended, as the client sees it (the response field <c>ayuda.resultado</c>).</summary>
 public enum ResultadoDeAyuda
 {
-    /// <summary>One to three candidate articles were listed.</summary>
     Articulos,
 
-    /// <summary>No visible article reached the floor.</summary>
     SinArticulo,
 
-    /// <summary>The user ended the list with «Ninguno me sirve».</summary>
     Descartada,
 
-    /// <summary>A model-written detail of one article.</summary>
     Detalle,
 
-    /// <summary>The chosen article does not answer the question.</summary>
     DetalleSinRespuesta,
 
-    /// <summary>The detail request cannot be served (not listed here, expired thread or no longer visible).</summary>
     DetalleNoDisponible,
 }
 
-/// <summary>
-/// A listed article. <see cref="Id"/> is <c>modulo/articulo</c>, <see cref="Modulo"/> the module's
-/// display title and <see cref="Ancla"/> the deep-link anchor of the best fragment, if any.
-/// <see cref="FragmentoId"/> stays on the server.
-/// </summary>
+/// <summary>A listed article.</summary>
 public sealed record ArticuloDeAyudaServido(string Id, string Titulo, string Modulo, string? Ancla, string FragmentoId);
 
-/// <summary>
-/// The help part of a turn result. Present on every help turn and null on every other one. The
-/// verbatim text of a list travels in <see cref="ResultadoDelTurno.Respuesta"/>; the separate
-/// <see cref="TextoDelArticulo"/> is for the detail response (group «Más detalle»).
-/// </summary>
-/// <param name="PreguntaParaElRegistro">
-/// What the analytic row stores instead of the button label. Never serialised.
-/// </param>
+/// <summary>The help part of a turn result.</summary>
 public sealed record AyudaDelTurno(
     ResultadoDeAyuda Resultado,
     IReadOnlyList<ArticuloDeAyudaServido> Articulos,
@@ -82,14 +63,13 @@ internal interface IConsultasDeAyuda
 {
     /// <summary>
     /// Best fragment of each visible article of the active generation, at or above the floor, best
-    /// first, at most <see cref="BusquedaDeAyuda.Tope"/>. Throws <see cref="FalloDeBusquedaDeAyudaException"/>.
+    /// first, at most <see cref="BusquedaDeAyuda.Tope"/>.
     /// </summary>
     Task<IReadOnlyList<CandidatoDeAyuda>> BuscarAsync(BusquedaDeAyuda busqueda, CancellationToken ct);
 
     /// <summary>
-    /// Whether the article has at least one fragment in the active generation that these permissions
-    /// may see: the same predicate the retrieval query applies, so the two cannot disagree. Throws
-    /// <see cref="FalloDeBusquedaDeAyudaException"/>.
+    /// Whether the article has at least one fragment in the active generation that these permissions may
+    /// see: the same predicate the retrieval query applies, so the two cannot disagree.
     /// </summary>
     Task<bool> EsVisibleAsync(
         string moduloSlug, string articuloSlug, IReadOnlyList<string> permisos, CancellationToken ct);

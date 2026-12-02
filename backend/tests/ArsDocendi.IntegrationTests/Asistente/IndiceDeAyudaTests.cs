@@ -13,9 +13,8 @@ using Npgsql;
 namespace ArsDocendi.IntegrationTests.Asistente;
 
 /// <summary>
-/// The help index keeps itself in step with the snapshot, the model and the chunk rule without
-/// ever stopping the application (spec asistente-indice-de-ayuda). Embeddings come from a fake
-/// generator, so no model is downloaded and no network is touched.
+/// The help index keeps itself in step with the snapshot, the model and the chunk rule without ever
+/// stopping the application (spec asistente-indice-de-ayuda).
 /// </summary>
 public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
     : AsistenteHttpBase(postgres, "asistente_indice_ayuda", sembrada: true)
@@ -34,7 +33,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
         var fragmentos = await ContarAsync("SELECT count(*) FROM asistente.ayuda_fragmento WHERE modelo = 'modelo-a'");
         Assert.True(fragmentos > 0);
 
-        // Same dimension on purpose: only the model differs, so nothing but the model tells them apart.
         var nuevo = new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-b");
         var estado = await IndexarAsync(nuevo, Opciones("modelo-b"));
 
@@ -52,7 +50,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
         var listo = await IndexarAsync(anterior, Opciones("modelo-a"));
         var fragmentos = await ContarAsync("SELECT count(*) FROM asistente.ayuda_fragmento");
 
-        // The third batch of the new model fails; later ones work.
         var nuevo = new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-b") { FallarEnElLote = lote => lote == 3 };
         var reloj = new RelojFijo(DateTimeOffset.Parse("2026-12-02T10:00:00Z"));
         var estado = new EstadoDelIndiceDeAyuda();
@@ -66,13 +63,11 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
 
             Assert.False(fallida.IndiceListo);
 
-            // Nothing of the new model was written and the previous generation is whole.
             Assert.Equal(0, await ContarAsync("SELECT count(*) FROM asistente.ayuda_fragmento WHERE modelo = 'modelo-b'"));
             Assert.Equal(fragmentos, await ContarAsync(
                 "SELECT count(*) FROM asistente.ayuda_fragmento WHERE modelo = 'modelo-a'"));
             Assert.Equal(listo.Generacion, await GeneracionActivaAsync());
 
-            // After the first backoff it tries again and this time converges.
             reloj.Avanzar(IndexadorDeAyuda.Esperas[0]);
             var convergida = await estado.EsperarAsync(s => s.IndiceListo, Cancelacion());
 
@@ -98,7 +93,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             "Hay 4 docentes designados.",
         }).ToArray();
 
-        // Port 1: nothing listens there, so the connection is refused at once.
         using var host = CrearHostAsistente(new ProveedorGuionado(guion), reloj, builder =>
             builder.UseSetting(
                 $"{OpcionesAsistente.Seccion}:{OpcionesDeAyuda.Seccion}:{nameof(OpcionesDeAyuda.UrlDeEmbeddings)}",
@@ -106,7 +100,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
         using var cliente = host.CreateClient();
         Autenticar(cliente, Secretaria, "secretaria");
 
-        // The host answers although the index cannot be built.
         using var ping = await cliente.GetAsync("/api/asistente/ping", ct);
         Assert.True(ping.IsSuccessStatusCode);
 
@@ -126,7 +119,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             s => s.Motivo == MotivoDeIndisponibilidad.RuntimeInalcanzable, Cancelacion());
         Assert.False(fallida.Disponible);
 
-        // The indexer keeps trying: one more attempt after the first backoff.
         var intentos = indexador.Intentos;
         reloj.Avanzar(IndexadorDeAyuda.Esperas[0]);
         await EsperarAsync(() => indexador.Intentos > intentos);
@@ -196,7 +188,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
         var listo = await IndexarAsync(generador, Opciones("modelo-a"));
         var esperados = await ContarAsync("SELECT count(*) FROM asistente.ayuda_fragmento");
 
-        // Leftovers: another model and dimension inside the active generation, and a stale generation.
         await EjecutarAsync(
             "INSERT INTO asistente.ayuda_fragmento (generacion, id, modulo_slug, articulo_slug, tipo, posicion, "
             + "permisos_modulo, permisos_articulo, modelo, dimension, embedding) VALUES "
@@ -204,7 +195,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             + "(gen_random_uuid(), 'sobrante-2', 'm', 'a', 'articulo', 0, '{}', '{}', 'modelo-viejo', 3, '[1,2,3]')",
             ("activa", listo.Generacion!.Value));
 
-        // A similarity query that reads through the shared filter only sees the active model.
         await using (var conexion = await AbrirConexionAsync())
         await using (var consulta = Preparar(
             conexion,
@@ -226,7 +216,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             Assert.DoesNotContain(ids, id => id.StartsWith("sobrante", StringComparison.Ordinal));
         }
 
-        // Without the filter the very same leftovers would break the query: that is why it exists.
         await using (var conexion = await AbrirConexionAsync())
         await using (var sinFiltro = Preparar(
             conexion,
@@ -236,7 +225,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             await Assert.ThrowsAsync<PostgresException>(() => sinFiltro.ExecuteScalarAsync(ct));
         }
 
-        // The leftovers do not make the index look more (or less) complete than it is.
         var siguiente = await IndexarAsync(new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a"), Opciones("modelo-a"));
         Assert.True(siguiente.IndiceListo);
         Assert.Equal(listo.Generacion, siguiente.Generacion);
@@ -334,15 +322,12 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
     [Fact]
     public async Task A_ready_index_without_a_calibration_entry_leaves_the_lane_unavailable_with_that_reason()
     {
-        // The file only carries the entry of the real model: nothing matches this test model, so the lane does not run.
         var estado = await IndexarAsync(new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a"), Opciones("modelo-a"));
 
         Assert.True(estado.IndiceListo);
         Assert.False(estado.Disponible);
         Assert.Equal(MotivoDeIndisponibilidad.SinCalibracion, estado.Motivo);
     }
-
-    // ------------------------------------------------------------------------ apoyo
 
     private OpcionesAsistente Opciones(
         string modelo, string url = "http://embeddings.prueba", int lote = 16, string revision = "") =>
@@ -372,7 +357,6 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             reloj,
             NullLogger<IndexadorDeAyuda>.Instance);
 
-    /// <summary>Runs one indexer until the index is ready, then stops it.</summary>
     private async Task<InstantaneaDelIndiceDeAyuda> IndexarAsync(
         GeneradorDeEmbeddingsDePrueba generador, OpcionesAsistente opciones)
     {

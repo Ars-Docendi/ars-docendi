@@ -4,22 +4,11 @@ using Modules.Asistente.Application;
 namespace ArsDocendi.Evaluacion.Nucleo.Runner;
 
 /// <summary>
-/// The preflight of the help axis: the embedding runtime answers with the configured model and
-/// revision and returns a real vector, and the index is built for it. With the runtime down the
-/// lane is skipped, and a report would be the lane's absence measured as a result, so the run
-/// refuses to start instead.
+/// The preflight of the help axis: the embedding runtime answers with the configured model and revision
+/// and returns a real vector, and the index is built for it.
 /// </summary>
 public static class PreflightDeAyuda
 {
-    /// <summary>Checks the runtime and the index.</summary>
-    /// <param name="estado">The index state the indexer publishes.</param>
-    /// <param name="generador">The embeddings client the lane uses.</param>
-    /// <param name="opciones">The configured model, revision and dimension.</param>
-    /// <param name="exigirCalibracion">
-    /// Whether a calibration entry for this model must already exist. The axis needs it (the lane is
-    /// skipped without one); the calibration run is what produces it.
-    /// </param>
-    /// <param name="ct">Cancellation.</param>
     internal static async Task<ResultadoDePreflight> VerificarAsync(
         EstadoDelIndiceDeAyuda estado,
         IGeneradorDeEmbeddings generador,
@@ -48,7 +37,6 @@ public static class PreflightDeAyuda
                     $"El runtime reporta la revisión '{revision}' y la configuración fija '{opciones.RevisionDelModelo}'.");
             }
 
-            // A real vector, with the dimension the generator itself checks.
             await generador.GenerarConsultaAsync("prueba de conectividad del evaluador", ct);
         }
         catch (FalloDeEmbeddingsException falla)

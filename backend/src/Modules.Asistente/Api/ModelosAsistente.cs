@@ -31,10 +31,6 @@ public sealed record AccionDeAyudaDto(string Accion, string? Articulo = null)
     internal const string MasDetalle = "mas_detalle";
     internal const string NingunoMeSirve = "ninguno_me_sirve";
 
-    /// <summary>
-    /// Why the action is malformed, or null when it is well formed. The article id is
-    /// <c>modulo/articulo</c> in lowercase slugs.
-    /// </summary>
     internal string? MotivoDeRechazo() => Accion switch
     {
         MasDetalle when Articulo is null => "«mas_detalle» necesita el artículo.",
@@ -56,15 +52,7 @@ public sealed record AccionDeAyudaDto(string Accion, string? Articulo = null)
 /// <summary>A listed Help Center article: <see cref="Id"/> is <c>modulo/articulo</c>.</summary>
 public sealed record ArticuloDeAyudaDto(string Id, string Titulo, string Modulo, string? Ancla);
 
-/// <summary>
-/// The help part of a response. Present on help turns only. Offers are not fields: «Ninguno me
-/// sirve» and a per-article «Más detalle» are offered exactly when <see cref="Resultado"/> is
-/// <c>articulos</c>.
-/// </summary>
-/// <param name="Resultado">articulos | sin_articulo | descartada | detalle | detalle_sin_respuesta | detalle_no_disponible.</param>
-/// <param name="Articulos">Zero to three; the first is the article the answer text quotes.</param>
-/// <param name="TextoDelArticulo">The article's verbatim text, only on the detail results.</param>
-/// <param name="EnlaceAlCentro">The client shows a link to the Help Center home.</param>
+/// <summary>The help part of a response.</summary>
 public sealed record AyudaDelTurnoDto(
     string Resultado,
     IReadOnlyList<ArticuloDeAyudaDto> Articulos,
@@ -203,9 +191,6 @@ public sealed record RespuestaDelAsistente
     /// </summary>
     public Guid? Conversacion { get; init; }
 
-    /// <summary>
-    /// The help result: articles, the miss or the exit. Null on every other turn (asistente-centro-de-ayuda).
-    /// </summary>
     public AyudaDelTurnoDto? Ayuda { get; init; }
 
     /// <summary>Arma la respuesta HTTP a partir del resultado del turno.</summary>

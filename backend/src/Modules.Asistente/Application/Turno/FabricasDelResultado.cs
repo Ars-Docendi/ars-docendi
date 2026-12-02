@@ -105,16 +105,12 @@ internal static class FabricasDelResultado
             Ayuda: new AyudaDelTurno(ResultadoDeAyuda.Articulos, articulos));
 
     /// <summary>
-    /// The help miss: the fixed text and the Help Center link, no token and no cause. Hidden and
-    /// absent articles produce exactly this.
+    /// The help miss: the fixed text and the Help Center link, no token and no cause. Hidden and absent
+    /// articles produce exactly this.
     /// </summary>
     public static ResultadoDelTurno AyudaSinArticulo(HiloConversacional conversacion) =>
         TextoFijoDeAyuda(conversacion, CategoriaDeAyudaSinArticulo, ResultadoDeAyuda.SinArticulo);
 
-    /// <summary>
-    /// «Ninguno me sirve»: the same text and link. When the thread held the list it refers to, the
-    /// turn carries the cause and the analytic row stores that list's question.
-    /// </summary>
     public static ResultadoDelTurno AyudaDescartada(HiloConversacional conversacion, string? preguntaDeLaLista) =>
         TextoFijoDeAyuda(conversacion, CategoriaDeAyuda, ResultadoDeAyuda.Descartada, preguntaDeLaLista)
         with
@@ -122,13 +118,12 @@ internal static class FabricasDelResultado
             Causa = preguntaDeLaLista is null ? null : CausaDelTurno.AyudaDescartada,
         };
 
-    /// <summary>A «Más detalle» request that cannot be served: the same text and link.</summary>
     public static ResultadoDelTurno AyudaDetalleNoDisponible(HiloConversacional conversacion) =>
         TextoFijoDeAyuda(conversacion, CategoriaDeAyudaDetalle, ResultadoDeAyuda.DetalleNoDisponible);
 
     /// <summary>
     /// A model-written detail of the chosen article: the prose is the answer, the article's verbatim
-    /// text travels apart so the client can show it and label the prose. One call, a feedback token.
+    /// text travels apart so the client can show it and label the prose.
     /// </summary>
     public static ResultadoDelTurno AyudaDetalle(
         HiloConversacional conversacion,
@@ -151,8 +146,8 @@ internal static class FabricasDelResultado
             Ayuda: new AyudaDelTurno(ResultadoDeAyuda.Detalle, [articulo], textoDelArticulo));
 
     /// <summary>
-    /// The chosen article does not answer (or the output could not be used): only the fixed sentence,
-    /// no prose and no token, but the call was made so the turn is charged. The verbatim text stays.
+    /// The chosen article does not answer (or the output could not be used): only the fixed sentence, no
+    /// prose and no token, but the call was made so the turn is charged.
     /// </summary>
     public static ResultadoDelTurno AyudaDetalleSinRespuesta(
         HiloConversacional conversacion,

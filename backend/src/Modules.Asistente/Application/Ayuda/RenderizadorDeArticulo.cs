@@ -1,13 +1,10 @@
 namespace Modules.Asistente.Application;
 
 /// <summary>
-/// Renders one Help Center article as the plain text the «Más detalle» call is grounded on (design
-/// D9). Deterministic and never a raw structure: the first spike harness serialised notes as
-/// dictionaries and one answer degraded because of it. The note type is not rendered.
+/// Renders one Help Center article as the plain text the «Más detalle» call is grounded on (design D9).
 /// </summary>
 internal static class RenderizadorDeArticulo
 {
-    /// <summary>The article as plain text with <c>\n</c> line endings, trimmed.</summary>
     public static string Renderizar(ArticuloDeAyuda articulo, ModuloDeAyuda modulo)
     {
         ArgumentNullException.ThrowIfNull(articulo);

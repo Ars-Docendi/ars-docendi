@@ -10,9 +10,8 @@ namespace ArsDocendi.IntegrationTests.Asistente;
 
 /// <summary>
 /// The vector extension is installed by an administrator, never by the application role (spec
-/// asistente-indice-de-ayuda): a base without it still migrates, the help schema reports itself
-/// absent, and the run is not final, so installing the extension later converges without manual
-/// steps.
+/// asistente-indice-de-ayuda): a base without it still migrates, the help schema reports itself absent,
+/// and the run is not final, so installing the extension later converges without manual steps.
 /// </summary>
 public sealed class AyudaSinExtensionTests(PostgresFixture postgres)
     : ClasePostgresAislada(postgres, "asistente_ayuda_sin_extension")
@@ -22,14 +21,10 @@ public sealed class AyudaSinExtensionTests(PostgresFixture postgres)
     {
         var ct = TestContext.Current.CancellationToken;
 
-        // The fixture base was provisioned as the administrator does; put it back in the shape of an
-        // environment where the administrator has not installed the extension.
         await EjecutarAsync("DROP TABLE asistente.ayuda_fragmento");
         await EjecutarAsync("DROP TABLE asistente.ayuda_indice");
         await EjecutarAsync("DROP EXTENSION vector");
 
-        // 1. Without the extension the migrator completes, the help schema is absent, and the cause
-        //    vocabulary (which needs no type) is still widened.
         await Migrador().MigrarAsync(ct);
 
         Assert.False(await EsquemaDeAyudaPresenteAsync());
@@ -38,7 +33,6 @@ public sealed class AyudaSinExtensionTests(PostgresFixture postgres)
             "INSERT INTO asistente.registro_analitico (pregunta, categoria, estado, dia, causa) "
             + "VALUES ('p', 'ayuda', 'no_contestable', current_date, 'ayuda_descartada')");
 
-        // A repeated run without the extension changes nothing and fails nowhere.
         await Migrador().MigrarAsync(ct);
         Assert.False(await EsquemaDeAyudaPresenteAsync());
 
@@ -49,13 +43,11 @@ public sealed class AyudaSinExtensionTests(PostgresFixture postgres)
         Assert.False(await EsquemaDeAyudaPresenteAsync());
         Assert.Single((await Migrador().ConsultarAsync(ct)).Pendientes);
 
-        // 3. The next run converges to the full schema, with no manual step, and settles.
         await Migrador().MigrarAsync(ct);
 
         Assert.True(await EsquemaDeAyudaPresenteAsync());
         Assert.Empty((await Migrador().ConsultarAsync(ct)).Pendientes);
 
-        // The converged table enforces its dimension guarantee.
         await EjecutarAsync(
             "INSERT INTO asistente.ayuda_fragmento (generacion, id, modulo_slug, articulo_slug, tipo, posicion, "
             + "permisos_modulo, permisos_articulo, modelo, dimension, embedding) "

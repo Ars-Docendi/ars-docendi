@@ -3,16 +3,12 @@ namespace Modules.Asistente.Application;
 /// <summary>The four kinds of fragment the help index stores.</summary>
 internal enum TipoDeFragmento
 {
-    /// <summary>The whole article: summary, introduction and the numbered step titles.</summary>
     Articulo,
 
-    /// <summary>One step.</summary>
     Paso,
 
-    /// <summary>One frequently asked question and its answer.</summary>
     Pregunta,
 
-    /// <summary>The «what next» section.</summary>
     Despues,
 }
 
@@ -27,7 +23,6 @@ internal sealed record FragmentoDeAyuda(
     IReadOnlyList<string> PermisosArticulo,
     string Texto)
 {
-    /// <summary>The value of the <c>tipo</c> column.</summary>
     public string TipoEnBase => Tipo switch
     {
         TipoDeFragmento.Articulo => "articulo",
@@ -39,17 +34,14 @@ internal sealed record FragmentoDeAyuda(
 }
 
 /// <summary>
-/// Chunk rule v1 (design D6): one fragment for the article, one per step, one per FAQ entry and one
-/// for the «after» section. Every fragment is embedded as
-/// <c>"{title}\n{keywords joined with ', '}\n{body}"</c>. Changing anything here means bumping
-/// <see cref="Version"/>, which re-embeds the whole corpus.
+/// Chunk rule v1 (design D6): one fragment for the article, one per step, one per FAQ entry and one for
+/// the «after» section.
 /// </summary>
 internal static class ReglaDeFragmentos
 {
     /// <summary>The version stored in <c>ayuda_indice.regla_de_fragmentos</c>.</summary>
     public const int Version = 1;
 
-    /// <summary>Builds every fragment of the snapshot, in a stable order.</summary>
     public static IReadOnlyList<FragmentoDeAyuda> Construir(SnapshotDeAyuda snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -112,8 +104,8 @@ internal static class ReglaDeFragmentos
 internal static class SqlDelIndiceDeAyuda
 {
     /// <summary>
-    /// A fragment is visible when one of its module's permissions or the article's permissions is
-    /// held, an empty list meaning no restriction. <c>@permisos</c> is a <c>text[]</c>.
+    /// A fragment is visible when one of its module's permissions or the article's permissions is held,
+    /// an empty list meaning no restriction.
     /// </summary>
     public const string PredicadoDePermisos =
         "(cardinality(permisos_modulo) = 0 OR permisos_modulo && @permisos) "
@@ -121,9 +113,7 @@ internal static class SqlDelIndiceDeAyuda
 
     /// <summary>
     /// The fragments of the active generation that were produced by the active model and dimension,
-    /// aliased <c>f</c>. The column is dimensionless, so a query that compares vectors of two
-    /// dimensions fails: every similarity query must read from here and add
-    /// <c>WHERE f.modelo = @modelo AND f.dimension = @dimension</c>.
+    /// aliased <c>f</c>.
     /// </summary>
     public const string FragmentosActivos =
         "asistente.ayuda_fragmento f "

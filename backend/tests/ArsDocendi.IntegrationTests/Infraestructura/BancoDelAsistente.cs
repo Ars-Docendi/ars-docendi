@@ -193,8 +193,6 @@ internal sealed class BancoDelAsistente
                     // Unless a test brings a lane that can run, the lane is the one a deployment without
                     // an index has: the index state never leaves its initial value, so it is skipped.
                     carrilDeAyuda ?? CarrilDeAyudaSinIndice(identidad),
-                    // The detail lane takes the same chain as every other call of the turn, so the
-                    // test bank builds it per turn; without one it has no index to read.
                     carrilDeDetalle?.Invoke(conTecho) ?? CarrilDeDetalleSinIndice(conTecho, identidad),
                     contador,
                     opciones,
@@ -204,7 +202,6 @@ internal sealed class BancoDelAsistente
         };
     }
 
-    /// <summary>A help lane whose index is not ready: every captured question skips it.</summary>
     internal static CarrilDeAyuda CarrilDeAyudaSinIndice(IConsultasIdentity identidad) =>
         new(
             new EstadoDelIndiceDeAyuda(),
@@ -214,7 +211,6 @@ internal sealed class BancoDelAsistente
             identidad,
             NullLogger<CarrilDeAyuda>.Instance);
 
-    /// <summary>A detail lane with no index behind it: a test that asks for detail brings its own.</summary>
     internal static CarrilDeDetalle CarrilDeDetalleSinIndice(IProveedorDeModelo conTecho, IConsultasIdentity identidad) =>
         new(
             conTecho,

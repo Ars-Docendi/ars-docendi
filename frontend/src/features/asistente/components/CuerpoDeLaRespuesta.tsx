@@ -83,7 +83,6 @@ export function CuerpoDeLaRespuesta({
       )}
 
       {respuesta.ayuda ? (
-        // A help turn draws its own text, card and links (asistente-centro-de-ayuda, D8).
         <RespuestaDeAyuda
           respuesta={respuesta}
           ayuda={respuesta.ayuda}

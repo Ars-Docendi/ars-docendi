@@ -6,18 +6,15 @@ using Modules.Asistente.Infrastructure;
 namespace ArsDocendi.IntegrationTests.Asistente;
 
 /// <summary>
-/// The help gate is the only barrier between a data question and the Help Center list (design D7):
-/// the abstention floor is far too low to separate them. These tests protect that barrier and keep
-/// it from being closed so tight that no how-to question gets through.
+/// The help gate is the only barrier between a data question and the Help Center list (design D7): the
+/// abstention floor is far too low to separate them.
 /// </summary>
 public sealed class PuertaDeAyudaTests
 {
     [Fact]
     public void No_captura_ninguna_pregunta_de_datos_de_los_catalogos_ni_de_los_datasets()
     {
-        // DATA WINS. Any question of the SQL examples or of the capacity, robustness, dialogue and
-        // composite datasets that the gate captured would be answered with article links instead
-        // of data. A failure here means the markers are too lax, not that a dataset is badly written.
+        // DATA WINS.
         var capturadas = new List<string>();
 
         foreach (var (origen, pregunta) in PreguntasDeDatos())
@@ -34,7 +31,6 @@ public sealed class PuertaDeAyudaTests
     }
 
     [Theory]
-    // Each mixes a how-to marker with a request for data: the SQL lane resolves it.
     [InlineData("¿cuántos pedidos hay abiertos y cómo los reviso?")]
     [InlineData("cómo hago para ver cuántas tareas vencidas tengo")]
     [InlineData("dónde veo el total de designaciones")]
@@ -55,13 +51,10 @@ public sealed class PuertaDeAyudaTests
     {
         var pregunta = new TextoDeLaPregunta("cómo cargo las notas de Álgebra");
 
-        // The text alone is a how-to question…
         Assert.Equal(DecisionDeAyuda.Capturar, PuertaDeAyuda.Evaluar(pregunta, tieneMenciones: false));
 
-        // …a mention of the turn vetoes it…
         Assert.Equal(DecisionDeAyuda.NoAplica, PuertaDeAyuda.Evaluar(pregunta, tieneMenciones: true));
 
-        // …and so does naming something the catalog knows.
         var catalogo = new CatalogoDeEntidades(
         [
             new ValorDelDominio(ClaseDeEntidad.Materia, "Álgebra", "algebra", "Ingeniería"),
@@ -101,14 +94,12 @@ public sealed class PuertaDeAyudaTests
     [InlineData("¿Cómo quedó la asignación de aulas del turno noche?")]
     [InlineData("¿Cómo se reparten las designaciones entre carreras?")]
     [InlineData("¿Por qué hay tantas designaciones vencidas?")]
-    // Typed without accents, and in the first person: still the user's own records, not an operation.
     [InlineData("como quedo la ocupacion de las aulas")]
     [InlineData("como termino el periodo pasado")]
     [InlineData("como vengo de tareas pendientes")]
     [InlineData("donde tengo clases mañana")]
     [InlineData("donde dicto los martes")]
     [InlineData("como ando de tareas vencidas")]
-    // «se» + verb about records, with a comparative, a time anchor or a plural subject.
     [InlineData("donde se asignan mas aulas, a la mañana o a la noche")]
     [InlineData("donde se registran mas inasistencias")]
     [InlineData("donde se usa el aula magna esta semana")]
@@ -116,7 +107,6 @@ public sealed class PuertaDeAyudaTests
     [InlineData("donde se dan las clases de ingles")]
     [InlineData("como se usan las aulas los sabados")]
     [InlineData("donde se generan mas pedidos, en ingenieria o en economicas")]
-    // Where the records are, a person after the verb, a time anchor on the first-person branch.
     [InlineData("¿Dónde se encuentran los docentes con licencia?")]
     [InlineData("¿Dónde se ubican las aulas con proyector?")]
     [InlineData("¿Dónde puedo encontrar a los docentes de Sistemas?")]
@@ -129,7 +119,6 @@ public sealed class PuertaDeAyudaTests
     }
 
     [Theory]
-    // The same interrogatives followed by an operation of the user on the system stay in the help lane.
     [InlineData("¿Cómo se carga un CV?")]
     [InlineData("¿Dónde se configura el período de designación?")]
     [InlineData("no sé cómo hacerlo")]

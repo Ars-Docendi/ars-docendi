@@ -440,9 +440,7 @@ public sealed class CapaConversacional(
                 return FabricasDelResultado.SinDatos(conversacion, EnrutadorSocial.Responder(intencion));
             }
 
-            // 1b — CARRIL DE AYUDA. Justo después del social y antes del pivote y del reescritor, sobre
-            // el mensaje crudo. No pasa por `conversacion.Agregar`: un turno de ayuda no entra al
-            // segmento SQL. Corre sin modelo, así que sobrevive a un breaker abierto, a la cuota
+            // 1b — CARRIL DE AYUDA. Corre sin modelo, así que sobrevive a un breaker abierto, a la cuota
             // agotada y al mantenimiento; sólo `SinAcceso` lo cortó arriba.
             var deAyuda = omitirAyuda
                 ? null
@@ -588,9 +586,7 @@ public sealed class CapaConversacional(
     /// «Ninguno me sirve» / «Buscar en los datos»: the thread's own question (never client text) is
     /// answered by the ordinary SQL lane, skipping the help gate, charged and limited like any data
     /// question. When the lane does not run (no held question, no quota, no model) the fixed answer of
-    /// the help lane stands. When it runs, its own result is returned unchanged, whether it answered,
-    /// abstained or failed: the user asked for data and reads the data lane's explanation, and the
-    /// registry files the turn as an ordinary SQL turn. The dismissal is one more analytic row.
+    /// the help lane stands.
     /// </summary>
     private async Task<ResultadoDelTurno> ResolverNingunoMeSirveAsync(
         Guid actor,
@@ -612,8 +608,6 @@ public sealed class CapaConversacional(
             actor, conversacion, lista.Pregunta, claveDelCliente, inicioDeSegmentoAntes, aclaracionAntes,
             valores, ct, accionDeAyuda: null, omitirAyuda: true);
 
-        // The dismissal is still a signal about the help lane: its own analytic row, apart from the
-        // data turn that is recorded under the same question.
         var descarte = FabricasDelResultado.AyudaDescartada(conversacion, lista.Pregunta);
         await registro.RegistrarAsync(
             new TurnoParaRegistrar(
@@ -626,10 +620,9 @@ public sealed class CapaConversacional(
     }
 
     /// <summary>
-    /// «Más detalle»: one model call grounded on the article the user chose. Without a model the turn
-    /// is degraded service with zero calls, and the list the thread holds is left alone. The call goes
-    /// through the same provider chain as every other (ceiling, breaker, gate, meter), and the turn is
-    /// charged by the quota in <see cref="ResponderAsync"/> exactly when the call was made.
+    /// «Más detalle»: one model call grounded on the article the user chose. The call goes through the
+    /// same provider chain as every other (ceiling, breaker, gate, meter), and the turn is charged by
+    /// the quota in <see cref="ResponderAsync"/> exactly when the call was made.
     /// </summary>
     private async Task<ResultadoDelTurno> ResolverDetalleAsync(
         Guid actor,
@@ -647,7 +640,6 @@ public sealed class CapaConversacional(
                 CausasDelTurno.DeMotivoSinModelo(motivo));
         }
 
-        // The list is read, not consumed: a second article of the same list can be detailed next.
         var resultado = await carrilDeDetalle.ResolverAsync(
             actor, conversacion.UltimaListaDeAyuda, accion.Articulo ?? string.Empty, ct);
 
@@ -667,9 +659,8 @@ public sealed class CapaConversacional(
     }
 
     /// <summary>
-    /// The help lane: the gate decides if the message is a how-to question; the lane lists articles,
-    /// or misses with the fixed text. Returns null when the turn must continue as if the lane did
-    /// not exist (not captured, or the lane could not run).
+    /// The help lane: the gate decides if the message is a how-to question; the lane lists articles, or
+    /// misses with the fixed text.
     /// </summary>
     private async Task<ResultadoDelTurno?> IntentarAyudaAsync(
         Guid actor,
@@ -684,9 +675,7 @@ public sealed class CapaConversacional(
             return null;
         }
 
-        // Data wins: a person or subject the catalog knows keeps the question in the SQL lane. The
-        // catalog is cached and the SQL lane would load it anyway. A lane that cannot run skips the
-        // read: it answers «omitida» (and logs why) and the turn goes on exactly as it would without it.
+        // Data wins: a person or subject the catalog knows keeps the question in the SQL lane.
         if (carrilDeAyuda.Disponible && PuertaDeAyuda.NombraUnaEntidad(texto, await indice.ObtenerAsync(ct)))
         {
             return null;

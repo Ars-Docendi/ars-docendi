@@ -26,33 +26,24 @@ public static class CasoDeDetalle
 }
 
 /// <summary>One case of the faithfulness subset.</summary>
-/// <param name="ArticuloEsperado">For a wrong-article case, the article that really answers it (for the reviewer).</param>
 public sealed record ItemDeDetalle(
     string Id, string Caso, string Pregunta, string Actor, string Articulo, string? ArticuloEsperado, string Nota);
 
-/// <summary>
-/// The questions used to write and tune the «Más detalle» instructions. They are committed next to
-/// the dataset, taken verbatim from the spike that shaped the prompt, and the loader refuses any
-/// faithfulness case equal to one of them after normalisation.
-/// </summary>
+/// <summary>The questions used to write and tune the «Más detalle» instructions.</summary>
 public sealed class ExclusionesDelDetalle
 {
     private ExclusionesDelDetalle(IReadOnlyList<string> preguntas) => Preguntas = preguntas;
 
-    /// <summary>The excluded questions, as written in the file.</summary>
     public IReadOnlyList<string> Preguntas { get; }
 
-    /// <summary>Whether the question is one of the excluded ones, after normalisation.</summary>
     public bool Contiene(string pregunta)
     {
         var clave = NormalizadorDePregunta.Clave(pregunta);
         return Preguntas.Any(p => NormalizadorDePregunta.Clave(p) == clave);
     }
 
-    /// <summary>Loads the list from a file.</summary>
     public static ExclusionesDelDetalle Cargar(string ruta) => Interpretar(File.ReadAllText(ruta));
 
-    /// <summary>Parses the list from its text.</summary>
     public static ExclusionesDelDetalle Interpretar(string crudo)
     {
         var archivo = JsonSerializer.Deserialize<ArchivoDeExclusiones>(crudo)
@@ -85,9 +76,8 @@ public sealed class ExclusionesDelDetalle
 }
 
 /// <summary>
-/// The «Más detalle» faithfulness subset (design D10): correct-article, wrong-article and
-/// out-of-corpus cases on questions disjoint from the ones the prompt was tuned on. It is run on
-/// demand against the real chat model and judged by a person on a scoring sheet.
+/// The «Más detalle» faithfulness subset (design D10): correct-article, wrong-article and out-of-corpus
+/// cases on questions disjoint from the ones the prompt was tuned on.
 /// </summary>
 public sealed class DatasetDeDetalle
 {
@@ -102,19 +92,16 @@ public sealed class DatasetDeDetalle
         Huella = huella;
     }
 
-    /// <summary>The cases, in file order.</summary>
     public IReadOnlyList<ItemDeDetalle> Items { get; }
 
     /// <summary>Stable fingerprint of the file, for the sheet's seal.</summary>
     public string Huella { get; }
 
-    /// <summary>How many cases each situation has.</summary>
     public IReadOnlyDictionary<string, int> ConteoPorCaso() =>
         Items.GroupBy(item => item.Caso, StringComparer.Ordinal)
             .OrderBy(grupo => grupo.Key, StringComparer.Ordinal)
             .ToDictionary(grupo => grupo.Key, grupo => grupo.Count(), StringComparer.Ordinal);
 
-    /// <summary>Loads the subset from a file.</summary>
     internal static DatasetDeDetalle Cargar(
         string ruta,
         ExclusionesDelDetalle exclusiones,
@@ -122,7 +109,6 @@ public sealed class DatasetDeDetalle
         SnapshotDeAyuda snapshot) =>
         Interpretar(File.ReadAllText(ruta), exclusiones, actores, snapshot);
 
-    /// <summary>Parses and checks the subset from its text.</summary>
     internal static DatasetDeDetalle Interpretar(
         string crudo,
         ExclusionesDelDetalle exclusiones,
@@ -231,8 +217,6 @@ public sealed class DatasetDeDetalle
                 $"El caso del detalle '{item.Id}' nombra el artículo '{referencia}', que el Centro de ayuda no tiene.");
         }
 
-        // The detail lane checks visibility again, so an actor that cannot see the article would get
-        // the «not available» answer and the case would measure nothing.
         if (!VisibilidadDeAyuda.EsVisible(articulo, modulos[articulo.ModuloSlug], actor.Permisos.ToHashSet(StringComparer.Ordinal)))
         {
             throw new InvalidOperationException(

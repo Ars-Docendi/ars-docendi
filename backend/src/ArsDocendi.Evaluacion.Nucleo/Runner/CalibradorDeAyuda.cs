@@ -7,10 +7,6 @@ using Modules.Asistente.Application;
 namespace ArsDocendi.Evaluacion.Nucleo.Runner;
 
 /// <summary>What one calibration question scored, with no floor applied.</summary>
-/// <param name="Id">The item id.</param>
-/// <param name="Clase">The item class.</param>
-/// <param name="PuntajeDelPrimero">Similarity of the top-ranked article, or null when nothing was found.</param>
-/// <param name="EsperadoEntreLosTres">The expected article is among the three best candidates.</param>
 public sealed record MuestraDeCalibracion(
     string Id, string Clase, double? PuntajeDelPrimero, bool EsperadoEntreLosTres);
 
@@ -26,14 +22,9 @@ public sealed record PuntoDeLaCurva(
     bool EsElPiso);
 
 /// <summary>The derived floor and the curve it comes from.</summary>
-/// <param name="Piso">The floor to commit.</param>
-/// <param name="Minimo">The lowest top-1 score among the answerable positives.</param>
-/// <param name="Elegibles">How many positives the floor was derived from.</param>
-/// <param name="Curva">Score curve, one row per observed score.</param>
 public sealed record ResultadoDeCalibracion(
     double Piso, double Minimo, int Elegibles, IReadOnlyList<PuntoDeLaCurva> Curva)
 {
-    /// <summary>The curve as CSV, for reading next to the entry.</summary>
     public string CurvaComoCsv()
     {
         var csv = new StringBuilder("umbral,positivos_listados,positivos_totales,fuera_de_corpus_listadas,fuera_de_corpus_totales,datos_por_puntaje,datos_totales,es_el_piso\n");
@@ -49,20 +40,12 @@ public sealed record ResultadoDeCalibracion(
     }
 }
 
-/// <summary>
-/// Derives the abstention floor of the help lane (design D7). The floor is
-/// <c>min(top-1 article score over the positives whose expected article is among the three
-/// candidates) − margin</c>: the minimum keeps every positive the list can answer, and the margin
-/// is the largest fold-to-fold shift of the threshold the spike observed. It is a floor and not a
-/// separator: out-of-corpus questions normally score above it, and the list carries that doubt.
-/// </summary>
+/// <summary>Derives the abstention floor of the help lane (design D7).</summary>
 public static class CalibradorDeAyuda
 {
     /// <summary>The margin the design fixes (0.531 against 0.561 between the spike's folds).</summary>
     public const double Margen = 0.03;
 
-    /// <summary>Derives the floor from calibration scores.</summary>
-    /// <exception cref="InvalidOperationException">No positive was answerable: there is nothing to derive from.</exception>
     public static ResultadoDeCalibracion Calcular(IReadOnlyList<MuestraDeCalibracion> muestras, double margen = Margen)
     {
         ArgumentNullException.ThrowIfNull(muestras);
@@ -111,8 +94,8 @@ public static class CalibradorDeAyuda
     }
 
     /// <summary>
-    /// Scores the calibration split against the active index, with no floor: top three candidates
-    /// for the item's declared actor, so permission filtering applies as it will at run time.
+    /// Scores the calibration split against the active index, with no floor: top three candidates for
+    /// the item's declared actor, so permission filtering applies as it will at run time.
     /// </summary>
     internal static async Task<IReadOnlyList<MuestraDeCalibracion>> MedirAsync(
         DatasetDeAyuda dataset,
@@ -155,7 +138,6 @@ public static class CalibradorDeAyuda
         return muestras;
     }
 
-    /// <summary>The calibration entry for this configuration, ready to be reviewed and committed.</summary>
     internal static EntradaDeCalibracionDeAyuda Entrada(
         ResultadoDeCalibracion resultado,
         OpcionesDeAyuda opciones,

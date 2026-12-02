@@ -4,12 +4,7 @@ using Modules.Asistente.Application;
 
 namespace ArsDocendi.IntegrationTests.Infraestructura;
 
-/// <summary>
-/// Embedding generator for tests: no network and no model, so CI never downloads one. The vector
-/// of a text is chosen by the test (<see cref="Vectores"/>) or, by default, derived from the text
-/// itself, so the same text always maps to the same unit vector and tests control similarity
-/// exactly.
-/// </summary>
+/// <summary>Embedding generator for tests: no network and no model, so CI never downloads one.</summary>
 internal sealed class GeneradorDeEmbeddingsDePrueba(
     int dimension = 8, string modelo = "modelo-de-prueba", string? revision = null) : IGeneradorDeEmbeddings
 {
@@ -19,19 +14,14 @@ internal sealed class GeneradorDeEmbeddingsDePrueba(
     private int _lotes;
     private int _consultasHechas;
 
-    /// <summary>Chooses the vector of a text; returning null falls back to the default derivation.</summary>
     public Func<string, float[]?>? Vectores { get; set; }
 
-    /// <summary>Decides, by the ordinal of the passage batch (1-based, across attempts), whether it fails.</summary>
     public Func<int, bool>? FallarEnElLote { get; set; }
 
-    /// <summary>Makes every call fail as if the runtime were down.</summary>
     public bool Caido { get; set; }
 
-    /// <summary>Makes every question embedding fail with this reason (the passage path is unaffected).</summary>
     public MotivoDeFalloDeEmbeddings? FalloDeLaConsulta { get; set; }
 
-    /// <summary>The model identifier the fake runtime reports.</summary>
     public string Modelo { get; set; } = modelo;
 
     /// <summary>The revision the fake runtime reports (null: started without a pinned revision).</summary>
@@ -114,7 +104,6 @@ internal sealed class GeneradorDeEmbeddingsDePrueba(
 
     private float[] Elegir(string texto) => Vectores?.Invoke(texto) ?? Derivar(texto, dimension);
 
-    /// <summary>A deterministic unit vector for a text.</summary>
     internal static float[] Derivar(string texto, int dimension)
     {
         var vector = new float[dimension];

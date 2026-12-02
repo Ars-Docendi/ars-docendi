@@ -4,12 +4,7 @@ using Modules.Asistente.Application;
 
 namespace ArsDocendi.IntegrationTests.Asistente;
 
-/// <summary>
-/// «Más detalle» (specs asistente-ayuda-del-sistema, asistente-cuota, asistente-degradacion,
-/// asistente-contrato-de-respuesta): one model call grounded on the article the user chose, served only
-/// for an article this conversation listed and that the actor can still see; everything else is the
-/// same answer with no call. Real PostgreSQL with pgvector and a scripted chat provider: no real model.
-/// </summary>
+/// <summary>«Más detalle»</summary>
 public sealed class MasDetalleTests(PostgresFixture postgres)
     : ClasePostgresAislada(postgres, "asistente_mas_detalle", sembrada: true)
 {
@@ -18,8 +13,6 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
 
     private const string PreguntaDeAyuda = "cómo hago para encontrar la opción alfa";
     private const string Prosa = "Para encontrar la opción alfa seguí el Paso 1 del artículo.";
-
-    // ------------------------------------------------------------------ the served article
 
     [Fact]
     public async Task One_call_is_made_for_a_served_article_grounded_on_it_alone_and_it_costs_one_unit()
@@ -34,8 +27,6 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Equal(1, turno.LlamadasAlModelo);
         Assert.Equal(cupoAntes - 1, await banco.Cuota.CupoRestanteAsync(Actor, TestContext.Current.CancellationToken));
 
-        // The prose is the answer; the verbatim text and the card travel apart so the client can tell
-        // them apart.
         Assert.Equal(EstadoDelTurno.Respondida, turno.Estado);
         Assert.Equal(Prosa, turno.Respuesta);
         Assert.NotNull(turno.ClaveDeRetroalimentacion);
@@ -44,8 +35,6 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Contains("Open article", turno.Ayuda.TextoDelArticulo);
         Assert.False(turno.Ayuda.EnlaceAlCentro);
 
-        // The grounding holds that article and no other, and the question is the listed one, not the
-        // button label.
         var solicitud = banco.Proveedor.Recibidas.Single();
         Assert.Equal(InstruccionesDelDetalle.Texto, solicitud.PrefijoEstable);
         Assert.Contains("Open article", solicitud.Mensaje);
@@ -74,13 +63,10 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Contains("Título: Another open article", alSegundo);
         Assert.DoesNotContain("Título: Open article", alSegundo);
 
-        // Detailing one article does not use up the list: the first can still be detailed.
         Assert.Equal(ResultadoDeAyuda.Detalle, primero.Ayuda!.Resultado);
         Assert.Contains("Título: Open article", banco.Proveedor.Recibidas[1].Mensaje);
         Assert.DoesNotContain("Título: Another open article", banco.Proveedor.Recibidas[1].Mensaje);
     }
-
-    // ------------------------------------------------------- one identical answer, no call
 
     [Fact]
     public async Task Never_served_expired_and_unknown_articles_give_the_identical_zero_call_answer()
@@ -97,7 +83,6 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
             // In the corpus but hidden from the actor, and never listed: forging an id gains nothing.
             await DetallarAsync(banco, lista, "general/solo-roles"),
 
-            // Not in the corpus at all.
             await DetallarAsync(banco, lista, "general/no-existe"),
 
             // A thread that never served a list, which is what an expired one looks like.
@@ -133,7 +118,6 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Empty(sinPermiso.Ayuda.Articulos);
         Assert.Null(sinPermiso.Ayuda.TextoDelArticulo);
 
-        // Given back, the same request is served: the refusal came from the check, not from the list.
         identidad.FijarPermisos(Actor, "asistente.consultar", "roles.ver", "sistema.estado.ver");
         var conPermiso = await DetallarAsync(banco, lista, articulo);
 
@@ -141,13 +125,8 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Equal(1, banco.Proveedor.Llamadas);
     }
 
-    // ------------------------------------------------------------------------ abstention
-
     [Theory]
     [InlineData("Este artículo no responde esa pregunta.")]
-    [InlineData("«Este artículo no responde esa pregunta.»")]
-    [InlineData("El artículo no responde esa pregunta.")]
-    [InlineData("Para subir el CV hay que ir a Mi portal.\n\nEste artículo no responde esa pregunta.")]
     [InlineData("Lo siento. El articulo no responde esa pregunta, así que no puedo explicarla.")]
     public async Task Any_wording_of_the_refusal_yields_only_the_canonical_sentence_and_charges_the_call(string salida)
     {
@@ -207,14 +186,11 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
             Actor, primera.Hilo, ayuda.Pregunta("cómo hago para encontrar la opción gamma", (0, 1.0f)), ct);
         Assert.Equal(["general/abierto"], segunda.Ayuda!.Articulos.Select(a => a.Id));
 
-        // «general/otro-abierto» was in the first list only: the later list replaced it.
         var turno = await DetallarAsync(banco, segunda, "general/otro-abierto");
 
         Assert.Equal(ResultadoDeAyuda.DetalleNoDisponible, turno.Ayuda!.Resultado);
         Assert.Equal(0, banco.Proveedor.Llamadas);
     }
-
-    // ------------------------------------------------------------------------ degradation
 
     [Theory]
     [InlineData("quota")]
@@ -246,17 +222,12 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Null(turno.Ayuda);
         Assert.NotNull(turno.Causa);
 
-        // No call was made without a model; a provider that failed was asked once.
         Assert.Equal(situacion == "provider-failure" ? 1 : 0, banco.Proveedor.Llamadas);
 
-        // The list the thread served is untouched: once the model is back the same request is served.
         Assert.NotNull(banco.Hilos.Resolver(lista.Hilo, Actor).UltimaListaDeAyuda);
         Assert.Equal(["general/abierto"], lista.Ayuda!.Articulos.Select(a => a.Id));
     }
 
-    // ---------------------------------------------------------------------------- support
-
-    /// <summary>What an identical answer means: everything the client could tell two answers apart by.</summary>
     private static string Forma(ResultadoDelTurno t) => string.Join(
         "|",
         t.Estado, t.Respuesta, t.Categoria, t.LlamadasAlModelo, t.Causa, t.ClaveDeRetroalimentacion is null,

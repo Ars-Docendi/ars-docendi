@@ -71,7 +71,6 @@ public enum CausaDelTurno
     /// <summary>The turn lock was refused: another turn of the actor is running.</summary>
     TurnoConcurrente,
 
-    /// <summary>The user dismissed the Help Center list with «Ninguno me sirve». A signal, not a failure.</summary>
     AyudaDescartada,
 }
 

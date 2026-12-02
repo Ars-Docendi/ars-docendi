@@ -19,7 +19,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
     private const string Consultar = "asistente.consultar";
     private const string ContarDocentes = "SELECT count(*) AS cantidad FROM designaciones.designaciones";
 
-    // The vectors the fake generator answers: the question text decides where it lands.
     private const string Alfa = "como hago para encontrar la opcion alfa";
     private const string Beta = "como hago para encontrar la opcion beta";
     private const string Gamma = "como hago para encontrar la opcion gamma";
@@ -43,7 +42,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
         var reporte = resultado.Reporte!;
         var porId = reporte.Resultados.ToDictionary(r => r.Item.Id);
 
-        // Evaluation split only: the calibration items were not run.
         Assert.DoesNotContain(reporte.Resultados, r => r.Item.Uso == UsoDeAyuda.Calibracion);
 
         Assert.Equal(1, porId["dir-ev"].Posicion);
@@ -52,15 +50,12 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
         Assert.False(porId["pro-ev"].Acierta);
         Assert.Equal(1, porId["sin-ev"].Posicion);
 
-        // Listed three of four, ranked first two of four: the two rates are not the same rate.
         Assert.Equal(new TasaDeAyuda(3, 4), reporte.ListadoDePositivos);
         Assert.Equal(new TasaDeAyuda(2, 4), reporte.PrimeroDePositivos);
 
         Assert.True(porId["fue-ev"].SeAbstuvo);
         Assert.True(porId["fue-ev"].Acierta);
 
-        // The data question was left to the SQL lane. Whether that lane then needed the model is not
-        // the help axis' business (a compiled plan can answer without it): not being captured is.
         Assert.True(porId["dat-ev"].Acierta, porId["dat-ev"].Resultado.Detalle);
         Assert.False(porId["dat-ev"].Capturado);
         Assert.Equal(0, reporte.DatosCapturados);
@@ -77,8 +72,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
     [Fact]
     public async Task A_run_in_which_the_lane_was_skipped_for_every_captured_item_aborts_without_a_report()
     {
-        // No calibration entry for this model: the lane cannot run, which is what a dead embedding
-        // runtime or an unbuilt index looks like from the turn.
         var montaje = await PrepararAsync(conCalibracion: false);
 
         var resultado = await montaje.Runner.CorrerAsync(
@@ -115,7 +108,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
             montaje.Ayuda.Opciones().Ayuda,
             TestContext.Current.CancellationToken);
 
-        // Only the calibration items of the measured classes, and none of the evaluation ones.
         Assert.Equal(
             ["dat-cal", "dir-cal", "fue-cal"],
             muestras.Select(m => m.Id).Order(StringComparer.Ordinal).ToArray());
@@ -127,8 +119,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
         var calibracion = CalibradorDeAyuda.Calcular(muestras);
         Assert.Equal(Math.Floor(Math.Round((directa.PuntajeDelPrimero!.Value - 0.03) * 1000, 6)) / 1000, calibracion.Piso);
     }
-
-    // ------------------------------------------------------------------ support
 
     /// <summary>
     /// The fixture's users do not exist in the test database, so the fixture-backed actor runs as a
@@ -151,7 +141,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
     {
         var ayuda = new AyudaDePrueba(conCalibracion: conCalibracion);
 
-        // Two articles answer the same question (alfa): a first and a second place.
         var dosArticulos = new (int Eje, float Peso)[] { (0, 1.0f), (4, 0.9f) };
         ayuda.Pregunta(Alfa, dosArticulos);
         ayuda.Pregunta(Beta, (AyudaDePrueba.EjeSinArticulo, 1.0f));
@@ -200,10 +189,6 @@ public sealed class RunnerDeAyudaTests(PostgresFixture postgres)
         return new Montaje(ayuda, dataset, runner, proveedor);
     }
 
-    /// <summary>
-    /// One calibration item per measured class and one evaluation item per class. «global» is
-    /// fixture-backed (the data question runs as a real user of the SQL lane); the others are synthetic.
-    /// </summary>
     private static string Crudo() =>
         $$"""
         {

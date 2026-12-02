@@ -12,10 +12,7 @@ internal static class RedaccionDeCapacidades
     /// <summary>Cuántas áreas se nombran antes de resumir el resto.</summary>
     private const int AreasQueSeNombran = 6;
 
-    /// <summary>
-    /// Sentence about how-to questions, unconditional: the help lane needs no flag. The frontend's
-    /// «?» control says the same (AyudaDelAsistente.tsx).
-    /// </summary>
+    /// <summary>Sentence about how-to questions, unconditional: the help lane needs no flag.</summary>
     internal const string FraseDeAyuda =
         "También podés preguntarme cómo se hace algo en el sistema: te respondo con los artículos del Centro de ayuda.";
 

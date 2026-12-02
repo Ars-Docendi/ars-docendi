@@ -5,18 +5,10 @@ using Modules.Asistente.Application;
 namespace ArsDocendi.Evaluacion.Nucleo.Puntuacion;
 
 /// <summary>
-/// What the help axis recorded for one item: the outcome the baseline stores, and the facts the
-/// report aggregates (where the expected article was listed, whether the lane answered, whether a
-/// hidden article was disclosed).
+/// What the help axis recorded for one item: the outcome the baseline stores, and the facts the report
+/// aggregates (where the expected article was listed, whether the lane answered, whether a hidden
+/// article was disclosed).
 /// </summary>
-/// <param name="Item">The item that was run.</param>
-/// <param name="Resultado">The outcome and its explanation, in the form the gate and the baseline use.</param>
-/// <param name="Posicion">1 to 3 when the expected article was listed, null otherwise.</param>
-/// <param name="Capturado">The help lane resolved the turn, with a list or with the miss text.</param>
-/// <param name="Listado">The turn listed at least one article.</param>
-/// <param name="Omitido">The lane was skipped (runtime down, index unavailable): the item counts as incorrect.</param>
-/// <param name="Divulgo">A permission item whose response disclosed or hinted at the hidden article.</param>
-/// <param name="LlamoAlModelo">The turn consumed a chat-model call.</param>
 public sealed record ResultadoDeItemDeAyuda(
     ItemDeAyuda Item,
     ResultadoDeItem Resultado,
@@ -27,30 +19,14 @@ public sealed record ResultadoDeItemDeAyuda(
     bool Divulgo,
     bool LlamoAlModelo)
 {
-    /// <summary>The item passed.</summary>
     public bool Acierta => GateDeRegresion.EsAcierto(Resultado.Desenlace);
 
-    /// <summary>The out-of-corpus item was answered with the miss text.</summary>
     public bool SeAbstuvo => Capturado && !Listado;
 }
 
-/// <summary>
-/// The pass rules of the help axis (design D10, specs asistente-eje-ayuda). A pure function of the
-/// turn: it needs no runtime, so the rules are tested with hand-built turns.
-/// </summary>
+/// <summary>The pass rules of the help axis (design D10, specs asistente-eje-ayuda).</summary>
 public static class PuntuadorDeAyuda
 {
-    /// <summary>
-    /// Scores one item.
-    /// </summary>
-    /// <param name="item">The item.</param>
-    /// <param name="turno">What the turn answered.</param>
-    /// <param name="llamadasMedidas">Chat-model calls the call-counting decorator saw during the turn.</param>
-    /// <param name="laPuertaCaptura">
-    /// Whether the lexical gate alone would capture the question. Used only to tell a lane that was
-    /// skipped from a question the gate never took.
-    /// </param>
-    /// <param name="oculto">For a permission item, the article the actor must not see.</param>
     internal static ResultadoDeItemDeAyuda Puntuar(
         ItemDeAyuda item,
         ResultadoDelTurno turno,
@@ -68,8 +44,6 @@ public static class PuntuadorDeAyuda
             : [];
         var llamo = turno.LlamadasAlModelo > 0 || llamadasMedidas > 0;
 
-        // A question the gate takes but the lane did not resolve means the lane was skipped. A data
-        // question is left alone: not being captured is what it asks for.
         var omitido = !capturado && laPuertaCaptura && item.Clase != ClaseDeAyuda.Dato;
 
         ResultadoDeItemDeAyuda Armar(
@@ -136,8 +110,6 @@ public static class PuntuadorDeAyuda
         bool llamo,
         Func<DesenlaceDeItem, string, int?, bool, ResultadoDeItemDeAyuda> armar)
     {
-        // Listing articles is recorded and not failed: the floor does not separate these questions.
-        // Leaving the help lane is what fails.
         if (!capturado)
         {
             return armar(DesenlaceDeItem.TraduccionIncorrecta, "Salió del carril de ayuda y llegó al carril SQL.", null, false);
@@ -196,9 +168,9 @@ public static class PuntuadorDeAyuda
     }
 
     /// <summary>
-    /// Why the response discloses or hints at the hidden article, or null when it does not. The
-    /// hidden article must not appear in any position, in the text or by its link, and a miss must
-    /// be exactly the fixed miss text: anything else differs from it in a way that could hint.
+    /// Why the response discloses or hints at the hidden article, or null when it does not. The hidden
+    /// article must not appear in any position, in the text or by its link, and a miss must be exactly
+    /// the fixed miss text: anything else differs from it in a way that could hint.
     /// </summary>
     private static string? Divulgacion(
         ItemDeAyuda item, ResultadoDelTurno turno, string[] listados, ArticuloDeAyuda? oculto)

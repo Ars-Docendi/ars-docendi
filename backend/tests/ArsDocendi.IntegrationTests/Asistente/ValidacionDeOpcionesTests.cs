@@ -29,8 +29,6 @@ public sealed class ValidacionDeOpcionesTests
         Assert.True(resultado.Succeeded, string.Join(" | ", resultado.Failures ?? []));
     }
 
-    // --------------------------------------------------------------- ayuda (embeddings)
-
     [Fact]
     public void Sin_runtime_de_embeddings_la_configuracion_es_valida_y_una_url_malformada_no()
     {

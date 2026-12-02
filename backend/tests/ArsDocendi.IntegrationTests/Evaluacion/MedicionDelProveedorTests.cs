@@ -11,8 +11,7 @@ namespace ArsDocendi.IntegrationTests.Evaluacion;
 
 /// <summary>
 /// The wiring the help axis CLI relies on: the meter and the recorder must exist right after the
-/// container is built, with no model call made. The CLI aborted with «El módulo no aplicó el envoltorio
-/// del proveedor» because the module only runs the wrapper factory when the provider is first resolved.
+/// container is built, with no model call made.
 /// </summary>
 public sealed class MedicionDelProveedorTests
 {

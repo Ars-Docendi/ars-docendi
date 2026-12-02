@@ -24,25 +24,14 @@ internal enum ModoDeAyuda
     /// <summary>The axis: retrieval, permissions, data negatives, out of corpus. Needs no chat model.</summary>
     Eje,
 
-    /// <summary>Derives the abstention floor from the calibration split. Needs no chat model.</summary>
     Calibrar,
 
-    /// <summary>The «Más detalle» faithfulness run, for a person to score. Needs the real chat model.</summary>
     Detalle,
 }
 
 /// <summary>
-/// The help axis of the evaluator: <c>--ayuda</c>, <c>--calibrar-ayuda</c> and
-/// <c>--detalle-ayuda</c>. Like <c>Program</c> it is thin: everything that decides something lives in
-/// the core, which has tests in CI. This file builds the container of the module, starts the indexer,
-/// runs the preflight and writes the files.
+/// The help axis of the evaluator: <c>--ayuda</c>, <c>--calibrar-ayuda</c> and <c>--detalle-ayuda</c>.
 /// </summary>
-/// <remarks>
-/// It builds its own container instead of sharing <c>Program</c>'s on purpose: the four SQL axes keep
-/// the exact setup their baselines were produced with. The container differs in two decorators,
-/// both for the dataset's synthetic actors only: identity answers their declared permissions and the
-/// access check lets them in. Every other actor, the fixture's included, goes through the real ones.
-/// </remarks>
 internal static class EjeDeAyuda
 {
     private const int CodigoDeUso = 64;
@@ -97,7 +86,6 @@ internal static class EjeDeAyuda
             return CodigoDeUso;
         }
 
-
         // The meter goes INSIDE the provider chain, and the recorder inside the meter's wrapper: both see
         // what the pipeline let through, not what the evaluator asked for.
         var medicion = new MedicionDelProveedor();
@@ -134,8 +122,6 @@ internal static class EjeDeAyuda
             // it. Reading them without that finds them null in every mode that makes no model call first.
             var (medidor, grabador) = medicion.Resolver(raizDeServicios);
 
-            // The host is not running here, so the indexer is started by hand and waited for: without an
-            // index (or with the runtime down) the lane is skipped and the axis would measure nothing.
             var indexador = raizDeServicios.GetServices<IHostedService>().OfType<IndexadorDeAyuda>().Single();
             await indexador.StartAsync(CancellationToken.None);
             try
@@ -253,7 +239,6 @@ internal static class EjeDeAyuda
             return 0;
         }
 
-        // The seal changed: nothing to compare against, which is not a regression. Regenerate.
         if (veredicto.PorItem?.ExigeRegenerar is not null)
         {
             return CodigoDeUso;
@@ -284,7 +269,6 @@ internal static class EjeDeAyuda
         var rutaDeEntrada = Path.Combine(reportes, "calibracion-ayuda.entrada.json");
         var rutaDeCurva = Path.Combine(reportes, "calibracion-ayuda.curva.csv");
 
-        // A list of one entry, ready to be reviewed and merged into Recursos/calibracion-ayuda.json by hand.
         await File.WriteAllTextAsync(
             rutaDeEntrada, JsonSerializer.Serialize(new[] { entrada }, OpcionesDeEntrada) + Environment.NewLine);
         await File.WriteAllTextAsync(rutaDeCurva, calibracion.CurvaComoCsv());
@@ -325,8 +309,6 @@ internal static class EjeDeAyuda
             return CodigoDeUso;
         }
 
-        // The detail run measures a chat model, so it needs a real one: the standard preflight refuses a
-        // simulated provider and a provider that answers with zero metrics.
         var preflight = await Preflight.VerificarAsync(servicio.GetRequiredService<IProveedorDeModelo>(), CancellationToken.None);
         if (!preflight.Aprobado)
         {
@@ -360,9 +342,6 @@ internal static class EjeDeAyuda
         var rutaDeLaHoja = Path.Combine(reportes, "ayuda-detalle-puntaje.csv");
         await File.WriteAllTextAsync(rutaDeLaHoja, HojaDePuntaje.Escribir(filas));
 
-        // A person fills veredicto, nota and revisor. The abstention per case over its repetitions is
-        // printed because one run does not measure it: the spike saw a wrong-article case answered twice
-        // and then abstained at temperature 0.
         var resumen = HojaDePuntaje.Resumir(filas);
         Console.WriteLine($"  hoja en {rutaDeLaHoja} ({filas.Count} filas)");
         Console.WriteLine("  abstención detectada por caso (veces / repeticiones):");
@@ -377,7 +356,6 @@ internal static class EjeDeAyuda
         return 0;
     }
 
-    /// <summary>Replaces a registration with a decorator over the one that was there, keeping its lifetime.</summary>
     private static void Decorar<TServicio>(IServiceCollection servicios, Func<TServicio, TServicio> envolver)
         where TServicio : class
     {
@@ -405,8 +383,8 @@ internal sealed class AccesoDeEvaluacion(IAccesoAlAsistente interno, IReadOnlySe
 }
 
 /// <summary>
-/// Identity as the evaluator needs it for the help axis: the dataset's synthetic actors hold exactly
-/// the permissions the dataset declares for them (plus the right to use the assistant), and every other
+/// Identity as the evaluator needs it for the help axis: the dataset's synthetic actors hold exactly the
+/// permissions the dataset declares for them (plus the right to use the assistant), and every other
 /// call, and every other actor, goes to the real identity untouched.
 /// </summary>
 public class IdentidadConActoresSinteticos : DispatchProxy
@@ -414,7 +392,6 @@ public class IdentidadConActoresSinteticos : DispatchProxy
     private IConsultasIdentity _interno = null!;
     private IReadOnlyDictionary<Guid, IReadOnlyList<string>> _sinteticos = null!;
 
-    /// <summary>Wraps <paramref name="interno"/>.</summary>
     internal static IConsultasIdentity Envolver(
         IConsultasIdentity interno, IReadOnlyDictionary<Guid, IReadOnlyList<string>> sinteticos)
     {

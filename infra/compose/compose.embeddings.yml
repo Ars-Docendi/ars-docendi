@@ -1,28 +1,16 @@
-# Embeddings runtime for the help index (asistente-centro-de-ayuda, design D2).
-#
-# ONE instance per host, shared by the environments that use it, like
-# `arsdocendi-postgres` and `arsdocendi-llm`: its own Compose project, on the
-# `arsdocendi-datos` network, reachable as `http://arsdocendi-embeddings:80`.
-# No port is published to the host.
+# Embeddings runtime for the help index (design D2): one instance per host, in its own Compose
+# project, on the `arsdocendi-datos` network, as `http://arsdocendi-embeddings:80`. No published port.
 #
 #   docker compose -p embeddings -f infra/compose/compose.embeddings.yml up -d
 #
-# CPU only, on purpose. The model must never be loaded in the shared Ollama or
-# on the GPU: the 5070 is already full with the chat model. Hence no `gpus`,
-# `devices` or `runtime`, and CUDA_VISIBLE_DEVICES empty (infra/tests/embeddings.test.mjs).
-#
-# --max-batch-tokens 2048 is mandatory: without it bge-m3 sits at about 10 GiB
-# resident; with it about 3.1 GiB, with identical vectors and a 9 s warm start
-# (spike measurements, design D2). The 4 GiB limit keeps a misbehaving runtime
-# from starving PostgreSQL and the backends.
-#
-# The Hugging Face revision is pinned: TEI does not report it (`model_sha` is
-# null), so compose is the only place that fixes it. Changing the model or the
+# CPU only, on purpose: the model must never load in the shared Ollama or on the GPU (no `gpus`,
+# `devices` or `runtime`; CUDA_VISIBLE_DEVICES empty, see infra/tests/embeddings.test.mjs).
+# --max-batch-tokens 2048 is mandatory: without it bge-m3 sits at about 10 GiB resident (3.1 GiB with it).
+# The Hugging Face revision is pinned here because TEI does not report it; changing the model or the
 # revision means a re-embed of the help index (design D3).
 
 services:
   embeddings:
-    # cpu-1.10 (v1.10.0), pinned by the digest of the multi-arch index.
     image: ghcr.io/huggingface/text-embeddings-inference@sha256:f0a4bb206b9d4877746b5b9f638e138fe683eeb9787c14d541a12c993b562d86
     container_name: arsdocendi-embeddings
     restart: unless-stopped
@@ -31,7 +19,6 @@ services:
     environment:
       CUDA_VISIBLE_DEVICES: ""
     volumes:
-      # Downloaded weights (about 2.2 GB): without the volume every start downloads them again.
       - arsdocendi-embeddings-hf:/data
     command:
       - --model-id=BAAI/bge-m3
@@ -46,7 +33,6 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-      # First start downloads the weights (about 100 s measured); warm start is about 9 s.
       start_period: 300s
     logging:
       driver: json-file

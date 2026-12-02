@@ -110,8 +110,6 @@ export function Mensaje({
 
   // «Editar y reenviar» sólo en la última pregunta, nunca en vuelo ni
   // bloqueada — el mismo criterio que el composer.
-  // A turn born from a help button is not a question: editing or repeating it would send the
-  // button's label to the SQL lane as free text.
   const puedeEditar =
     esUltimo && Boolean(onEditarYReenviar) && !enVuelo && !bloqueado && !turno.ayuda;
 

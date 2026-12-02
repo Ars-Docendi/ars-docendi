@@ -199,8 +199,6 @@ export function PanelAsistente({
                   <Conversacion
                     turnos={turnos}
                     onElegir={enviar}
-                    // The button of a help list goes through the same send path: its label is
-                    // the message and the action rides in the request.
                     onAyuda={(accion, etiqueta) => void enviar(etiqueta, undefined, accion)}
                     onReintentar={(id) => void reintentar(id)}
                     onReejecutar={(id) => void asistente.reejecutar(id)}

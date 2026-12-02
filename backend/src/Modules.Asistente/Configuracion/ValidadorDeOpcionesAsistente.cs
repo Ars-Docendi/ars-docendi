@@ -184,10 +184,6 @@ internal sealed class ValidadorDeOpcionesAsistente : IValidateOptions<OpcionesAs
             : ValidateOptionsResult.Fail(fallas);
     }
 
-    /// <summary>
-    /// The help knobs. An empty URL is valid on purpose: it means the embedding runtime is absent
-    /// and the help lane is skipped, which the host must tolerate in every environment.
-    /// </summary>
     private static void ValidarAyuda(OpcionesDeAyuda? ayuda, List<string> fallas)
     {
         var seccion = $"{OpcionesAsistente.Seccion}:{OpcionesDeAyuda.Seccion}";

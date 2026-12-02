@@ -6,9 +6,9 @@ using Modules.Asistente.Application;
 namespace ArsDocendi.IntegrationTests.Asistente;
 
 /// <summary>
-/// What the help lane may show depends on what the actor may see, and on nothing else: hidden
-/// articles are filtered in SQL before ranking, and a hidden match is indistinguishable from no
-/// match (spec asistente-ayuda-del-sistema). Real PostgreSQL with pgvector, hand-placed vectors.
+/// What the help lane may show depends on what the actor may see, and on nothing else: hidden articles
+/// are filtered in SQL before ranking, and a hidden match is indistinguishable from no match (spec
+/// asistente-ayuda-del-sistema).
 /// </summary>
 public sealed class AyudaPermisosTests(PostgresFixture postgres)
     : ClasePostgresAislada(postgres, "asistente_ayuda_permisos", sembrada: true)
@@ -112,8 +112,6 @@ public sealed class AyudaPermisosTests(PostgresFixture postgres)
         Assert.Equal(PoliticaDeAbstencion.TextoSinArticuloDeAyuda, ocultaTurno.Respuesta);
         Assert.Equal(Serializar(ausenteTurno), Serializar(ocultaTurno));
     }
-
-    // ---------------------------------------------------------------------------------- support
 
     private async Task<(AyudaDePrueba Ayuda, BancoDelAsistente Banco, ConsultasIdentityFalsa Identidad)> PrepararAsync()
     {

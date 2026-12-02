@@ -36,14 +36,10 @@ internal sealed record ArticuloDeAyuda(
     IReadOnlyList<PreguntaDeAyuda> Preguntas,
     DespuesDeAyuda? Despues = null)
 {
-    /// <summary>Public reference <c>modulo/articulo</c>, the prefix of every fragment id.</summary>
     public string Referencia => $"{ModuloSlug}/{Slug}";
 }
 
-/// <summary>
-/// The embedded copy of the Help Center articles. Generated from the TypeScript source by the
-/// frontend drift test, never edited by hand.
-/// </summary>
+/// <summary>The embedded copy of the Help Center articles.</summary>
 internal sealed record SnapshotDeAyuda(
     IReadOnlyList<ModuloDeAyuda> Modulos, IReadOnlyList<ArticuloDeAyuda> Articulos)
 {

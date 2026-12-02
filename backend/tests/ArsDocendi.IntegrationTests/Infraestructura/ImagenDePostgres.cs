@@ -7,11 +7,6 @@ namespace ArsDocendi.IntegrationTests.Infraestructura;
 /// The PostgreSQL image every integration test runs against: the one built from
 /// <c>infra/postgres/Dockerfile</c> (PostgreSQL 18 on Alpine plus pgvector).
 /// </summary>
-/// <remarks>
-/// Tests build it instead of pulling a tag so they exercise exactly what the hosts
-/// deploy. Docker's layer cache makes every build after the first one a no-op, and
-/// the build runs once per test process however many fixtures ask for it.
-/// </remarks>
 internal static class ImagenDePostgres
 {
     private const string Nombre = "arsdocendi-postgres:test";

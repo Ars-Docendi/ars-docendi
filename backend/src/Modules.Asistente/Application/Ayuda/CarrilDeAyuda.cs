@@ -7,13 +7,10 @@ namespace Modules.Asistente.Application;
 /// <summary>How the help lane ended for a captured question (design D7).</summary>
 internal enum DesenlaceDelCarrilDeAyuda
 {
-    /// <summary>One to three visible articles reached the floor.</summary>
     Lista,
 
-    /// <summary>No visible article reached the floor. Never falls through to the SQL lane.</summary>
     SinArticulo,
 
-    /// <summary>The lane could not run: the turn continues as it would without it.</summary>
     Omitida,
 }
 
@@ -30,15 +27,11 @@ internal sealed record ResultadoDelCarrilDeAyuda(
 }
 
 /// <summary>
-/// The help lane: embed the question, take the best fragment of each article the actor may see at
-/// or above the calibrated floor, and list at most three (design D6/D7). It needs no chat model,
-/// so it runs under an open breaker, an exhausted quota and maintenance, and it never makes a
-/// provider call: the cost of a help turn is one embedding and one exact scan.
+/// The help lane: embed the question, take the best fragment of each article the actor may see at or
+/// above the calibrated floor, and list at most three (design D6/D7). It needs no chat model, so it runs
+/// under an open breaker, an exhausted quota and maintenance, and it never makes a provider call: the
+/// cost of a help turn is one embedding and one exact scan.
 /// </summary>
-/// <remarks>
-/// Public only because <see cref="CapaConversacional"/> is: every member is internal, and it is
-/// registered through a factory because the container does not see internal constructors.
-/// </remarks>
 public sealed class CarrilDeAyuda
 {
     private readonly EstadoDelIndiceDeAyuda estado;
@@ -67,10 +60,8 @@ public sealed class CarrilDeAyuda
     /// <summary>The most articles a list carries.</summary>
     internal const int MaximoDeArticulos = 3;
 
-    /// <summary>Whether the lane can run now: index ready, runtime reachable and a calibration committed.</summary>
     internal bool Disponible => estado.Actual.Disponible;
 
-    /// <summary>Resolves a question the gate already captured.</summary>
     internal async Task<ResultadoDelCarrilDeAyuda> ResolverAsync(Guid actor, string mensaje, CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(mensaje);
@@ -131,8 +122,6 @@ public sealed class CarrilDeAyuda
 
             if (articulo is null || fragmento is null || modulo is null)
             {
-                // The index and the snapshot are built from the same file, so this is not expected;
-                // an article that cannot be rendered is not listed.
                 continue;
             }
 

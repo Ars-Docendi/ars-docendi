@@ -4,15 +4,13 @@ namespace Modules.Asistente.Application;
 
 /// <summary>
 /// The user-visible text of a help list: a fixed frame around the first candidate's verbatim text
-/// (design D6). No model writes any of it. The other candidates are not in the text: they travel in
-/// <c>ayuda.articulos</c> and the client lists them once, as links.
+/// (design D6).
 /// </summary>
 internal static class TextoDeAyuda
 {
     /// <summary>The anchor of the frequently asked questions section of an article.</summary>
     public const string AnclaDePreguntas = "preguntas-frecuentes";
 
-    /// <summary>The text of the first candidate, copied from its best fragment, by fragment type.</summary>
     public static string Literal(ArticuloDeAyuda articulo, FragmentoDeAyuda fragmento)
     {
         ArgumentNullException.ThrowIfNull(articulo);
@@ -39,15 +37,12 @@ internal static class TextoDeAyuda
                     string.Join("\n", despues.Vinetas.Select(v => $"- {v.Termino}: {v.Descripcion}")));
 
             default:
-                // The whole article (and the fallback when a fragment cannot be located): its numbered
-                // step titles, or the summary when it has none.
                 return articulo.Pasos.Count == 0
                     ? articulo.Resumen
                     : string.Join("\n", articulo.Pasos.Select((p, i) => $"{i + 1}. {p.Titulo}"));
         }
     }
 
-    /// <summary>The deep-link anchor of the fragment, or null for the article and «after» fragments.</summary>
     public static string? Ancla(ArticuloDeAyuda articulo, FragmentoDeAyuda fragmento)
     {
         ArgumentNullException.ThrowIfNull(articulo);
@@ -62,7 +57,6 @@ internal static class TextoDeAyuda
         };
     }
 
-    /// <summary>The answer text: the frame and the first candidate's literal text.</summary>
     public static string Respuesta(string literalDelPrimero, IReadOnlyList<ArticuloDeAyudaServido> articulos)
     {
         ArgumentNullException.ThrowIfNull(literalDelPrimero);

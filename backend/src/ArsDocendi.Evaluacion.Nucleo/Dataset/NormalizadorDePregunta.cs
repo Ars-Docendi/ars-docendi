@@ -4,14 +4,9 @@ using Modules.Asistente.Application;
 
 namespace ArsDocendi.Evaluacion.Nucleo.Dataset;
 
-/// <summary>
-/// The comparison key of a question: lower case, no accents, punctuation reduced to single spaces.
-/// Two questions that differ only in case, accents, signs or spacing are the same question for the
-/// disjointness checks of the help datasets.
-/// </summary>
+/// <summary>The comparison key of a question: lower case, no accents, punctuation reduced to single spaces.</summary>
 public static class NormalizadorDePregunta
 {
-    /// <summary>The key of <paramref name="pregunta"/>.</summary>
     public static string Clave(string pregunta)
     {
         ArgumentNullException.ThrowIfNull(pregunta);
@@ -48,11 +43,10 @@ public static class NormalizadorDePregunta
 }
 
 /// <summary>
-/// Whether an actor holding a set of permissions may see an article. It mirrors the retrieval
-/// query's predicate (a module permission and an article permission, each satisfied by holding any
-/// one of them, an empty list meaning no restriction): the dataset loader uses it to check that a
-/// permission item really targets a hidden article, and that a positive item's article is visible.
-/// The SQL predicate stays the authority; the run itself measures what the lane does.
+/// Whether an actor holding a set of permissions may see an article. It mirrors the retrieval query's
+/// predicate (a module permission and an article permission, each satisfied by holding any one of them,
+/// an empty list meaning no restriction): the dataset loader uses it to check that a permission item
+/// really targets a hidden article, and that a positive item's article is visible.
 /// </summary>
 internal static class VisibilidadDeAyuda
 {

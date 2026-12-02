@@ -10,15 +10,8 @@ namespace Modules.Asistente.Infrastructure;
 
 /// <summary>
 /// Embeddings from a Text Embeddings Inference runtime (design D2): the OpenAI-compatible
-/// <c>/v1/embeddings</c> route for vectors and <c>/info</c> for the model identity. A named
-/// client, no retries (same stance as <see cref="TelemetriaDelServidorLocal"/>), the configured
-/// prefixes applied, the dimension checked and the vectors normalised here whatever the runtime
-/// does.
+/// <c>/v1/embeddings</c> route for vectors and <c>/info</c> for the model identity.
 /// </summary>
-/// <remarks>
-/// Singleton: the breaker is state of the process. The per-turn query path trips it; the indexer
-/// path neither trips it nor is stopped by it, because it has its own retry policy.
-/// </remarks>
 internal sealed class GeneradorDeEmbeddingsHttp(
     IHttpClientFactory clientes,
     IOptions<OpcionesAsistente> opciones,
@@ -35,8 +28,8 @@ internal sealed class GeneradorDeEmbeddingsHttp(
     internal static readonly TimeSpan EsperaDelBreaker = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// Timeout of a passage batch. Indexing is background work on a CPU runtime (about five seconds
-    /// per batch of sixteen on the spike hardware), so it cannot use the per-turn timeout.
+    /// Timeout of a passage batch. Indexing is background work on a CPU runtime (about five seconds per
+    /// batch of sixteen on the spike hardware), so it cannot use the per-turn timeout.
     /// </summary>
     internal static readonly TimeSpan TimeoutDePasajes = TimeSpan.FromSeconds(120);
 
@@ -146,10 +139,7 @@ internal sealed class GeneradorDeEmbeddingsHttp(
         });
     }
 
-    /// <summary>
-    /// One HTTP exchange with its own timeout. Anything that goes wrong becomes a
-    /// <see cref="FalloDeEmbeddingsException"/>; a cancellation requested by the caller stays one.
-    /// </summary>
+    /// <summary>One HTTP exchange with its own timeout.</summary>
     private async Task<T> LlamarAsync<T>(
         TimeSpan timeout, CancellationToken ct, Func<HttpClient, CancellationToken, Task<T>> operacion)
     {
@@ -213,7 +203,6 @@ internal sealed class GeneradorDeEmbeddingsHttp(
     private static FalloDeEmbeddingsException RespuestaInvalida(string mensaje) =>
         new(MotivoDeFalloDeEmbeddings.RespuestaInvalida, mensaje);
 
-    /// <summary>Checks the dimension and scales the vector to unit length.</summary>
     internal static float[] Normalizar(IReadOnlyList<float> crudo, int dimension)
     {
         if (crudo.Count != dimension)

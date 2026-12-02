@@ -21,10 +21,7 @@ public static class ClaseDeAyuda
     /// <summary>A question that states a problem answered by an FAQ entry.</summary>
     public const string Problema = "problema";
 
-    /// <summary>
-    /// A symptom stated with no procedural word. The lexical gate is known not to capture these:
-    /// they are reported on their own and never counted in the aggregate targets.
-    /// </summary>
+    /// <summary>A symptom stated with no procedural word.</summary>
     public const string Sintoma = "sintoma";
 
     /// <summary>A plausible how-to question the Help Center does not cover.</summary>
@@ -48,7 +45,6 @@ public static class ClaseDeAyuda
         Directa, Parafrasis, Etiqueta, Problema,
     };
 
-    /// <summary>Every class whose item expects an article to be listed.</summary>
     public static bool EsRecuperable(string clase) => ConObjetivo.Contains(clase) || clase == Sintoma;
 }
 
@@ -73,11 +69,6 @@ public static class OrigenDeAyuda
 }
 
 /// <summary>An actor of the help datasets: the permissions it holds and how it is resolved.</summary>
-/// <param name="Permisos">The permissions that decide article visibility.</param>
-/// <param name="Fixture">
-/// The fixture actor it maps to (<c>global</c>, <c>carrera</c>, <c>materia</c>, <c>sin_permiso</c>), or
-/// null for a synthetic actor whose permissions the evaluator itself supplies.
-/// </param>
 public sealed record ActorDeAyuda(IReadOnlyList<string> Permisos, string? Fixture);
 
 /// <summary>One item of the help axis.</summary>
@@ -93,11 +84,11 @@ public sealed record ItemDeAyuda(
     string Nota);
 
 /// <summary>
-/// The help axis dataset (design D10). Written and hashed before the first run, with the
-/// calibration or evaluation split recorded per item. The loader rejects a question that equals,
-/// after normalisation, an entry of the SQL example catalog (the axis would measure how well the
-/// system reproduces examples it was shown) and checks every article reference against the
-/// snapshot and the declared actor's permissions.
+/// The help axis dataset (design D10). Written and hashed before the first run, with the calibration or
+/// evaluation split recorded per item. The loader rejects a question that equals, after normalisation,
+/// an entry of the SQL example catalog (the axis would measure how well the system reproduces examples
+/// it was shown) and checks every article reference against the snapshot and the declared actor's
+/// permissions.
 /// </summary>
 public sealed class DatasetDeAyuda
 {
@@ -118,33 +109,25 @@ public sealed class DatasetDeAyuda
         Huella = huella;
     }
 
-    /// <summary>The items, in file order.</summary>
     public IReadOnlyList<ItemDeAyuda> Items { get; }
 
-    /// <summary>The declared actors by alias.</summary>
     public IReadOnlyDictionary<string, ActorDeAyuda> Actores { get; }
 
-    /// <summary>How the calibration and evaluation split was assigned, as recorded in the file.</summary>
     public string ReglaDeDivision { get; }
 
     /// <summary>Stable fingerprint of the file, for the seal.</summary>
     public string Huella { get; }
 
-    /// <summary>How many items each class has.</summary>
     public IReadOnlyDictionary<string, int> ConteoPorClase() => Contar(item => item.Clase);
 
-    /// <summary>How many items come from each provenance.</summary>
     public IReadOnlyDictionary<string, int> ConteoPorOrigen() => Contar(item => item.Origen);
 
-    /// <summary>How many items belong to each split.</summary>
     public IReadOnlyDictionary<string, int> ConteoPorUso() => Contar(item => item.Uso);
 
-    /// <summary>Loads the dataset from a file.</summary>
     internal static DatasetDeAyuda Cargar(
         string ruta, IEnumerable<string> ejemplosSql, SnapshotDeAyuda snapshot) =>
         Interpretar(File.ReadAllText(ruta), ejemplosSql, snapshot);
 
-    /// <summary>Parses and checks the dataset from its text.</summary>
     internal static DatasetDeAyuda Interpretar(
         string crudo, IEnumerable<string> ejemplosSql, SnapshotDeAyuda snapshot)
     {

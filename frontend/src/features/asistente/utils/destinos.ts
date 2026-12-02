@@ -26,8 +26,6 @@ const DESTINOS: Record<string, DestinoDelVinculo> = {
     ruta: rutaDetalleSolicitud,
     sustantivo: "detalle de la solicitud",
   },
-  // A Help Center article; the id is `"<modulo>/<articulo>"`. The anchor is not part of the id:
-  // whoever builds the link adds it with `rutaDeArticuloDeAyuda`.
   "articulo-ayuda": {
     ruta: (id) => rutaDeArticuloDeAyuda(id) ?? "",
     sustantivo: "artículo de ayuda",

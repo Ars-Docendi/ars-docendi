@@ -9,19 +9,9 @@ using Npgsql;
 namespace Modules.Asistente.Infrastructure;
 
 /// <summary>
-/// Keeps the help index in step with the embedded article snapshot, the configured model and the
-/// chunk rule (design D3). Registered unconditionally and never awaited by the host start: when
-/// the runtime is down, the extension is missing or the calibration is empty, the application
-/// serves every other turn and the help lane reports itself unavailable.
+/// Keeps the help index in step with the embedded article snapshot, the configured model and the chunk
+/// rule (design D3).
 /// </summary>
-/// <remarks>
-/// Each attempt compares what is stored with what the configuration expects. A match marks the
-/// index ready without a single embedding call. A mismatch embeds the whole corpus first and then
-/// replaces the generation in ONE transaction (insert the new one, repoint
-/// <c>ayuda_indice</c>, delete the others), so a failure at any moment leaves the previous
-/// generation untouched. A session advisory lock keeps two processes from building at once; the
-/// loser polls until the winner commits.
-/// </remarks>
 internal sealed class IndexadorDeAyuda(
     IGeneradorDeEmbeddings generador,
     IOptions<OpcionesAsistente> opciones,
@@ -48,7 +38,6 @@ internal sealed class IndexadorDeAyuda(
 
     private RecursosCargados? _recursos;
 
-    /// <summary>How many attempts have started (diagnostics and tests).</summary>
     public int Intentos { get; private set; }
 
     protected override async Task ExecuteAsync(CancellationToken ct)
@@ -237,7 +226,6 @@ internal sealed class IndexadorDeAyuda(
         }
     }
 
-    /// <summary>The runtime must serve the configured model and, when it reports one, the pinned revision.</summary>
     private async Task VerificarElRuntimeAsync(OpcionesDeAyuda valores, CancellationToken ct)
     {
         InfoDelRuntimeDeEmbeddings info;
@@ -269,10 +257,6 @@ internal sealed class IndexadorDeAyuda(
         }
     }
 
-    /// <summary>
-    /// Embeds the whole corpus, then replaces the generation in one transaction. Nothing is written
-    /// until every vector is in memory and checked.
-    /// </summary>
     private async Task<Guid> ConstruirAsync(
         NpgsqlConnection conexion,
         RecursosCargados recursos,
@@ -400,10 +384,6 @@ internal sealed class IndexadorDeAyuda(
         return generacion;
     }
 
-    /// <summary>
-    /// What the database says the active generation is. Only fragments of the active generation,
-    /// model and dimension count: leftovers of another model or dimension never make it look complete.
-    /// </summary>
     private static async Task<IndicePersistido?> LeerPersistidoAsync(
         NpgsqlConnection conexion, OpcionesDeAyuda valores, CancellationToken ct)
     {
@@ -517,10 +497,8 @@ internal sealed class IndexadorDeAyuda(
 
     private enum ResultadoDelIntento
     {
-        /// <summary>Ready, or nothing more can be done without a restart or a new deploy.</summary>
         Terminado,
 
-        /// <summary>Another process holds the build lock; look again soon.</summary>
         EsperandoAOtroProceso,
     }
 
@@ -531,7 +509,6 @@ internal sealed class IndexadorDeAyuda(
     private sealed record RecursosCargados(
         SnapshotDeAyuda Snapshot, IReadOnlyList<FragmentoDeAyuda> Fragmentos, CalibracionDeAyuda Calibracion);
 
-    /// <summary>A failed attempt, with the state to publish and the category to log.</summary>
     private sealed class FalloDelIntento(
         MotivoDeIndisponibilidad motivo, string categoria, string detalle, Exception? causa = null)
         : Exception(detalle, causa)

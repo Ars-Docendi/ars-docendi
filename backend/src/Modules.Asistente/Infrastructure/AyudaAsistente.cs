@@ -4,9 +4,7 @@ using Npgsql;
 namespace Modules.Asistente.Infrastructure;
 
 /// <summary>
-/// Creates the Help Center index tables and widens the cause vocabulary on an already-migrated
-/// base. The tables need the <c>vector</c> type, which an administrator installs: without it the
-/// DDL skips them and the help lane is unavailable.
+/// Creates the Help Center index tables and widens the cause vocabulary on an already-migrated base.
 /// </summary>
 public static class AyudaAsistente
 {
@@ -14,8 +12,8 @@ public static class AyudaAsistente
     public const string RecursoSql = "asistente/013_asistente_ayuda.sql";
 
     /// <summary>
-    /// Applies the DDL. Converges on a base that already has it. Returns whether the help tables
-    /// exist afterwards, which is what the migrator registers in its fingerprint.
+    /// Applies the DDL. Returns whether the help tables exist afterwards, which is what the migrator
+    /// registers in its fingerprint.
     /// </summary>
     public static async Task<bool> AplicarAsync(NpgsqlConnection conexion, CancellationToken ct)
     {
@@ -33,7 +31,6 @@ public static class AyudaAsistente
         return await EsquemaPresenteAsync(conexion, ct);
     }
 
-    /// <summary>Whether the <c>vector</c> type is installed where the help tables expect it.</summary>
     public static async Task<bool> TipoVectorInstaladoAsync(NpgsqlConnection conexion, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(conexion);
@@ -42,10 +39,6 @@ public static class AyudaAsistente
         return await comando.ExecuteScalarAsync(ct) is true;
     }
 
-    /// <summary>
-    /// Whether both help tables exist. When they do not, the help lane must be skipped and the rest
-    /// of the assistant keeps working.
-    /// </summary>
     public static async Task<bool> EsquemaPresenteAsync(NpgsqlConnection conexion, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(conexion);

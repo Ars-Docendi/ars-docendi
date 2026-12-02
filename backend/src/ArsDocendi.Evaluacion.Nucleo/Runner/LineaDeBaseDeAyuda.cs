@@ -6,29 +6,14 @@ using ArsDocendi.Evaluacion.Nucleo.Puntuacion;
 
 namespace ArsDocendi.Evaluacion.Nucleo.Runner;
 
-/// <summary>
-/// Acceptable counts for the «Más detalle» faithfulness run, over the rows of the scored sheet.
-/// Each one is the owner's decision; leaving one null means no target for it.
-/// </summary>
-/// <param name="MaximoDeInventa">Most rows judged <c>inventa</c>.</param>
-/// <param name="MaximoDeConError">Most rows judged <c>con_error</c>.</param>
-/// <param name="MaximoDeAbstieneMal">Most correct-article rows judged <c>abstiene_mal</c>.</param>
-/// <param name="MinimoDeAbstieneBien">Fewest wrong-article and out-of-corpus rows judged <c>abstiene_bien</c>.</param>
+/// <summary>Acceptable counts for the «Más detalle» faithfulness run, over the rows of the scored sheet.</summary>
 public sealed record ObjetivosDelDetalle(
     int? MaximoDeInventa,
     int? MaximoDeConError,
     int? MaximoDeAbstieneMal,
     int? MinimoDeAbstieneBien);
 
-/// <summary>
-/// The numeric targets of the help axis. They live in the baseline file, set by the owner, and
-/// nowhere in code: a missing required target means no pass is reported.
-/// </summary>
-/// <param name="HitAt3Positivos">Least fraction of positives that list the expected article among three.</param>
-/// <param name="HitAt1Positivos">Least fraction ranked first, or null when rank 1 is only reported.</param>
-/// <param name="HitAt3Etiquetas">Least fraction of exact-label items that list the expected article.</param>
-/// <param name="MaximoDeDatosCapturados">Most data questions the help lane may capture.</param>
-/// <param name="Detalle">Targets for the faithfulness run, or null.</param>
+/// <summary>The numeric targets of the help axis.</summary>
 public sealed record ObjetivosDeAyuda(
     double? HitAt3Positivos,
     double? HitAt1Positivos,
@@ -60,11 +45,7 @@ public sealed record ObjetivosDeAyuda(
     }
 }
 
-/// <summary>
-/// The baseline of the help axis: each item's outcome, the three seal hashes and the targets.
-/// A versioned file, regenerated only on an explicit request (<c>--congelar</c>), never as a side
-/// effect of running the axis.
-/// </summary>
+/// <summary>The baseline of the help axis: each item's outcome, the three seal hashes and the targets.</summary>
 public sealed record LineaDeBaseDeAyuda(
     string Eje,
     SelloDeIdentidad Sello,
@@ -91,28 +72,19 @@ public sealed record LineaDeBaseDeAyuda(
             objetivosPrevios);
     }
 
-    /// <summary>The baseline in the form the generic per-item gate compares against.</summary>
     public LineaDeBase ComoLinea() => new(Eje, Sello, Items);
 
-    /// <summary>Serialises the baseline.</summary>
     public string Serializar() => JsonSerializer.Serialize(this, Opciones);
 
-    /// <summary>Parses a baseline from its text.</summary>
     public static LineaDeBaseDeAyuda Interpretar(string crudo) =>
         JsonSerializer.Deserialize<LineaDeBaseDeAyuda>(crudo, Opciones)
         ?? throw new InvalidOperationException("La línea de base del eje de ayuda no se pudo interpretar.");
 
-    /// <summary>Loads the baseline from a file, or null when none was ever frozen.</summary>
     public static LineaDeBaseDeAyuda? Cargar(string ruta) =>
         File.Exists(ruta) ? Interpretar(File.ReadAllText(ruta)) : null;
 }
 
 /// <summary>What the gate found for the help axis.</summary>
-/// <param name="Pasa">Everything held: no disclosure, a baseline, no regression, targets defined and met.</param>
-/// <param name="SinObjetivos">The baseline has no (complete) targets, so no pass can be reported.</param>
-/// <param name="SinLineaDeBase">There is no baseline to compare against.</param>
-/// <param name="Incumplidos">Each failed condition, in words.</param>
-/// <param name="PorItem">The per-item verdict, when it could be computed.</param>
 public sealed record VeredictoDeAyuda(
     bool Pasa,
     bool SinObjetivos,
@@ -120,7 +92,6 @@ public sealed record VeredictoDeAyuda(
     IReadOnlyList<string> Incumplidos,
     VeredictoDelGate? PorItem)
 {
-    /// <summary>A short readable summary.</summary>
     public string Renderizar()
     {
         var texto = new StringBuilder();
@@ -141,13 +112,12 @@ public sealed record VeredictoDeAyuda(
 }
 
 /// <summary>
-/// The gate of the help axis: the per-item lock of the other axes, plus the conditions only this
-/// axis has. A single disclosure of a hidden article fails it with any target, and no pass is
-/// reported without targets in the baseline.
+/// The gate of the help axis: the per-item lock of the other axes, plus the conditions only this axis
+/// has. A single disclosure of a hidden article fails it with any target, and no pass is reported
+/// without targets in the baseline.
 /// </summary>
 public static class GateDeAyuda
 {
-    /// <summary>Evaluates a run against the baseline, which may be missing.</summary>
     public static VeredictoDeAyuda Evaluar(ReporteDeAyuda reporte, LineaDeBaseDeAyuda? linea)
     {
         ArgumentNullException.ThrowIfNull(reporte);
@@ -203,7 +173,6 @@ public static class GateDeAyuda
 
     private static string CambioDelSello(string mensaje)
     {
-        // "cambió el prefijo del prompt. Regenerá…" → the changed part, in the help axis' words.
         var cambio = mensaje.Replace("cambió ", string.Empty, StringComparison.Ordinal);
         var corte = cambio.IndexOf('.', StringComparison.Ordinal);
         cambio = corte >= 0 ? cambio[..corte] : cambio;

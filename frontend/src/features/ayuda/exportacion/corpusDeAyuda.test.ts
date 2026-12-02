@@ -51,7 +51,6 @@ describe("snapshot del Centro de ayuda para el Asistente", () => {
       modulos: CONTENIDO.modulos,
       articulos: [
         { ...primero, introduccion: `${primero.introduccion} (editado)` },
-        // `segundo` removed from the content.
         tercero,
         ...CONTENIDO.articulos.slice(3),
         { ...segundo, slug: "articulo-nuevo" },
@@ -83,7 +82,6 @@ describe("snapshot del Centro de ayuda para el Asistente", () => {
       );
       expect(copia?.permisos).toEqual(articulo.permisos);
     }
-    // At least one article and one module really are open to every authenticated user.
     expect(corpus.articulos.some((a) => a.permisos.length === 0)).toBe(true);
     expect(corpus.modulos.some((m) => m.permisos.length === 0)).toBe(true);
   });

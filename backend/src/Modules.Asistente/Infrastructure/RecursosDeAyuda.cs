@@ -3,10 +3,7 @@ using Modules.Asistente.Application;
 
 namespace Modules.Asistente.Infrastructure;
 
-/// <summary>
-/// The two embedded files of the help index: the article snapshot and the calibration list. Both
-/// travel with the assembly, so reading them never depends on the deployment layout.
-/// </summary>
+/// <summary>The two embedded files of the help index: the article snapshot and the calibration list.</summary>
 internal static class RecursosDeAyuda
 {
     /// <summary>Logical name of the embedded article snapshot.</summary>
@@ -21,10 +18,6 @@ internal static class RecursosDeAyuda
     /// <summary>Reads and parses the calibration. Throws <see cref="InvalidOperationException"/> when it is malformed.</summary>
     public static CalibracionDeAyuda LeerCalibracion() => CalibracionDeAyuda.Interpretar(Leer(RecursoCalibracion));
 
-    /// <summary>
-    /// Parses both files. This is what <c>--validar-recursos</c> runs, so a malformed file fails the
-    /// build or the deploy instead of the first start.
-    /// </summary>
     public static void Validar()
     {
         _ = LeerSnapshot();

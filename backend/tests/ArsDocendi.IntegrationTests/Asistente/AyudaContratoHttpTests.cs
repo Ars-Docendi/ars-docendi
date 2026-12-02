@@ -12,8 +12,8 @@ namespace ArsDocendi.IntegrationTests.Asistente;
 
 /// <summary>
 /// The wire contract of the help lane through the real host: the response carries a dedicated
-/// <c>ayuda</c> part with no retrieval internals, offers are derived from <c>resultado</c> (no
-/// boolean fields) and the malformed requests are refused before anything is charged.
+/// <c>ayuda</c> part with no retrieval internals, offers are derived from <c>resultado</c> (no boolean
+/// fields) and the malformed requests are refused before anything is charged.
 /// </summary>
 public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
     : AsistenteHttpBase(postgres, "asistente_ayuda_contrato", sembrada: true)
@@ -48,8 +48,6 @@ public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
             ["general/abierto", "general/otro-abierto"],
             bloque.GetProperty("articulos").EnumerateArray().Select(a => a.GetProperty("id").GetString()));
         Assert.Equal("General", bloque.GetProperty("articulos")[0].GetProperty("modulo").GetString());
-        // All fragments of the article tie on this question and the tie breaks on the fragment id, so the
-        // best one is the whole-article fragment, which has no anchor.
         Assert.Equal(JsonValueKind.Null, bloque.GetProperty("articulos")[0].GetProperty("ancla").ValueKind);
         Assert.False(bloque.GetProperty("enlaceAlCentro").GetBoolean());
         Assert.Equal(JsonValueKind.Null, bloque.GetProperty("textoDelArticulo").ValueKind);
@@ -71,15 +69,12 @@ public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
         Assert.True(miss.Cuerpo.GetProperty("ayuda").GetProperty("enlaceAlCentro").GetBoolean());
         Assert.Equal(0, miss.Cuerpo.GetProperty("ayuda").GetProperty("articulos").GetArrayLength());
 
-        // The exit with nothing held in the thread (as after it expired) is the fixed answer. With a held
-        // question it re-asks it as data, which the lane tests pin; here no provider is scripted.
         var salida = await ConsultarAsync(cliente, new ConsultaDelAsistente(
             "Ninguno me sirve", null, Ayuda: new AccionDeAyudaDto("ninguno_me_sirve")));
         Assert.Equal("descartada", salida.Cuerpo.GetProperty("ayuda").GetProperty("resultado").GetString());
         Assert.True(salida.Cuerpo.GetProperty("ayuda").GetProperty("enlaceAlCentro").GetBoolean());
         Assert.Equal("No encontré un artículo de ayuda sobre eso", salida.Cuerpo.GetProperty("respuesta").GetString());
 
-        // Every other turn has no help part at all.
         var saludo = await ConsultarAsync(cliente, new ConsultaDelAsistente("hola", null));
         Assert.Equal(JsonValueKind.Null, saludo.Cuerpo.GetProperty("ayuda").ValueKind);
     }
@@ -134,8 +129,6 @@ public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
         Assert.Equal(0, respuesta.Cuerpo.GetProperty("metricas").GetProperty("llamadasAlModelo").GetInt32());
     }
 
-    // ---------------------------------------------------------------------------------- support
-
     private async Task<Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>> CrearHostConAyudaAsync(
         AyudaDePrueba ayuda)
     {
@@ -154,7 +147,6 @@ public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
             });
         });
 
-        // The hosted indexer builds the index in the background: wait until the lane can run.
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         limite.CancelAfter(TimeSpan.FromSeconds(60));
         await host.Services.GetRequiredService<EstadoDelIndiceDeAyuda>().EsperarAsync(s => s.Disponible, limite.Token);

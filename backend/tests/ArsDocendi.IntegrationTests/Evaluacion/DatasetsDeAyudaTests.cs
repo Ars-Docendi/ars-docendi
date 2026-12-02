@@ -24,16 +24,15 @@ internal static class Datasets
 }
 
 /// <summary>
-/// The loaders of the help datasets: what they refuse, and the committed files against the real
-/// Help Center snapshot (specs asistente-eje-ayuda «The help dataset covers its item classes and is
-/// disjoint from the example catalog» and «The more-detail faithfulness subset is judged by verdict
-/// on disjoint questions»).
+/// The loaders of the help datasets: what they refuse, and the committed files against the real Help
+/// Center snapshot (specs asistente-eje-ayuda «The help dataset covers its item classes and is disjoint
+/// from the example catalog» and «The more-detail faithfulness subset is judged by verdict on disjoint
+/// questions»).
 /// </summary>
 public sealed class DatasetsDeAyudaTests
 {
     private static readonly SnapshotDeAyuda Snapshot = new AyudaDePrueba().Snapshot;
 
-    // The test corpus: general/solo-roles needs roles.ver; general/abierto is open to everybody.
     private const string Actores = """
         "actores": {
           "todos": { "permisos": ["roles.ver", "auditoria.ver", "personas.ver", "sistema.estado.ver"] },
@@ -143,7 +142,6 @@ public sealed class DatasetsDeAyudaTests
     [Fact]
     public void The_recorded_split_follows_its_rule_inside_every_class()
     {
-        // «Inside each class, in file order, even positions are calibration and odd are evaluation.»
         var dataset = Datasets.Ayuda();
 
         foreach (var clase in dataset.Items.GroupBy(i => i.Clase))
@@ -163,15 +161,12 @@ public sealed class DatasetsDeAyudaTests
         Assert.All(detalle.Items, item => Assert.False(exclusiones.Contiene(item.Pregunta), item.Id));
     }
 
-    // ------------------------------------------------------------------ support
-
     private static IReadOnlyDictionary<string, ActorDeAyuda> ActoresDeAyuda() =>
         new Dictionary<string, ActorDeAyuda>(StringComparer.Ordinal)
         {
             ["todos"] = new(["roles.ver", "auditoria.ver", "personas.ver", "sistema.estado.ver"], null),
         };
 
-    /// <summary>A minimal valid dataset around one item, with the other classes as filler.</summary>
     private static string Dataset(
         (string Id, string Clase, string Pregunta, string Actor) item,
         string? esperado = null,

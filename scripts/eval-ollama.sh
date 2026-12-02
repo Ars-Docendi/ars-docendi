@@ -217,7 +217,6 @@ if $necesita_embeddings; then
     --memory 4g --memory-swap 4g --cpus "${EMBEDDINGS_LIMITE_CPU:-4}" \
     "$imagen_tei" --model-id="$modelo_tei" --revision="$revision_tei" \
     --max-batch-tokens=2048 --max-client-batch-size=128 >/dev/null
-  # La primera vez baja los pesos (unos 100 s); en caliente tarda unos 9 s.
   listo=false
   for _ in $(seq 1 120); do
     if docker exec "$tei" curl -sf http://localhost:80/health >/dev/null 2>&1; then listo=true; break; fi
