@@ -336,6 +336,19 @@ public static class ModuleExtensions
                 Random.Shared);
         });
 
+        // ---------------------------------------------------------- índice de ayuda
+
+        // Help Center index (asistente-centro-de-ayuda, D2/D3). No flag: the indexer always runs, in
+        // the background, and never blocks the start. Availability decides whether the help lane
+        // answers: no runtime, no extension, a partial index or no calibration all just skip it.
+        // The client has no timeout of its own because each call (query, passage batch, info) sets
+        // its own, and no retry handler: the per-turn path must stay within its budget.
+        services.AddHttpClient(
+            GeneradorDeEmbeddingsHttp.Cliente, cliente => cliente.Timeout = Timeout.InfiniteTimeSpan);
+        services.AddSingleton<IGeneradorDeEmbeddings, GeneradorDeEmbeddingsHttp>();
+        services.AddSingleton<EstadoDelIndiceDeAyuda>();
+        services.AddHostedService<IndexadorDeAyuda>();
+
         // States at startup whether redaction masks sensible-valor. It reads the
         // options without validating them: see AnuncioDeLaRedaccion.
         services.AddHostedService(sp => new AnuncioDeLaRedaccion(

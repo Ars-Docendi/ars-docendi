@@ -29,6 +29,23 @@ public sealed class ValidacionDeOpcionesTests
         Assert.True(resultado.Succeeded, string.Join(" | ", resultado.Failures ?? []));
     }
 
+    // --------------------------------------------------------------- ayuda (embeddings)
+
+    [Fact]
+    public void Sin_runtime_de_embeddings_la_configuracion_es_valida_y_una_url_malformada_no()
+    {
+        // An absent runtime is a supported state (the help lane is skipped), never a startup error.
+        Assert.True(Validar(o => o.Ayuda.UrlDeEmbeddings = string.Empty).Succeeded);
+        Assert.True(Validar(o => o.Ayuda.UrlDeEmbeddings = "http://arsdocendi-embeddings:80").Succeeded);
+
+        var resultado = Validar(o => o.Ayuda.UrlDeEmbeddings = "arsdocendi-embeddings");
+
+        Assert.False(resultado.Succeeded);
+        Assert.Contains(
+            resultado.Failures!,
+            f => f.Contains(nameof(OpcionesDeAyuda.UrlDeEmbeddings), StringComparison.Ordinal));
+    }
+
     // ------------------------------------------------- estrictamente positivas
 
     [Theory]

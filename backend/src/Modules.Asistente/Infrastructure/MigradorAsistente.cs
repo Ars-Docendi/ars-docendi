@@ -46,6 +46,9 @@ internal sealed class MigradorAsistente(
         {
             _ = RecursosSql.Leer(typeof(MigradorAsistente).Assembly, recurso);
         }
+
+        // The help index also embeds JSON: the article snapshot and the calibration list.
+        RecursosDeAyuda.Validar();
     }
 
     public async Task<EstadoMigracionesModulo> ConsultarAsync(CancellationToken ct)

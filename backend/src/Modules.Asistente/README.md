@@ -1218,6 +1218,72 @@ controller; sin la conjunción, el asistente heredaría la puerta sin el acotami
 y como `identity.personas` no tiene RLS, un jefe de cátedra leería documento y
 teléfono de todo el padrón.
 
+## Índice de ayuda y runtime de embeddings
+
+Copia buscable de los artículos del Centro de ayuda (change `asistente-centro-de-ayuda`). Esta
+sección documenta la infraestructura: el carril que la consulta llega en una unidad posterior.
+
+```
+centro-de-ayuda.json (embebido, generado desde TypeScript)
+  └─ ReglaDeFragmentos v1 ──► fragmentos (articulo · paso · pregunta · despues)
+        └─ IGeneradorDeEmbeddings ──► GeneradorDeEmbeddingsHttp ──► TEI (CPU, bge-m3)
+              └─ IndexadorDeAyuda ──► asistente.ayuda_indice + asistente.ayuda_fragmento
+                    └─ EstadoDelIndiceDeAyuda (singleton, lo lee cada turno)
+```
+
+**Opciones `Asistente:Ayuda`** (clase `OpcionesDeAyuda`; no hay ninguna bandera):
+
+| Clave                      | Default                                     | Para qué                                                                 |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ |
+| `UrlDeEmbeddings`          | vacío                                       | URL del runtime. Vacío = runtime ausente: índice no disponible, sin red. |
+| `ModeloDeEmbeddings`       | `BAAI/bge-m3`                               | Debe coincidir con el `model_id` que reporta el runtime.                 |
+| `RevisionDelModelo`        | revisión fijada en `compose.embeddings.yml` | Si el runtime reporta otro `model_sha`, el índice queda no disponible.   |
+| `DimensionDeEmbeddings`    | `1024`                                      | Cada vector devuelto se verifica contra ella.                            |
+| `PrefijoDeConsulta`        | vacío                                       | `query: ` para modelos e5.                                               |
+| `PrefijoDePasaje`          | vacío                                       | `passage: ` para modelos e5.                                             |
+| `TimeoutDeEmbeddingMs`     | `1000`                                      | Sólo la consulta por turno. Los lotes de indexación esperan hasta 120 s. |
+| `TamanoDeLoteDeIndexacion` | `16`                                        | Pasajes por pedido al indexar.                                           |
+| `TopeDeTokensDelDetalle`   | `400`                                       | Tope de salida de «Más detalle» (lo consume una unidad posterior).       |
+
+En variables de entorno: `Asistente__Ayuda__UrlDeEmbeddings`, etc. Una URL no vacía tiene que ser
+`http(s)` absoluta; vacía es válida a propósito, porque el Host tiene que arrancar sin runtime.
+
+**Adaptador.** `GeneradorDeEmbeddingsHttp` usa el cliente con nombre `asistente-embeddings`, sin
+reintentos. Aplica los prefijos, verifica la dimensión y normaliza L2 del lado del cliente. En la ruta
+por turno corta 30 s tras 3 fallos seguidos (el breaker no frena al indexador, que tiene su propio
+reintento). Cualquier falla lanza `FalloDeEmbeddingsException` con su motivo: quien llama saltea el carril,
+nunca lo confunde con «ningún artículo coincide».
+
+**Regla de fragmentos v1.** Un fragmento del artículo (resumen, introducción y títulos de los pasos), uno
+por paso, uno por pregunta frecuente y uno de «después». El texto embebido es
+`título\npalabras clave separadas por coma\ncuerpo`. Cambiar la regla exige subir
+`ReglaDeFragmentos.Version`, lo que re-embebe todo el corpus.
+
+**Indexador.** `IndexadorDeAyuda` es un `BackgroundService` registrado siempre; el arranque del Host no lo
+espera. En cada intento: lee el snapshot, consulta `/info` del runtime (modelo y, si está fijada, revisión)
+y compara lo guardado en `ayuda_indice` con lo esperado (modelo, dimensión, huella del corpus, regla,
+cantidad de fragmentos). Si coincide queda listo **sin una sola llamada de embeddings**. Si no, toma un
+advisory lock de sesión (`asistente:ayuda:indexador`, conexión propia sin pool), embebe todo el corpus por
+lotes y, recién entonces, en **una transacción** inserta la generación nueva, repunta `ayuda_indice` y borra
+las demás. Una falla en cualquier punto deja intacta la generación anterior. Un proceso que pierde el lock
+mira cada 5 s hasta que el ganador confirma. Reintentos tras una falla: 10 s, 30 s, 60 s y luego cada 5 min,
+sin fin. `huella_corpus` guarda la huella del snapshot más un hash corto de la revisión y el prefijo de
+pasaje, para que cambiar cualquiera de los dos re-embeba aunque no tengan columna propia.
+
+**Estado.** `EstadoDelIndiceDeAyuda.Actual` devuelve una `InstantaneaDelIndiceDeAyuda`: `IndiceListo`,
+generación, modelo, dimensión, huella del corpus, regla, cantidad de fragmentos, la entrada de calibración
+y `Motivo` (`Ninguno`, `SinRuntime`, `RuntimeInalcanzable`, `ModeloDistinto`, `RevisionDistinta`,
+`DimensionDistinta`, `SinEsquema`, `Construyendo`, `Base`, `SinCalibracion`, `RecursoInvalido`). `Disponible`
+exige índice listo **y** una entrada en `calibracion-ayuda.json` para el modelo, la dimensión y la regla;
+con la lista vacía el carril queda no disponible. Toda consulta de similitud tiene que leer de
+`SqlDelIndiceDeAyuda.FragmentosActivos` (generación activa, mismo modelo y dimensión): la columna no tiene
+dimensión fija y mezclar dimensiones hace fallar la consulta.
+
+**Qué no rompe el arranque:** runtime caído o ausente, extensión `vector` sin instalar (tablas ausentes),
+calibración sin entrada y un recurso embebido mal formado dejan el índice "no disponible" con su motivo y un
+log estructurado; ninguno lanza. `--validar-recursos` parsea el snapshot y la calibración y falla con el
+motivo si alguno está mal formado.
+
 ## Evaluación
 
 La métrica primaria del proyecto —corrección con abstención— se mide con el

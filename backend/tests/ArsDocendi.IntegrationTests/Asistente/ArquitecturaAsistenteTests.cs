@@ -75,6 +75,9 @@ public sealed partial class ArquitecturaAsistenteTests
         "ConsultasDeCalidad.cs",
         "ConsultasDeProblemasDeCalidad.cs",
         "AuditoriaDeRevisionDeCalidad.cs",
+        // IndexadorDeAyuda.cs writes the help index (ayuda_indice, ayuda_fragmento) in the same
+        // wholesale-revoked `asistente` schema, with the owner connection (asistente-centro-de-ayuda, D3).
+        "IndexadorDeAyuda.cs",
     ];
 
     // ------------------------------------------------- la cadena del dueño no se filtra
@@ -339,6 +342,9 @@ public sealed partial class ArquitecturaAsistenteTests
         // Same reason: DDL runner for the Help Center index tables and the widened cause CHECK
         // (asistente-centro-de-ayuda, D4), run with the owner connection, no actor involved.
         "AyudaAsistente.cs",
+        // IndexadorDeAyuda.cs replaces the help index generation in one owner-connection transaction
+        // (insert, repoint, delete others): derived data keyed to no actor, so no actor to fix.
+        "IndexadorDeAyuda.cs",
         // Same reason as PresupuestosAdministrablesReal.cs: closes the open price
         // version and opens the new one in one owner-connection transaction
         // (asistente-modelo-en-caliente, D9). tabla_de_precios is keyed to no actor.
@@ -489,6 +495,9 @@ public sealed partial class ArquitecturaAsistenteTests
         "ConsultasDeCalidad.cs",
         "ConsultasDeProblemasDeCalidad.cs",
         "AuditoriaDeRevisionDeCalidad.cs",
+        // IndexadorDeAyuda.cs needs its OWN unpooled connection: the build lock is a session-level
+        // advisory lock, which a pooled connection could hand to someone else (same reason as CandadoDelTurno.cs).
+        "IndexadorDeAyuda.cs",
     ];
 
     [Fact]

@@ -343,4 +343,56 @@ public sealed class OpcionesAsistente
     /// recifra con <see cref="ClaveMaestra"/> al leerlo.
     /// </summary>
     public string ClaveMaestraAnterior { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The help index and its embedding runtime (<c>Asistente:Ayuda</c>, change
+    /// asistente-centro-de-ayuda). There is no flag in it: the indexer always runs, and whether
+    /// the help lane answers depends only on availability.
+    /// </summary>
+    public OpcionesDeAyuda Ayuda { get; set; } = new();
+}
+
+/// <summary>
+/// Embedding runtime and help-index knobs (<c>Asistente:Ayuda</c>). Model, revision, dimension and
+/// the passage prefix decide what a stored vector means, so changing any of them re-embeds the
+/// whole corpus at the next start.
+/// </summary>
+public sealed class OpcionesDeAyuda
+{
+    /// <summary>Section name inside <see cref="OpcionesAsistente.Seccion"/>.</summary>
+    public const string Seccion = "Ayuda";
+
+    /// <summary>
+    /// Base URL of the embedding runtime (<c>http://arsdocendi-embeddings:80</c>). Empty means the
+    /// runtime is absent: the indexer reports the index unavailable and never touches the network.
+    /// </summary>
+    public string UrlDeEmbeddings { get; set; } = string.Empty;
+
+    /// <summary>Model identifier the runtime must report on its info route.</summary>
+    public string ModeloDeEmbeddings { get; set; } = "BAAI/bge-m3";
+
+    /// <summary>
+    /// Pinned Hugging Face revision. When the runtime reports a different <c>model_sha</c> the
+    /// index is unavailable. A runtime started without <c>--revision</c> reports none and is
+    /// not checked.
+    /// </summary>
+    public string RevisionDelModelo { get; set; } = "5617a9f61b028005a4858fdac845db406aefb181";
+
+    /// <summary>Vector dimension the model produces; every returned vector is checked against it.</summary>
+    public int DimensionDeEmbeddings { get; set; } = 1024;
+
+    /// <summary>Text put before a question (empty for bge-m3; e5 models need <c>query: </c>).</summary>
+    public string PrefijoDeConsulta { get; set; } = string.Empty;
+
+    /// <summary>Text put before an indexed passage (empty for bge-m3; e5 models need <c>passage: </c>).</summary>
+    public string PrefijoDePasaje { get; set; } = string.Empty;
+
+    /// <summary>Timeout of a per-turn query embedding, in milliseconds.</summary>
+    public int TimeoutDeEmbeddingMs { get; set; } = 1000;
+
+    /// <summary>Passages sent to the runtime per request while the indexer builds a generation.</summary>
+    public int TamanoDeLoteDeIndexacion { get; set; } = 16;
+
+    /// <summary>Output-token ceiling of the «Más detalle» call (used by a later work unit).</summary>
+    public int TopeDeTokensDelDetalle { get; set; } = 400;
 }
