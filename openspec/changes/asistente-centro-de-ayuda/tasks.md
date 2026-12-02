@@ -110,11 +110,11 @@ Docs in this commit: `docs/architecture/data-model.md`, `database/README.md`.
 
 Docs in this commit: none (the exporter only reads Help Center content; cross-cutting docs are in commit 10). Help Center content, specs and `frontend/src/features/ayuda/contenido/integridad.test.ts` are not modified.
 
-- [ ] 5.1 Create `frontend/src/features/ayuda/exportacion/corpusDeAyuda.ts` with `exportarCorpusDeAyuda(CONTENIDO)`: deterministic JSON with the module and article fields of design D3, notes as type, title and body, images excluded. Read `frontend/src/features/ayuda/tipos.ts` (read-only) and `frontend/src/features/ayuda/contenido/index.ts` (read-only).
-- [ ] 5.2 Create `frontend/src/features/ayuda/exportacion/corpusDeAyuda.test.ts` (node environment): the drift test fails naming every stale, added or removed article; `ACTUALIZAR_AYUDA=1` writes the file; permission lists travel exactly and an empty list stays empty. Spec: asistente-indice-de-ayuda «The TypeScript articles are the only source of the backend copy» and «CI fails when the snapshot is stale».
-- [ ] 5.3 Generate `backend/src/Modules.Asistente/Recursos/centro-de-ayuda.json` with `ACTUALIZAR_AYUDA=1`, embed it in the project file, and list it in `.prettierignore`.
-- [ ] 5.4 In `.github/workflows/ci.yml` make the frontend job path filter include the snapshot so the drift test runs when only the snapshot changes.
-- [ ] 5.5 Verify: `pnpm --filter frontend test:run`, `pnpm --filter frontend lint`, `pnpm --filter frontend build`, `pnpm format:check`; confirm by diff that nothing under `frontend/src/features/ayuda/contenido/` (read-only) changed.
+- [x] 5.1 Create `frontend/src/features/ayuda/exportacion/corpusDeAyuda.ts` with `exportarCorpusDeAyuda(CONTENIDO)`: deterministic JSON with the module and article fields of design D3, notes as type, title and body, images excluded. Read `frontend/src/features/ayuda/tipos.ts` (read-only) and `frontend/src/features/ayuda/contenido/index.ts` (read-only).
+- [x] 5.2 Create `frontend/src/features/ayuda/exportacion/corpusDeAyuda.test.ts` (node environment): the drift test fails naming every stale, added or removed article; `ACTUALIZAR_AYUDA=1` writes the file; permission lists travel exactly and an empty list stays empty. Spec: asistente-indice-de-ayuda «The TypeScript articles are the only source of the backend copy» and «CI fails when the snapshot is stale».
+- [x] 5.3 Generate `backend/src/Modules.Asistente/Recursos/centro-de-ayuda.json` with `ACTUALIZAR_AYUDA=1`, embed it in the project file, and list it in `.prettierignore`.
+- [x] 5.4 In `.github/workflows/ci.yml` make the frontend job path filter include the snapshot so the drift test runs when only the snapshot changes.
+- [x] 5.5 Verify: `pnpm --filter frontend test:run`, `pnpm --filter frontend lint`, `pnpm --filter frontend build`, `pnpm format:check`; confirm by diff that nothing under `frontend/src/features/ayuda/contenido/` (read-only) changed.
 
 ## 6. Commit 5: Embeddings port, indexer and readiness
 

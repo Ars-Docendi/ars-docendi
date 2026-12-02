@@ -18,6 +18,9 @@ backend/**/TestResults
 # Contratos de API generados por los tests de backend (ACTUALIZAR_CONTRATOS=1)
 frontend/src/test/contratos
 
+# Copia del Centro de ayuda que genera el test de deriva del frontend (ACTUALIZAR_AYUDA=1)
+backend/src/Modules.Asistente/Recursos/centro-de-ayuda.json
+
 # Lock files (manejados por sus tools)
 pnpm-lock.yaml
 yarn.lock

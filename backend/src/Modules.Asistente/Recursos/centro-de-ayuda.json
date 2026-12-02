@@ -1,0 +1,2631 @@
+{
+  "modulos": [
+    {
+      "slug": "primeros-pasos",
+      "titulo": "Primeros pasos",
+      "permisos": []
+    },
+    {
+      "slug": "mi-portal",
+      "titulo": "Mi portal",
+      "permisos": [
+        "portal.ver"
+      ]
+    },
+    {
+      "slug": "tareas",
+      "titulo": "Tareas",
+      "permisos": [
+        "tareas.ver",
+        "tareas.gestionar"
+      ]
+    },
+    {
+      "slug": "designaciones",
+      "titulo": "Designaciones",
+      "permisos": [
+        "designaciones.gestionar",
+        "designaciones.revisar",
+        "designaciones.conciliar",
+        "periodos.administrar",
+        "comisiones.ver"
+      ]
+    },
+    {
+      "slug": "administracion",
+      "titulo": "Configuración y sistema",
+      "permisos": [
+        "personas.ver",
+        "personas.ver_ambito",
+        "roles.ver",
+        "sistema.estado.ver",
+        "auditoria.ver"
+      ]
+    }
+  ],
+  "articulos": [
+    {
+      "slug": "ingresar-al-sistema",
+      "moduloSlug": "primeros-pasos",
+      "titulo": "Cómo ingresar al sistema",
+      "ruta": "/ayuda/primeros-pasos/ingresar-al-sistema",
+      "resumen": "Entrá con tu cuenta institucional @docentes.unlam.edu.ar y qué hacer si no te deja.",
+      "introduccion": "Ars Docendi usa tu cuenta institucional @docentes.unlam.edu.ar, que es una cuenta de Microsoft: no hay usuario ni contraseña propios del sistema. Para entrar, tu cuenta tiene que estar dada de alta por la administración.",
+      "permisos": [],
+      "palabrasClave": [
+        "login",
+        "iniciar sesión",
+        "elegir rol",
+        "ingresar",
+        "entrar",
+        "acceso",
+        "microsoft",
+        "cuenta institucional",
+        "contraseña",
+        "no puedo entrar",
+        "acceso denegado",
+        "docentes.unlam.edu.ar",
+        "términos y condiciones"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí la pantalla de ingreso",
+          "cuerpo": "Cuando abrís Ars Docendi sin una sesión iniciada, el sistema te lleva a la pantalla de ingreso, con el formulario «Ingresá a tu cuenta». Si habías intentado abrir una pantalla en particular, al ingresar vas a volver a ella; si no, llegás a Mi portal.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Pulsá Ingresar con Microsoft",
+          "cuerpo": "El botón dice «Redirigiendo a Microsoft…» mientras el sistema te lleva a la página de Microsoft. Si tenés más de una cuenta abierta en el navegador, Microsoft te pide elegir con cuál querés ingresar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Elegí tu cuenta y confirmá",
+          "cuerpo": "Usá tu cuenta @docentes.unlam.edu.ar, la que dio de alta la administración. Si Microsoft termina bien, volvés al sistema con la sesión iniciada. En el primer ingreso, el sistema vincula tu cuenta de Microsoft con tu usuario.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "Ingresar no crea usuarios: solo entran las personas que ya fueron dadas de alta, con la cuenta activa y al menos un rol vigente."
+          }
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Elegí con qué rol ingresar",
+          "cuerpo": "Si tenés más de un rol, o el mismo rol en distintas materias o carreras, entrás con el primero y se abre «¿Con qué rol querés trabajar?», con una opción por cada uno y su materia o carrera. Elegí uno, o cerrá la ventana para seguir con el marcado. Trabajás siempre con un solo rol a la vez: ves sus pantallas y solo lo de esa materia o carrera. Si tenés un único rol, entrás directo. La pregunta se repite en cada ingreso.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Si no te deja ingresar",
+          "cuerpo": "Hay dos avisos posibles sobre el botón. «No pudimos confirmar tu identidad» significa que Microsoft devolvió un error o cancelaste el proceso: probá de nuevo. «No pudimos iniciar tu sesión» significa que tu cuenta no puede acceder al sistema: comunicate con Secretaría Académica. Si el error de Microsoft se repite, también comunicate con Secretaría Académica.",
+          "nota": {
+            "tipo": "info",
+            "cuerpo": "Por seguridad, el aviso no dice el motivo: puede ser que tu mail no esté registrado, que tu cuenta esté desactivada o que no tengas un rol vigente."
+          }
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Entrás al sistema y ves el menú lateral con las pantallas que el rol elegido puede usar. Para pasar a otro rol sin salir, usá Cambiar rol en el menú de usuario. La sesión vence si pasa un tiempo sin actividad o al llegar a su duración máxima; en ese caso, el sistema te devuelve a la pantalla de ingreso y tenés que iniciar sesión de nuevo.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Qué acepto al ingresar?",
+          "respuesta": "Al ingresar aceptás los Términos de uso y la Política de privacidad, enlazados al pie de la pantalla de ingreso. Ahí se explica qué datos guarda el sistema, para qué se usan y cómo ejercer tus derechos sobre ellos."
+        },
+        {
+          "pregunta": "Mi cuenta de Microsoft funciona, pero el sistema no me deja entrar. ¿Por qué?",
+          "respuesta": "Tener cuenta de Microsoft no alcanza: tu mail tiene que estar dado de alta en Ars Docendi, con la cuenta activa y un rol vigente. Comunicate con Secretaría Académica para que lo verifique."
+        },
+        {
+          "pregunta": "¿Cerrar sesión en Ars Docendi cierra mi sesión de Microsoft?",
+          "respuesta": "No. Cerrar sesión solo termina tu sesión en Ars Docendi; tu sesión de Microsoft en el navegador sigue abierta."
+        }
+      ]
+    },
+    {
+      "slug": "recorrer-la-pantalla",
+      "moduloSlug": "primeros-pasos",
+      "titulo": "Cómo recorrer la pantalla",
+      "ruta": "/ayuda/primeros-pasos/recorrer-la-pantalla",
+      "resumen": "Menú lateral, notificaciones, migas de pan y cierre de sesión.",
+      "introduccion": "Todas las pantallas del sistema comparten la misma estructura: un menú a la izquierda y el contenido de la pantalla a la derecha. En el celular el menú se abre desde el botón ☰ de la barra de arriba.",
+      "permisos": [],
+      "palabrasClave": [
+        "menú",
+        "sidebar",
+        "navegación",
+        "migas de pan",
+        "breadcrumb",
+        "inicio",
+        "cerrar sesión",
+        "salir",
+        "usuario",
+        "rol",
+        "cambiar rol",
+        "notificaciones",
+        "campana"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Ubicá tu usuario",
+          "cuerpo": "Arriba del menú lateral están el botón ☰ y la marca Ars Docendi, que te lleva a Mi portal. Al pie del menú ves tus iniciales, tu nombre, el rol con el que estás trabajando y, debajo, su materia o carrera (o Global).",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Usá el menú lateral",
+          "cuerpo": "El menú está agrupado en Personal, Trabajo, Designaciones, Sistema y Configuración. Solo aparecen los grupos y las pantallas que tu rol puede usar. La pantalla donde estás queda resaltada. Al pie del menú encontrás el acceso al Centro de ayuda. Con el botón ☰ podés achicar el menú a solo íconos y volver a desplegarlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Ubicate con las migas de pan",
+          "cuerpo": "Arriba del título de cada pantalla, una línea como Inicio › Mis pedidos › Detalle del pedido te muestra dónde estás. Cada nivel anterior es un enlace para volver. Inicio te lleva a Mi portal.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Mirá tus notificaciones",
+          "cuerpo": "La campana está al pie del menú lateral, entre el Centro de ayuda y tu usuario (en el celular, en la barra de arriba), y muestra cuántos avisos tenés sin leer. Al tocarla se abre un panel con las pestañas No leídas y Leídas: tocá un aviso para ir directo a la solicitud, el pedido o la tarea. Con el engranaje del panel elegís de qué módulos querés recibir también notificaciones en el celular.",
+          "nota": {
+            "tipo": "consejo",
+            "cuerpo": "Para recibir los avisos en el celular aunque no tengas el sistema abierto, seguí la guía «Activar las notificaciones en el celular»."
+          }
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Cambiá de rol",
+          "cuerpo": "Si tenés más de un rol, hacé clic sobre tu nombre al pie del menú lateral y elegí Cambiar rol. Aparecen tus roles con su materia o carrera; al elegir otro, el menú y las pantallas pasan a ser las de ese rol y volvés al inicio. No hace falta cerrar sesión.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Cerrá la sesión",
+          "cuerpo": "Hacé clic sobre tu nombre y rol, al pie del menú lateral, para abrir el menú de usuario. Elegí Cerrar sesión y el sistema te lleva a la pantalla de ingreso. En el celular, abrí el menú con el botón ☰ y tu usuario aparece al final.",
+          "nota": {
+            "tipo": "consejo",
+            "cuerpo": "Cerrá la sesión siempre que uses una computadora compartida. Quedan registradas tus acciones en el sistema."
+          }
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Al cerrar la sesión, el sistema borra tu sesión del navegador y te pide ingresar de nuevo para volver a usarlo. Tu sesión de Microsoft no se modifica.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Por qué el menú lateral se achica cuando entro al Centro de ayuda?",
+          "respuesta": "Dentro del Centro de ayuda el menú se reduce a íconos para dejar lugar al índice de la documentación. Podés desplegarlo con el botón ☰, y al salir de la ayuda vuelve a mostrarse como lo tenías."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En el celular (menos de 560 px) las listas pasan de tabla a tarjetas, con un único botón «Filtros (n)» que abre una hoja con todos los filtros y un selector «Ordenar por». Las pestañas se deslizan con el dedo y, en las pantallas de detalle, las acciones principales quedan fijas en una barra al pie. En tablets las tablas se mantienen, con la primera columna fija y una sombra en el borde derecho cuando hay más columnas por ver."
+        }
+      ]
+    },
+    {
+      "slug": "permisos-y-pantallas-visibles",
+      "moduloSlug": "primeros-pasos",
+      "titulo": "Por qué ves solo algunas pantallas",
+      "ruta": "/ayuda/primeros-pasos/permisos-y-pantallas-visibles",
+      "resumen": "Por qué ves solo algunas pantallas y a quién pedir más acceso.",
+      "introduccion": "Cada pantalla del sistema depende de un permiso que viene de tu rol. Si no tenés el permiso, la pantalla no aparece en tu menú, y tampoco su ayuda.",
+      "permisos": [],
+      "palabrasClave": [
+        "permisos",
+        "rol",
+        "acceso",
+        "no veo",
+        "no aparece",
+        "falta una pantalla",
+        "pedir acceso",
+        "menú",
+        "sin permiso",
+        "redirige"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Fijate qué grupos ves en el menú",
+          "cuerpo": "El menú lateral muestra solo lo que tu rol puede usar. Por ejemplo, Mis pedidos aparece si podés cargar pedidos de designación, Revisión si revisás pedidos y Períodos si administrás los períodos. Dos personas con roles distintos ven menús distintos.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Entendé qué pasa si abrís una dirección sin permiso",
+          "cuerpo": "Si escribís la dirección de una pantalla para la que no tenés permiso, el sistema no muestra un error: te lleva a Mi portal. El control real lo hace el servidor, así que ocultar o mostrar un enlace nunca cambia lo que podés hacer.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Pedí el acceso que te falta",
+          "cuerpo": "Los permisos se asignan por rol y los administra la institución. Si necesitás una pantalla que no ves, pedí a Secretaría Académica que revise tu rol, indicando qué necesitás hacer.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Volvé a entrar si te cambiaron el rol",
+          "cuerpo": "Ves los permisos del rol con el que estás trabajando; si tenés otro rol, usá Cambiar rol en el menú de usuario. Cuando te cambian los permisos, el menú se actualiza al revalidar tu sesión. Si una pantalla desapareció o apareció una nueva y no la ves, actualizá la página o cerrá sesión y volvé a ingresar.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué ves en el Centro de ayuda?",
+        "cuerpo": "La ayuda sigue la misma regla que el menú: solo aparecen los módulos y artículos de las pantallas que podés usar. Si te cambian el rol, la ayuda se actualiza igual que el menú.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Un compañero ve una pantalla que yo no veo. ¿Es un error?",
+          "respuesta": "Normalmente no: ve esa pantalla porque su rol tiene el permiso y el tuyo no. Si creés que deberías tenerlo, pedilo a Secretaría Académica."
+        },
+        {
+          "pregunta": "¿Quién decide qué permisos tiene cada rol?",
+          "respuesta": "Los permisos de cada rol los administra la institución desde la pantalla Roles, que solo ven las personas autorizadas a hacerlo. Para pedir un cambio, hablá con Secretaría Académica."
+        }
+      ]
+    },
+    {
+      "slug": "usar-el-centro-de-ayuda",
+      "moduloSlug": "primeros-pasos",
+      "titulo": "Cómo usar el Centro de ayuda",
+      "ruta": "/ayuda/primeros-pasos/usar-el-centro-de-ayuda",
+      "resumen": "Buscar, leer los pasos y abrir las capturas.",
+      "introduccion": "El Centro de ayuda reúne guías paso a paso de las pantallas que podés usar. Está disponible para todas las personas que ingresaron al sistema.",
+      "permisos": [],
+      "palabrasClave": [
+        "ayuda",
+        "centro de ayuda",
+        "manual",
+        "guía",
+        "buscar",
+        "búsqueda",
+        "tutorial",
+        "capturas",
+        "pasos",
+        "documentación"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí el Centro de ayuda",
+          "cuerpo": "Hacé clic en Centro de ayuda, al pie del menú lateral. El menú se reduce a íconos y aparece el índice de la documentación. La pantalla de inicio lista los módulos disponibles para vos.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Elegí un módulo y un artículo",
+          "cuerpo": "En el índice de la izquierda, cada módulo se despliega con sus artículos. Al abrir un artículo, el índice muestra debajo la lista de sus pasos, y el paso que estás leyendo queda resaltado.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Buscá por palabra",
+          "cuerpo": "Escribí en el campo Buscar… del índice, por ejemplo «CV» o «devolver». Aparecen hasta cinco resultados: con las flechas arriba y abajo recorrés la lista, Enter abre el artículo elegido y Esc cierra el panel. Si pulsás Enter sin elegir, ves todos los resultados en una página. La × borra la búsqueda.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Seguí los pasos",
+          "cuerpo": "Cada artículo tiene pasos numerados. Hacé clic en un paso del índice para ir directo a él. Algunos pasos traen una nota, que puede ser informativa, un consejo o un aviso importante.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Ampliá las capturas",
+          "cuerpo": "Hacé clic en una captura para verla en pantalla grande. Se cierra con Esc, con el botón de cerrar o haciendo clic fuera de la imagen.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Al final de cada artículo hay una lista de artículos relacionados para seguir con el tema. Para volver a trabajar, elegí cualquier pantalla del menú lateral: sale de la ayuda y el menú recupera su tamaño completo.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Busco una guía y no aparece. ¿Por qué?",
+          "respuesta": "La ayuda solo muestra los artículos de las pantallas que tu rol puede usar. Revisá también la ortografía o probá con otra palabra relacionada."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de 900 px o menos el menú lateral de la ayuda se oculta: el buscador queda arriba del contenido y se navega de la portada al módulo y de ahí al artículo, con el enlace para volver. Cada artículo muestra un índice desplegable «En esta página» que salta a cada paso."
+        }
+      ]
+    },
+    {
+      "slug": "activar-las-notificaciones-en-el-celular",
+      "moduloSlug": "primeros-pasos",
+      "titulo": "Activar las notificaciones en el celular",
+      "ruta": "/ayuda/primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "resumen": "Recibí los avisos en tu iPhone o Android y elegí cuáles.",
+      "introduccion": "Además de verlos en la campana, podés recibir los avisos como una notificación del celular: un aula asignada, un pedido devuelto o una tarea nueva te llegan aunque no tengas el sistema abierto. Se activan una vez por dispositivo, desde las preferencias de notificaciones.",
+      "permisos": [],
+      "palabrasClave": [
+        "notificaciones",
+        "push",
+        "celular",
+        "iphone",
+        "ios",
+        "android",
+        "avisos",
+        "pantalla de inicio",
+        "instalar",
+        "permitir",
+        "bloqueadas",
+        "preferencias",
+        "no molestar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "iPhone o iPad: abrí el sistema en Safari",
+          "cuerpo": "En iPhone y iPad las notificaciones funcionan solo con iOS o iPadOS 16.4 o más nuevo. Abrí el sistema en Safari e ingresá la dirección de Ars Docendi. Si tu equipo es más viejo, actualizalo desde Ajustes › General › Actualización de software.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "iPhone o iPad: agregá la app a la pantalla de inicio",
+          "cuerpo": "Tocá el botón Compartir (el cuadrado con una flecha hacia arriba), elegí Agregar a pantalla de inicio y confirmá con Agregar. Aparece un ícono de Ars Docendi entre tus apps. Es obligatorio: en una pestaña común de Safari, iOS no permite recibir notificaciones.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "Desde ahora usá siempre ese ícono para abrir el sistema. Las notificaciones solo funcionan si lo abrís así."
+          }
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "iPhone o iPad: abrí la app desde el ícono e ingresá",
+          "cuerpo": "Abrí Ars Docendi desde el ícono de la pantalla de inicio e ingresá con tu cuenta de Microsoft institucional, como siempre. La sesión de la app es independiente de la de Safari, así que tenés que ingresar una vez más.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Android: abrí el sistema en Chrome",
+          "cuerpo": "Abrí el sistema en Chrome e ingresá. No hace falta instalar nada, pero si querés tener un ícono propio, tocá el menú ⋮ de Chrome y elegí Instalar app (o Agregar a la pantalla principal).",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Abrí las preferencias de notificaciones",
+          "cuerpo": "Tocá la campana de Notificaciones (en el celular está en la barra de arriba) y, en el panel, el ícono de engranaje. Se abre Preferencias de notificaciones. Si ves la invitación «Recibí los avisos en este dispositivo», tocá Activar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Activá las notificaciones en este dispositivo y permitilas",
+          "cuerpo": "Encendé el interruptor Notificaciones en este dispositivo. El celular te pregunta si Ars Docendi puede enviarte notificaciones: tocá Permitir. El texto debajo del interruptor cambia a Activas. Para cada celular o navegador donde quieras recibir avisos tenés que repetir este paso.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-7",
+          "titulo": "Elegí de qué módulos querés recibir avisos",
+          "cuerpo": "Debajo del interruptor del dispositivo hay un interruptor por módulo: reserva de aulas, designaciones y tareas. Por defecto están todos encendidos. Apagá el módulo del que no quieras recibir avisos en el celular, por ejemplo Tareas pero no Reserva de aulas. Solo se muestran los módulos que tu rol puede usar.",
+          "nota": {
+            "tipo": "info",
+            "cuerpo": "Apagar un módulo solo silencia sus avisos en el celular: en la campana los seguís viendo siempre."
+          }
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Cada aviso llega como una notificación con un título corto y lo que pasó, por ejemplo «Aula asignada: Aula 204». Al tocarla se abre el sistema directamente en la solicitud, el pedido o la tarea, y el aviso queda leído. Para dejar de recibirlas:",
+        "vinetas": [
+          {
+            "termino": "Desde el sistema",
+            "descripcion": "Abrí las preferencias y apagá Notificaciones en este dispositivo (o solo los módulos que no querés)."
+          },
+          {
+            "termino": "iPhone o iPad",
+            "descripcion": "Ajustes › Notificaciones › Ars Docendi, y apagá Permitir notificaciones."
+          },
+          {
+            "termino": "Android",
+            "descripcion": "En Chrome: menú ⋮ › Configuración › Configuración de sitios › Notificaciones, elegí el sitio de Ars Docendi y bloquealo. Con la app instalada: mantené apretado el ícono › Información de la app › Notificaciones."
+          }
+        ]
+      },
+      "preguntas": [
+        {
+          "pregunta": "Dice «Bloqueadas en el navegador». ¿Cómo las desbloqueo?",
+          "respuesta": "Significa que, en algún momento, se tocó No permitir. Hay que habilitarlas desde el celular, porque el sistema no puede cambiarlo. En iPhone: Ajustes › Notificaciones › Ars Docendi › Permitir notificaciones. En Android con Chrome: tocá el candado junto a la dirección › Permisos › Notificaciones › Permitir. Después volvé a abrir las preferencias y activá el interruptor."
+        },
+        {
+          "pregunta": "En el iPhone no me aparece la opción para activarlas.",
+          "respuesta": "Revisá tres cosas: que el equipo tenga iOS o iPadOS 16.4 o más nuevo, que hayas agregado la app a la pantalla de inicio desde Safari y que la abras desde ese ícono, no desde Safari. Si abrís el sistema en una pestaña de Safari, las preferencias te lo explican y no dejan activar."
+        },
+        {
+          "pregunta": "Las activé y no me llega nada.",
+          "respuesta": "Probá en este orden: que el interruptor del dispositivo diga Activas; que el aviso en cuestión esté encendido en la lista; que el celular no esté en modo Concentración, No molestar o ahorro de batería; que las notificaciones de la app estén permitidas en los ajustes del celular; y que el aviso no lo hayas generado vos, porque el sistema no te avisa de lo que hacés vos mismo. Si el aviso aparece en la campana pero no en el celular, apagá el interruptor del dispositivo, volvé a encenderlo y permití de nuevo."
+        },
+        {
+          "pregunta": "¿Funciona con la app cerrada, con el celular apagado o sin internet?",
+          "respuesta": "Con la app cerrada, sí: llega igual. Con el celular apagado o sin conexión, el aviso espera hasta un día y se entrega cuando el celular vuelve a conectarse; pasado ese tiempo ya no se envía, pero lo seguís viendo en la campana."
+        },
+        {
+          "pregunta": "Uso el modo Concentración o No molestar. ¿Qué pasa?",
+          "respuesta": "Esos modos silencian las notificaciones de todas las apps. Los avisos igual quedan guardados en el centro de notificaciones del celular y en la campana del sistema. Si querés recibir Ars Docendi con el modo activado, agregá la app a las excepciones del modo."
+        },
+        {
+          "pregunta": "Compartimos el celular o cambio de usuario. ¿A quién le llegan los avisos?",
+          "respuesta": "A quien tenga la sesión abierta. Al cerrar sesión, el celular deja de recibir los avisos de esa cuenta; al ingresar otra persona, el dispositivo pasa a ser de ella. Cada persona elige sus propios tipos de avisos."
+        },
+        {
+          "pregunta": "¿Quién puede leer los avisos que llegan al celular?",
+          "respuesta": "Los avisos viajan cifrados hasta tu celular: Apple, Google, Microsoft o Mozilla, que entregan la notificación, no pueden leer su contenido. Aun así, el celular puede mostrarlos en la pantalla bloqueada; podés ocultar la vista previa desde sus ajustes de notificaciones."
+        }
+      ]
+    },
+    {
+      "slug": "entender-tu-perfil",
+      "moduloSlug": "mi-portal",
+      "titulo": "Cómo entender tu perfil",
+      "ruta": "/ayuda/mi-portal/entender-tu-perfil",
+      "resumen": "Qué datos son institucionales (solo lectura) y cuáles editás vos.",
+      "introduccion": "Mi portal es tu perfil docente. Se lee tal como está y cada sección se edita por separado, con su propio guardado: no hay un botón de guardar general ni campos obligatorios en toda la página.",
+      "permisos": [
+        "portal.ver"
+      ],
+      "palabrasClave": [
+        "perfil",
+        "portal",
+        "mi portal",
+        "datos personales",
+        "legajo",
+        "dni",
+        "cuil",
+        "solo lectura",
+        "no puedo editar",
+        "datos institucionales",
+        "guardar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Mi portal",
+          "cuerpo": "En el menú lateral, grupo Personal, elegí Mi portal. Es la pantalla a la que llegás al ingresar al sistema.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Reconocé tus datos institucionales",
+          "cuerpo": "El encabezado muestra tu nombre y tu rol, y debajo el Mail institucional, el Número de DNI, el Legajo y el CUIL. Estas filas no tienen flecha ni botón: son de solo lectura, vienen de la institución y no se editan desde acá. Si alguno es incorrecto, pedí la corrección a Secretaría Académica.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Ubicá las secciones que sí editás",
+          "cuerpo": "Podés completar Contacto, CV, Experiencia, Educación, Certificaciones, Proyectos, Habilidades e Intereses. Una sección sin datos aparece como una fila con un botón + Agregar; al cargar el primer dato se expande, así que la página crece con tu perfil.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Confirmá que se guardó",
+          "cuerpo": "Cada vez que guardás una sección aparece un aviso Cambios guardados que se cierra solo. Si algo falla, ves una alerta No pudimos guardar los cambios con el motivo. Los datos persisten: al volver a abrir Mi portal los vas a encontrar.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Tu perfil queda disponible para las pantallas del sistema que lo usan. Podés volver a editarlo cuando quieras; no hay un cierre ni una fecha límite.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Edité una sección y me apareció «Los datos cambiaron mientras editabas». ¿Qué hago?",
+          "respuesta": "Significa que el mismo dato se modificó desde otra pestaña o sesión mientras lo editabas. El sistema no pisa el valor nuevo. Cerrá el formulario, revisá cómo quedó la lista y volvé a hacer tu cambio."
+        },
+        {
+          "pregunta": "¿Mi legajo o mi DNI están mal, cómo los cambio?",
+          "respuesta": "No se cambian desde Mi portal. Son datos institucionales: escribí a Secretaría Académica para que los corrija."
+        }
+      ]
+    },
+    {
+      "slug": "completar-datos-de-contacto",
+      "moduloSlug": "mi-portal",
+      "titulo": "Cómo completar tus datos de contacto",
+      "ruta": "/ayuda/mi-portal/completar-datos-de-contacto",
+      "resumen": "Cargar y corregir tu teléfono y tu mail de contacto.",
+      "introduccion": "La sección Contacto tiene dos datos que editás vos: Teléfono y Mail. Se muestran siempre, aunque estén vacíos, para que sepas qué podés cargar. Cada uno se edita por separado.",
+      "permisos": [
+        "portal.ver"
+      ],
+      "palabrasClave": [
+        "contacto",
+        "teléfono",
+        "celular",
+        "mail",
+        "correo",
+        "email",
+        "cambiar teléfono",
+        "datos de contacto",
+        "editar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Ubicá la sección Contacto",
+          "cuerpo": "En Mi portal, buscá la sección Contacto. Cada fila muestra el valor cargado o, si falta, el texto Sin cargar, y termina con una flecha que indica que se puede editar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Hacé clic en el dato que querés cambiar",
+          "cuerpo": "Hacé clic en la fila Teléfono o en la fila Mail. Se abre una ventana con ese único campo. Escribí el valor nuevo; para dejarlo vacío, borrá el contenido.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Guardá el cambio",
+          "cuerpo": "Pulsá Guardar o la tecla Enter. Si el mail no tiene un formato válido, la ventana queda abierta con el aviso debajo del campo para que lo corrijas. Si te arrepentís, pulsá Cancelar y el dato no cambia.",
+          "nota": {
+            "tipo": "consejo",
+            "cuerpo": "Cargá el teléfono con el código de área, por ejemplo 11 4000 0000, para que puedan ubicarte sin dudas."
+          }
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Verificá el resultado",
+          "cuerpo": "La ventana se cierra, la fila muestra el valor nuevo y aparece el aviso Cambios guardados.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Tu mail de contacto queda en tu perfil y se usa donde el sistema necesita tus datos de contacto, por ejemplo al armar el lote de designaciones. No reemplaza tu Mail institucional, que es el de tu cuenta y no se edita.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Cuál es la diferencia entre Mail y Mail institucional?",
+          "respuesta": "El Mail institucional es el de tu cuenta de la universidad; está arriba, es de solo lectura y no lo cambiás vos. El Mail de la sección Contacto es un dato adicional que podés cargar y corregir cuando quieras."
+        }
+      ]
+    },
+    {
+      "slug": "cargar-educacion-y-certificaciones",
+      "moduloSlug": "mi-portal",
+      "titulo": "Cómo cargar tu educación y tus certificaciones",
+      "ruta": "/ayuda/mi-portal/cargar-educacion-y-certificaciones",
+      "resumen": "Sumar títulos, estudios y certificaciones con su período.",
+      "introduccion": "En Educación cargás tus títulos y estudios; en Certificaciones, cursos y acreditaciones con su fecha y, si corresponde, su vencimiento. Las dos secciones funcionan igual: agregar, editar y eliminar.",
+      "permisos": [
+        "portal.ver"
+      ],
+      "palabrasClave": [
+        "educación",
+        "formación",
+        "título",
+        "grado",
+        "maestría",
+        "doctorado",
+        "especialización",
+        "certificación",
+        "certificado",
+        "curso",
+        "vencimiento",
+        "estudios",
+        "agregar",
+        "eliminar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Pulsá + Agregar en la sección",
+          "cuerpo": "En Mi portal, en la sección Educación o Certificaciones, pulsá + Agregar. Se abre la ventana Agregar formación o Agregar certificación.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Completá los datos de una formación",
+          "cuerpo": "Elegí el Nivel (Grado, Especialización, Maestría o Doctorado) y completá Carrera o título e Institución. Después indicá el período: Desde y, si ya terminó, Hasta. El mes es opcional pero, si lo elegís, tenés que completar también el año. Si seguís cursando, marcá Estoy cursando y el campo Hasta se desactiva.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Completá los datos de una certificación",
+          "cuerpo": "Completá Nombre, Emisor y Fecha. El Vencimiento es opcional: cargalo solo si la certificación caduca. La fecha de vencimiento no puede ser anterior a la fecha de la certificación.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Guardá y revisá la lista",
+          "cuerpo": "Pulsá Guardar. Si falta un dato obligatorio (marcado con *), el campo muestra un aviso y la ventana sigue abierta. Al guardar, el ítem aparece en la lista y ves el aviso Cambios guardados. La lista se ordena por período en Educación y por fecha en Certificaciones.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Mirá el semáforo de vencimiento",
+          "cuerpo": "Las certificaciones con vencimiento muestran un indicador: verde con Vigente hasta, amarillo con Vence el cuando faltan 90 días o menos, y rojo con Vencida el cuando ya caducó.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Editá o eliminá un ítem",
+          "cuerpo": "Cada ítem tiene un menú de acciones con Editar y Eliminar. Editar abre la misma ventana con los datos cargados. Eliminar pide confirmación con el mensaje «Esta acción no se puede deshacer»; confirmá con Eliminar o cancelá.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Cada alta, edición o baja se guarda en el momento y queda en tu perfil. No hay un botón de guardado general para estas secciones.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Elegí un mes pero no me deja guardar. ¿Por qué?",
+          "respuesta": "El mes es opcional, pero si lo elegís hace falta el año. El campo muestra «Completá el año.» hasta que lo cargues. Podés dejar solo el año, sin mes."
+        }
+      ]
+    },
+    {
+      "slug": "cargar-experiencia-y-proyectos",
+      "moduloSlug": "mi-portal",
+      "titulo": "Cómo cargar tu experiencia y tus proyectos",
+      "ruta": "/ayuda/mi-portal/cargar-experiencia-y-proyectos",
+      "resumen": "Registrar experiencia laboral y proyectos con mes y año.",
+      "introduccion": "En Experiencia cargás los puestos que ocupaste; en Proyectos, los proyectos en los que participaste, con un documento en PDF y un DOI si los tienen. Las dos secciones usan el mismo selector de período.",
+      "permisos": [
+        "portal.ver"
+      ],
+      "palabrasClave": [
+        "experiencia",
+        "experiencia laboral",
+        "puesto",
+        "trabajo",
+        "proyecto",
+        "investigación",
+        "doi",
+        "pdf",
+        "documento",
+        "período",
+        "mes",
+        "año",
+        "en curso",
+        "agregar",
+        "eliminar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Pulsá + Agregar en la sección",
+          "cuerpo": "En Mi portal, en Experiencia o en Proyectos, pulsá + Agregar. Se abre la ventana Agregar experiencia o Agregar proyecto.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Completá los datos de una experiencia",
+          "cuerpo": "Completá Puesto, Organización y De qué se trató. Todos son obligatorios. Si seguís en ese puesto, marcá Sigo en este puesto y el campo Hasta se desactiva.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Completá los datos de un proyecto",
+          "cuerpo": "Completá Nombre, Tu rol y De qué se trata. Si el proyecto sigue activo, marcá Sigue en curso. Opcionalmente podés cargar un DOI y un Documento: arrastrá un PDF o hacé clic para subirlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Indicá el período con mes y año",
+          "cuerpo": "Desde es obligatorio y Hasta es opcional (se desactiva si el ítem está en curso). Elegí el año y, si querés, el mes; podés elegirlos en cualquier orden. Un mes sin año no se puede guardar y muestra «Completá el año.». La fecha Hasta no puede ser anterior a Desde.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Guardá y revisá la lista",
+          "cuerpo": "Pulsá Guardar. Si falta un dato obligatorio, el campo muestra un aviso y la ventana sigue abierta. Al guardar, el ítem aparece ordenado por período y se muestra el aviso Cambios guardados. La experiencia vigente se destaca en la línea de tiempo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Editá o eliminá un ítem",
+          "cuerpo": "Cada ítem tiene un menú de acciones con Editar y Eliminar. Eliminar abre una confirmación con el mensaje «Esta acción no se puede deshacer».",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Los cambios se guardan en el momento y quedan en tu perfil. En un proyecto, el DOI y el nombre del documento se muestran como parte del ítem.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Qué formato de archivo acepto en el Documento de un proyecto?",
+          "respuesta": "Solo PDF. El archivo se valida al guardar el proyecto; si no es un PDF válido o supera el tamaño permitido, el sistema rechaza el guardado."
+        }
+      ]
+    },
+    {
+      "slug": "elegir-habilidades-e-intereses",
+      "moduloSlug": "mi-portal",
+      "titulo": "Cómo elegir tus habilidades e intereses",
+      "ruta": "/ayuda/mi-portal/elegir-habilidades-e-intereses",
+      "resumen": "Elegir del vocabulario o sugerir un término nuevo.",
+      "introduccion": "Habilidades e Intereses son dos listas independientes que comparten el mismo vocabulario de términos. Quitar un término de una lista no lo quita de la otra.",
+      "permisos": [
+        "portal.ver"
+      ],
+      "palabrasClave": [
+        "habilidades",
+        "intereses",
+        "etiquetas",
+        "tags",
+        "términos",
+        "vocabulario",
+        "sugerir",
+        "sugerido",
+        "competencias",
+        "áreas"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Activá la edición",
+          "cuerpo": "En Mi portal, en la sección Habilidades o Intereses, pulsá + Agregar (si está vacía) o Editar. La sección muestra las herramientas para sumar y quitar términos, y el botón cambia a Listo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Elegí un término del vocabulario",
+          "cuerpo": "Abrí el selector Elegí un término… y elegí uno de la lista. Se agrega al instante a tu perfil; no hace falta confirmar. Los términos que ya tenés no se repiten en la lista.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Sugerí un término nuevo",
+          "cuerpo": "Si no encontrás el que buscás, escribilo en el campo Sugerir uno nuevo y pulsá Sugerir (o Enter). El término se agrega a tu lista con la marca Sugerido. Si el sistema ya tiene un término equivalente, lo reutiliza en vez de duplicarlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Quitá un término",
+          "cuerpo": "Con la edición activa, cada término tiene una × (Quitar). Hacé clic para sacarlo de esa lista.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Terminá con Listo",
+          "cuerpo": "Cada alta o baja se guarda en el momento y muestra el aviso Cambios guardados. Listo solo cierra el modo edición; no guarda nada adicional.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Tus términos quedan en tu perfil, separados por lista. Los términos que sugeriste pasan a formar parte del vocabulario.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Por qué mis términos dicen «Sugerido»?",
+          "respuesta": "Esa marca indica que el término se incorporó por sugerencia de una persona y no figuraba en el vocabulario original. No afecta cómo se usa."
+        },
+        {
+          "pregunta": "Quité una habilidad. ¿Se quitó también de Intereses?",
+          "respuesta": "No. Las dos listas son independientes: un mismo término puede estar en una, en la otra o en ambas."
+        }
+      ]
+    },
+    {
+      "slug": "subir-tu-cv",
+      "moduloSlug": "mi-portal",
+      "titulo": "Cómo subir tu CV",
+      "ruta": "/ayuda/mi-portal/subir-tu-cv",
+      "resumen": "Subir, reemplazar o quitar tu CV en PDF.",
+      "introduccion": "Tu perfil guarda un único CV en formato PDF. No hay historial: al subir uno nuevo reemplaza al anterior.",
+      "permisos": [
+        "portal.ver"
+      ],
+      "palabrasClave": [
+        "cv",
+        "currículum",
+        "curriculum",
+        "pdf",
+        "subir archivo",
+        "adjuntar",
+        "reemplazar",
+        "quitar",
+        "eliminar cv",
+        "arrastrar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Ubicá la sección CV",
+          "cuerpo": "En Mi portal, la sección CV muestra una zona de arrastre con el texto «Arrastrá tu CV en PDF o hacé clic para subirlo».",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Subí tu archivo",
+          "cuerpo": "Arrastrá el PDF a la zona o hacé clic para elegirlo desde tu equipo. Si el archivo no es un PDF, aparece la alerta No se pudo cargar el CV con el aviso «El CV tiene que ser un archivo PDF.» y no se sube.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Esperá la validación",
+          "cuerpo": "Al subirlo, el sistema comprueba que el contenido realmente sea un PDF, que no supere el tamaño máximo de 10 MiB y que no tenga virus. Si algo falla, ves una alerta con el motivo y se conserva tu CV anterior.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Confirmá que quedó cargado",
+          "cuerpo": "Cuando termina, la zona muestra el nombre del archivo, su tamaño y la fecha de la última actualización.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Reemplazá o quitá el CV",
+          "cuerpo": "Para reemplazarlo, subí otro PDF: el perfil conserva solo el nuevo. Para quitarlo, usá la × (Quitar) del archivo.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Tu CV queda asociado a tu perfil, guardado en un almacenamiento privado. Al reemplazarlo, el archivo anterior deja de estar vinculado a tu perfil.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Mi archivo termina en .pdf pero el sistema lo rechaza. ¿Por qué?",
+          "respuesta": "El sistema verifica el contenido real del archivo, no solo la extensión. Un archivo renombrado, dañado o de otro formato se rechaza. Volvé a exportar tu CV como PDF desde el programa original."
+        }
+      ]
+    },
+    {
+      "slug": "entender-el-listado-de-tareas",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo leer el listado de tareas",
+      "ruta": "/ayuda/tareas/entender-el-listado-de-tareas",
+      "resumen": "Cuadros por proyecto, semáforo de vencimiento y tareas en pausa.",
+      "introduccion": "Tareas reúne el seguimiento interno del departamento. Lo que ves depende de tu rol: las autoridades que crean tareas ven todas, agrupadas en cuadros por proyecto; el resto ve una sola tabla con las tareas que tiene asignadas.",
+      "permisos": [
+        "tareas.ver"
+      ],
+      "palabrasClave": [
+        "tareas",
+        "listado",
+        "cuadros",
+        "generales",
+        "proyecto",
+        "semáforo",
+        "vencimiento",
+        "vencida",
+        "por vencer",
+        "pausa",
+        "pendientes",
+        "terminadas",
+        "mis tareas",
+        "tablero"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Tareas",
+          "cuerpo": "En el menú, grupo Trabajo, elegí Tareas. El título indica cuántas tareas hay en total («3 tareas»); ese número cuenta todas las que podés ver, aunque los filtros muestren menos filas. Si todavía no hay ninguna, el sistema lo avisa con «Todavía no hay tareas cargadas».",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Reconocé los cuadros por proyecto",
+          "cuerpo": "Si podés crear tareas (Secretaría Académica, Decanato o Administración), la pantalla se divide en cuadros. Primero va Generales, con las tareas que no pertenecen a ningún proyecto; después, un cuadro por cada proyecto Abierto que tenga tareas, ordenados por la fecha de fin del proyecto, de la más lejana a la más cercana. El nombre del proyecto es un enlace a su detalle. Los proyectos Finalizados o Cancelados no tienen cuadro: se consultan desde Proyectos.",
+          "nota": {
+            "tipo": "info",
+            "titulo": "Si no creás tareas",
+            "cuerpo": "Con otros roles (por ejemplo Docente, Jefe de Cátedra o Coordinador) ves una única tabla con las tareas que te asignaron, sin cuadros, y con una columna Proyecto que muestra a cuál pertenece cada una. El resto de las tareas del departamento no es visible para vos."
+          }
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Elegí qué estados ver",
+          "cuerpo": "Arriba de los cuadros, el selector Estado abre en Pendientes: muestra las tareas Pendiente, En curso y Pausa. Terminadas muestra las Resuelta y Cancelada, y Todas no filtra. El selector Tareas (solo para quien crea tareas) pasa de Todas a Propias: las que creaste más las que tenés asignadas. Se combinan, por ejemplo Pendientes y Propias.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Interpretá el semáforo",
+          "cuerpo": "Las tareas Pendiente, En curso y Pausa se colorean según cuánto del plazo transcurrió entre la fecha de inicio y la de fin: menos de 50 % no se resalta (verde), entre 50 % y 80 % la fila se ve amarilla y desde 80 % se ve roja, incluso si ya venció. Las tareas Resuelta y Cancelada no muestran semáforo. En el detalle, el semáforo acompaña a la fecha de fin.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "El rojo no siempre significa «vencida»",
+            "cuerpo": "El rojo marca que se consumió el 80 % o más del plazo; una tarea puede estar en rojo con la fecha de fin todavía por delante. Una tarea cuya fecha de inicio y de fin son el mismo día también se ve roja. Mirá siempre la columna Fin."
+          }
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Distinguí las tareas en Pausa",
+          "cuerpo": "El estado Pausa tiene su propio color (alerta) en la columna Estado. Significa que el responsable frenó la tarea porque necesita consultar algo; el motivo queda en los comentarios de la tarea. Abrila para leerlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Abrí una tarea",
+          "cuerpo": "Hacé clic en la fila o en Ver para ir al detalle. Las columnas son N°, Título, Autor, Responsable, Inicio, Fin, Prioridad, % Avance, Estado y Acciones.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sigue?",
+        "cuerpo": "Para encontrar una tarea puntual, filtrá y ordená las columnas. Para trabajarla, abrí su detalle.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "No veo una tarea que sé que existe.",
+          "respuesta": "Si no creás tareas, solo ves las que tenés asignadas. Si sí las creás, revisá el selector Estado (abre en Pendientes) y el selector Tareas (Todas o Propias). Una tarea de un proyecto Finalizado o Cancelado no aparece en un cuadro propio."
+        },
+        {
+          "pregunta": "¿Por qué el contador dice más tareas que las que veo?",
+          "respuesta": "El número del título cuenta todas las tareas que podés ver; los selectores y los filtros solo achican las filas de las tablas."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px cada tarea es una tarjeta: el título abre la tarea, con el número y las fechas de inicio y fin en una línea de datos, debajo el responsable, la prioridad, el avance y, si tiene, el proyecto, y el estado en una insignia. Las tarjetas por vencer o vencidas conservan su color. Los estados se eligen en pestañas deslizables y la lista pagina de a 20 tarjetas."
+        }
+      ]
+    },
+    {
+      "slug": "filtrar-y-ordenar-tareas",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo filtrar y ordenar las tareas",
+      "ruta": "/ayuda/tareas/filtrar-y-ordenar-tareas",
+      "resumen": "Filtros por columna, alcance Todas/Propias y orden.",
+      "introduccion": "Cada tabla de tareas tiene un filtro en el encabezado de cada columna y se puede ordenar con un clic. Los filtros se aplican sobre las tareas que ya podés ver y no recargan la página.",
+      "permisos": [
+        "tareas.ver"
+      ],
+      "palabrasClave": [
+        "filtrar",
+        "ordenar",
+        "buscar tarea",
+        "filtro",
+        "columna",
+        "responsable",
+        "prioridad",
+        "estado",
+        "propias",
+        "todas",
+        "encabezado"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Empezá por el estado y el alcance",
+          "cuerpo": "El selector Estado (Pendientes, Terminadas, Todas) carga de una vez el filtro de la columna Estado. Si podés crear tareas, el selector Tareas te deja ver Todas o solo las Propias (las que creaste o tenés asignadas).",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Filtrá desde el encabezado de una columna",
+          "cuerpo": "Pulsá el ícono de filtro junto al nombre de la columna. N°, Título, Inicio y Fin se filtran escribiendo texto (sin distinguir mayúsculas ni acentos; las fechas se buscan como dd/mm/aaaa). Autor, Responsable, Prioridad y Estado se filtran tildando casillas, y se pueden elegir varias a la vez. % Avance busca un valor exacto, por ejemplo 40.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Limpiá un filtro",
+          "cuerpo": "El ícono de la columna muestra un punto mientras el filtro está activo. Para sacarlo, abrí el menú y pulsá Limpiar filtro. Si ningún resultado coincide, la tabla muestra «Sin tareas que cumplan los filtros.»",
+          "nota": {
+            "tipo": "consejo",
+            "cuerpo": "Si una tarea «desapareció», revisá si quedó un filtro activo en alguna columna, sobre todo en Estado: el selector lo precarga con Pendientes."
+          }
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Ordená con el nombre de la columna",
+          "cuerpo": "Hacé clic en el nombre de la columna: una vez ordena de menor a mayor, otra de mayor a menor y una tercera quita el orden. Sin orden elegido, las tareas se muestran por fecha de inicio, de la más antigua a la más reciente. Prioridad ordena Baja, Media, Alta, y Estado sigue el ciclo Pendiente, En curso, Pausa, Resuelta, Cancelada.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Los filtros y el orden son solo de tu pantalla: se pierden al recargar y no cambian nada para otras personas. Cada cuadro de proyecto tiene sus propios filtros y orden.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Puedo guardar mis filtros?",
+          "respuesta": "No. Se reinician al volver a abrir Tareas, que siempre empieza en Pendientes y en Todas."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px el selector Pendientes, Terminadas y Todas pasa a ser una tira de pestañas con la cantidad de cada una, que se desliza con el dedo. Los demás filtros se reúnen en el botón «Filtros (n)», que abre una hoja con «Limpiar» y «Ver N resultados»; lo aplicado queda como chips con «Limpiar filtros». El orden se elige en «Ordenar por» y la búsqueda está arriba de la lista."
+        }
+      ]
+    },
+    {
+      "slug": "abrir-una-tarea",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo abrir y leer una tarea",
+      "ruta": "/ayuda/tareas/abrir-una-tarea",
+      "resumen": "Detalle, comentarios, tareas hijas y relacionadas.",
+      "introduccion": "El detalle de una tarea reúne todo lo que hace falta para trabajarla: qué hay que hacer, quién es el responsable, cómo avanza y qué se habló. Desde acá también se comenta, se relaciona con otras tareas y, según tu rol, se edita o se cambia de estado.",
+      "permisos": [
+        "tareas.ver"
+      ],
+      "palabrasClave": [
+        "detalle",
+        "tarea",
+        "comentarios",
+        "comentar",
+        "historial",
+        "tarea hija",
+        "tareas relacionadas",
+        "relacionar",
+        "solución",
+        "avance",
+        "responsable",
+        "autor",
+        "tarea padre"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Entrá al detalle",
+          "cuerpo": "En Tareas, hacé clic en la fila (o en Ver). Arriba ves el título, la prioridad, el responsable y el estado. El botón Volver te lleva a la pantalla anterior. Si la tarea no existe o no es tuya, el sistema muestra «No se encontró la tarea» con un enlace para volver a Tareas.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Leé la descripción y la solución",
+          "cuerpo": "El panel Descripción explica qué hay que hacer («Sin descripción.» si quien la creó no la completó). Cuando la tarea se resuelve, aparece además el panel Solución con lo que escribió el responsable.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Mirá los Datos de la tarea",
+          "cuerpo": "A la derecha, el panel Datos muestra Tipo, Fecha de inicio, Fecha de fin (seguida del semáforo si la tarea sigue abierta: A tiempo, Próximo a vencer o, recién cuando la fecha ya pasó, Vencido), % de avance, Responsable, Autor y Proyecto. Si la tarea pertenece a un proyecto, su nombre es un enlace al detalle del proyecto; si es una hija, aparece también Tarea padre.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Seguí las tareas hijas",
+          "cuerpo": "Una tarea compleja se puede descomponer en tareas hijas. Cada hija tiene su propio responsable, fechas, estado y avance. El avance del padre es el promedio de sus hijas no canceladas, se actualiza solo y no se edita a mano; su estado sigue siendo independiente. Si tu rol crea tareas, el botón Nueva tarea hija abre el formulario con el proyecto ya heredado del padre. Si creaste la tarea, también podés buscar una tarea existente para vincularla como hija, o desvincular una: la tarea vinculada y sus hijas pasan al proyecto del padre, y el sistema te lo avisa antes si cambia. No se ofrecen tareas canceladas ni las que ya tienen otro padre.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Relacioná tareas",
+          "cuerpo": "En Tareas relacionadas escribí en «Buscar una tarea para relacionar…» y elegí una: el vínculo se crea al instante y se ve desde las dos tareas. Con Quitar se deshace. La relación es un acceso rápido; no cambia estados ni avances.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Comentá",
+          "cuerpo": "En Comentarios internos escribí en «Escribí un comentario…» y pulsá Comentar. Lo ve cualquiera que tenga acceso a la tarea, con autor, rol y fecha. Los comentarios no se editan ni se borran.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-7",
+          "titulo": "Revisá el Historial",
+          "cuerpo": "El Historial registra quién creó la tarea, cada cambio de estado, cada actualización de avance y cada edición de campos, con su fecha.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sigue?",
+        "cuerpo": "Si sos responsable, usá el panel Acciones de la derecha para cambiar el estado o actualizar el avance. Si sos la autoridad que creó la tarea, además vas a ver Editar y Cancelar arriba.",
+        "vinetas": [
+          {
+            "termino": "Editar",
+            "descripcion": "Cambia título, descripción, fechas, prioridad, tipo, responsable y proyecto. Solo lo ve la autoridad que creó la tarea."
+          },
+          {
+            "termino": "Cancelar",
+            "descripcion": "Anula una tarea no terminada, con confirmación. Solo la autoridad que la creó puede hacerlo y reabrirla."
+          }
+        ]
+      },
+      "preguntas": [
+        {
+          "pregunta": "Edité una tarea y el sistema dice «El recurso cambió».",
+          "respuesta": "Alguien la modificó mientras la editabas, y el sistema no pisa los cambios ajenos. Cerrá el formulario, volvé a abrir Editar para ver la versión actual y rehacé tu cambio: reintentar Guardar cambios con el formulario viejo seguirá fallando."
+        },
+        {
+          "pregunta": "¿Por qué la hora de un comentario no coincide con mi reloj?",
+          "respuesta": "Los comentarios y las fechas del historial se muestran en hora universal (UTC), que en Argentina está tres horas adelantada. Un comentario de las 23:00 puede figurar con la fecha del día siguiente."
+        }
+      ]
+    },
+    {
+      "slug": "cambiar-el-estado-de-una-tarea",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo cambiar el estado de una tarea",
+      "ruta": "/ayuda/tareas/cambiar-el-estado-de-una-tarea",
+      "resumen": "Pendiente, En curso, Pausa (con motivo) y Resuelta (con solución).",
+      "introduccion": "Una tarea pasa por cinco estados: Pendiente, En curso, Pausa, Resuelta y Cancelada. La persona responsable mueve la tarea entre los primeros cuatro y actualiza su avance; cancelarla o reabrirla una vez terminada le corresponde a la autoridad que la creó.",
+      "permisos": [
+        "tareas.ver"
+      ],
+      "palabrasClave": [
+        "estado",
+        "cambiar estado",
+        "pendiente",
+        "en curso",
+        "pausa",
+        "resuelta",
+        "cancelada",
+        "cancelar tarea",
+        "reabrir",
+        "solución",
+        "motivo",
+        "avance",
+        "porcentaje",
+        "responsable"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí la tarea y buscá el panel Acciones",
+          "cuerpo": "En el detalle de la tarea, a la derecha, el panel Acciones muestra los botones de Cambiar estado que te corresponden: nunca el estado actual. Si no sos responsable ni autoridad creadora de la tarea, el panel no aparece.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Pasá a Pendiente o En curso",
+          "cuerpo": "Pulsá Pendiente o En curso: el cambio se aplica al instante y queda en el Historial. Podés ir de un estado abierto a otro sin orden fijo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Poné la tarea en Pausa con un motivo",
+          "cuerpo": "Pulsá Pausa. Se abre el campo Motivo de la consulta («Contá qué necesitás consultar antes de seguir…»), que es obligatorio. Escribilo y confirmá con Confirmar Pausa; el botón queda deshabilitado mientras esté vacío o solo tenga espacios. El motivo se guarda como comentario de la tarea.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Resolvé la tarea con una solución",
+          "cuerpo": "Pulsá Resuelta. En el campo Solución («Contá cómo se resolvió la tarea…») explicá cómo se cerró y confirmá con Confirmar Resuelta. La solución es obligatoria y aparece luego en su propio panel del detalle. Al resolverla, el avance pasa a 100%. Una tarea Resuelta deja de mostrar semáforo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Actualizá el % de avance",
+          "cuerpo": "En el campo % de avance cargá un número entero entre 0 y 100 y pulsá Guardar. Llegar a 100 no cambia el estado de la tarea. Si la tarea tiene hijas no canceladas, el campo no aparece: su avance es el promedio de ellas.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Cancelá una tarea (autoridad creadora)",
+          "cuerpo": "Solo quien creó la tarea ve el botón Cancelar, arriba. Pide confirmación en «Cancelar tarea»; queda registrado en el Historial. Una tarea Cancelada o Resuelta solo la puede volver a abrir (pasarla a Pendiente, En curso o Pausa) esa misma autoridad.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "Quien es responsable de la tarea pero no la creó no puede cancelarla ni reabrirla una vez terminada. El servidor también lo rechaza."
+          }
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "El estado nuevo se ve de inmediato en el detalle y en el listado, y el cambio queda en el Historial con su autor y fecha.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "No veo el panel Acciones.",
+          "respuesta": "Solo lo ven el responsable de la tarea y la autoridad que la creó (y el Administrador de Sistemas). Si ves la tarea pero no es tuya, tenés acceso de lectura, comentarios y relaciones."
+        },
+        {
+          "pregunta": "Resolví una tarea por error.",
+          "respuesta": "Pedile a la autoridad que la creó que la reabra: es la única que puede sacarla de Resuelta."
+        },
+        {
+          "pregunta": "¿Qué pasa con las tareas hijas al resolver la tarea padre?",
+          "respuesta": "Nada: cada tarea hija tiene su propio estado y avance, y no se calculan a partir de las demás."
+        }
+      ]
+    },
+    {
+      "slug": "crear-una-tarea",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo crear una tarea",
+      "ruta": "/ayuda/tareas/crear-una-tarea",
+      "resumen": "Alta de una tarea, responsable y vencimiento.",
+      "introduccion": "Crear tareas es propio de las autoridades que coordinan el trabajo del departamento: Secretaría Académica, Decanato y Administración. Quien crea una tarea queda como su autor, la asigna a un responsable y es la única persona que puede editarla o cancelarla.",
+      "permisos": [
+        "tareas.gestionar"
+      ],
+      "palabrasClave": [
+        "crear tarea",
+        "nueva tarea",
+        "alta",
+        "asignar",
+        "responsable",
+        "prioridad",
+        "tipo",
+        "vencimiento",
+        "fecha de fin",
+        "tarea hija",
+        "proyecto",
+        "jerarquía",
+        "editar tarea"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí el formulario",
+          "cuerpo": "En Tareas pulsá Nueva Tarea, arriba a la derecha. También podés crearla desde el detalle de un proyecto (queda en ese proyecto) o desde el detalle de otra tarea con Nueva tarea hija (hereda el proyecto de la tarea padre).",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Completá el título y la descripción",
+          "cuerpo": "El Título es obligatorio y conviene que diga qué hay que hacer. La Descripción es opcional y sirve para dar el detalle.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Fijá las fechas",
+          "cuerpo": "La Fecha de inicio y la Fecha de fin son obligatorias. La de fin tiene que ser igual o posterior a la de inicio; si no, el formulario avisa «Debe ser posterior o igual a la Fecha de inicio». Con estas fechas se calcula el semáforo de vencimiento: elegí un plazo realista.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Elegí prioridad y tipo",
+          "cuerpo": "Prioridad (Alta, Media o Baja) y Tipo (Extensión, Administrativa, Posgrado, Investigación, Académicas o Decanato) son obligatorios.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Elegí al responsable",
+          "cuerpo": "Pulsá Buscar en el campo Responsable. En la ventana Buscar Responsable podés filtrar por tipo de usuario o escribir un nombre, apellido, legajo o DNI y pulsar Buscar; hacé clic en la persona para elegirla. Con Cambiar podés elegir a otra.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "Solo se puede asignar hacia abajo",
+            "cuerpo": "La jerarquía va de mayor a menor así: Decanato, Secretaría Académica, Administración, Coordinador de Carrera, Jefe de Cátedra, Docente. Podés asignar a alguien de tu mismo nivel o de uno inferior, nunca superior; el buscador solo lista a esas personas, y a las que están activas."
+          }
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Asociala a un proyecto (opcional)",
+          "cuerpo": "En Proyecto podés elegir uno de los proyectos Abiertos o dejar Sin proyecto, y la tarea irá al cuadro Generales. En una tarea hija el campo está bloqueado y muestra el proyecto del padre.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-7",
+          "titulo": "Creá la tarea",
+          "cuerpo": "Pulsá Crear tarea. Si falta algún dato obligatorio, cada campo muestra «Campo obligatorio». La tarea nace Pendiente, con 0 % de avance y un número correlativo, y aparece en el listado.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "El responsable ve la tarea en su listado y puede cambiar su estado y su avance. Vos, como autor, podés cambiar los datos con Editar en el detalle mientras la tarea exista, y cancelarla con Cancelar.",
+        "vinetas": [
+          {
+            "termino": "Editar",
+            "descripcion": "Abre el mismo formulario con los datos cargados; el botón es Guardar cambios. Si cambiás el proyecto de una tarea, sus tareas hijas se mueven con ella."
+          }
+        ]
+      },
+      "preguntas": [
+        {
+          "pregunta": "El responsable que quiero no aparece en el buscador.",
+          "respuesta": "Puede estar en un nivel superior al tuyo, estar inactivo o no coincidir con el texto buscado. Probá con otro dato (legajo o DNI) y revisá el filtro de tipo de usuario."
+        },
+        {
+          "pregunta": "No puedo asignar una tarea a un proyecto.",
+          "respuesta": "Solo los proyectos Abiertos aceptan tareas nuevas. Si el proyecto está Finalizado o Cancelado, tiene que reabrirlo quien gestiona proyectos."
+        },
+        {
+          "pregunta": "No veo el botón Nueva Tarea.",
+          "respuesta": "Lo ven solo los roles que pueden crear tareas. Si lo necesitás, pedí a Secretaría Académica que revise tu rol."
+        }
+      ]
+    },
+    {
+      "slug": "crear-un-proyecto",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo crear un proyecto",
+      "ruta": "/ayuda/tareas/crear-un-proyecto",
+      "resumen": "Alta de un proyecto y quién puede hacerlo.",
+      "introduccion": "Un proyecto agrupa tareas que persiguen un mismo objetivo. Aparece como un cuadro propio en Tareas mientras está Abierto. Ver el listado de proyectos y crear uno nuevo son permisos distintos.",
+      "permisos": [
+        "tareas.gestionar"
+      ],
+      "palabrasClave": [
+        "proyecto",
+        "nuevo proyecto",
+        "crear proyecto",
+        "alta",
+        "agrupar tareas",
+        "responsable del proyecto",
+        "decanato",
+        "secretaría académica",
+        "sin permiso"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Proyectos",
+          "cuerpo": "En el menú, grupo Trabajo, elegí Proyectos. La tabla lista todos los proyectos, sea cual sea su estado: N°, Nombre, Responsable, Inicio, Fin, Estado y Acciones. Es también donde encontrás los Finalizados y Cancelados.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "El ítem Proyectos y el permiso para crear",
+            "cuerpo": "El ítem Proyectos aparece para quien puede crear tareas (Secretaría Académica, Decanato y Administración). Pero crear y modificar proyectos lo permite el servidor solo a Decanato, Secretaría Académica y el Administrador de Sistemas. Si sos de Administración vas a ver el listado y los detalles, sin el botón Nuevo Proyecto."
+          }
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Pulsá Nuevo Proyecto",
+          "cuerpo": "Arriba a la derecha pulsá Nuevo Proyecto. Si no lo ves, tu rol no puede crear proyectos y el servidor rechazaría la operación aunque llegaras al formulario por otro camino.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Completá el formulario",
+          "cuerpo": "El Nombre, la Fecha de inicio, la Fecha de fin y el Responsable son obligatorios; la Descripción es opcional. La fecha de fin tiene que ser igual o posterior a la de inicio. El estado no se elige: el proyecto nace Abierto.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Elegí al responsable del proyecto",
+          "cuerpo": "Pulsá Buscar en Responsable y elegí a la persona en la ventana Buscar Responsable. Para un proyecto solo se ofrecen Decanato y Secretaría Académica, y dentro de tu jerarquía: no podés asignar a alguien de nivel superior al tuyo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Creá el proyecto",
+          "cuerpo": "Pulsá Crear proyecto. Si algo falla, el formulario muestra «No se pudo guardar el proyecto» con el motivo y conserva lo que escribiste.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "El proyecto aparece en el listado y ya se le pueden asociar tareas: al crear una tarea, elegilo en Proyecto, o creala desde el detalle del proyecto. Su cuadro aparece en Tareas cuando tenga al menos una tarea.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Veo Proyectos en el menú pero no puedo crear uno.",
+          "respuesta": "El ítem se muestra a quienes crean tareas, pero crear proyectos requiere un permiso propio que tienen Decanato, Secretaría Académica y el Administrador de Sistemas. Pedí a una de esas áreas que lo cree."
+        },
+        {
+          "pregunta": "¿Se puede eliminar un proyecto?",
+          "respuesta": "La pantalla no ofrece eliminar proyectos. Un proyecto se Finaliza o se Cancela y puede reabrirse; así sus tareas se conservan."
+        }
+      ]
+    },
+    {
+      "slug": "seguir-un-proyecto",
+      "moduloSlug": "tareas",
+      "titulo": "Cómo seguir y editar un proyecto",
+      "ruta": "/ayuda/tareas/seguir-un-proyecto",
+      "resumen": "Detalle, edición y cambio de estado del proyecto.",
+      "introduccion": "El detalle de un proyecto muestra sus datos y todas sus tareas. Desde ahí se agregan tareas y, si tu rol gestiona proyectos, se edita el proyecto o se lo finaliza, cancela o reabre.",
+      "permisos": [
+        "tareas.gestionar"
+      ],
+      "palabrasClave": [
+        "proyecto",
+        "detalle del proyecto",
+        "editar proyecto",
+        "finalizar",
+        "cancelar proyecto",
+        "reabrir",
+        "estado del proyecto",
+        "abierto",
+        "finalizado",
+        "cancelado",
+        "tareas del proyecto"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí el detalle del proyecto",
+          "cuerpo": "En Proyectos (grupo Trabajo del menú) hacé clic en la fila (o en Ver). También llegás desde el nombre del proyecto en un cuadro de Tareas o desde el detalle de una tarea. Los filtros por columna y el orden funcionan como en el listado de tareas; sin orden elegido, los proyectos van agrupados por estado y luego por fecha de inicio.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Leé los datos y las tareas",
+          "cuerpo": "El panel Datos muestra Fecha de inicio, Fecha de fin y Responsable, y debajo ves la Descripción. En Tareas aparecen todas las tareas del proyecto en la misma tabla del listado, con sus filtros y su semáforo. Si no hay ninguna, dice «Este proyecto todavía no tiene tareas asociadas.»",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Agregá una tarea al proyecto",
+          "cuerpo": "Si podés crear tareas y el proyecto está Abierto, el botón Nueva Tarea abre el formulario con el proyecto ya fijado. Un proyecto Finalizado o Cancelado no admite tareas nuevas y oculta el botón.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Editá el proyecto",
+          "cuerpo": "Solo quien gestiona proyectos (Decanato, Secretaría Académica o el Administrador de Sistemas) ve el botón Editar. Cambiá nombre, descripción, fechas o responsable y pulsá Guardar cambios. El estado no se cambia desde este formulario.",
+          "nota": {
+            "tipo": "info",
+            "titulo": "Si no ves Editar",
+            "cuerpo": "Tu rol puede ver el proyecto y sus tareas, pero no modificarlo. Con Administración, por ejemplo, el detalle es de solo lectura salvo Nueva Tarea."
+          }
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Cambiá el estado del proyecto",
+          "cuerpo": "El estado actual se muestra como etiqueta (Abierto, Finalizado o Cancelado), y junto a ella botones con las acciones posibles: Finalizar, Cancelar o Reabrir. El cambio se aplica al hacer clic, sin pedir confirmación. Un proyecto Cancelado no puede pasar directo a Finalizado: primero hay que reabrirlo.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "Cerrar un proyecto no cierra sus tareas",
+            "cuerpo": "Al finalizar o cancelar un proyecto, sus tareas conservan el estado que tenían. Las autoridades dejan de verlas en un cuadro de Tareas (siguen en el detalle del proyecto) y los responsables las siguen viendo en su tabla. Revisalas antes de cerrar."
+          }
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Un proyecto Abierto con tareas aparece como cuadro en Tareas. Al reabrirlo, vuelve a admitir tareas nuevas y a tener su cuadro.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Edité un proyecto y dice «El recurso cambió».",
+          "respuesta": "Otra persona lo modificó mientras lo editabas. Cerrá el formulario, abrí Editar de nuevo para ver la versión actual y volvé a hacer tu cambio."
+        },
+        {
+          "pregunta": "¿Dónde encuentro un proyecto Finalizado?",
+          "respuesta": "En Proyectos (grupo Trabajo del menú): el listado incluye todos los proyectos, sin importar su estado."
+        }
+      ]
+    },
+    {
+      "slug": "crear-un-pedido",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo crear un pedido de designación",
+      "ruta": "/ayuda/designaciones/crear-un-pedido",
+      "resumen": "Nuevo pedido paso a paso, según el tipo de novedad.",
+      "introduccion": "Un pedido de designación comunica una novedad sobre un docente en una materia a tu cargo: un Alta, una Baja o un Cambio de cargo o dedicación. Cada pedido cubre una sola materia y se carga dentro del período activo.",
+      "permisos": [
+        "designaciones.gestionar"
+      ],
+      "palabrasClave": [
+        "pedido",
+        "designación",
+        "nuevo pedido",
+        "alta",
+        "baja",
+        "cambio de cargo",
+        "cambio de dedicación",
+        "docente externo",
+        "sector externo",
+        "novedad",
+        "jefe de cátedra",
+        "docente",
+        "cargar pedido",
+        "período",
+        "borrador",
+        "enviar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Nuevo pedido",
+          "cuerpo": "En el menú, grupo Designaciones, elegí Mis pedidos y pulsá Nuevo pedido, arriba a la derecha. El subtítulo del formulario muestra el período en el que vas a cargar el pedido. Tiene que haber un período activo; si no lo hay, pedile a Secretaría Académica que active uno.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Elegí el tipo de novedad",
+          "cuerpo": "En Tipo de novedad elegí Alta (docente nuevo), Baja (se da de baja a un docente) o Cambio de cargo o dedicación (se modifica una designación existente). El resto del formulario se adapta a tu elección.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Indicá el docente y la materia",
+          "cuerpo": "En un Alta ingresás DNI, Nombre y Apellido de la persona nueva, o usás Buscar persona del sistema para elegir a alguien ya registrado (por ejemplo, dado de alta en Administración), y elegís la Materia. En una Baja o un Cambio elegís el Docente de la lista; el sistema completa sus datos actuales (cargo, dedicación, horas, antigüedad), que son de solo lectura, y propone la Materia. El Jefe de Cátedra elige la Materia de una lista con las de su cátedra; Administrativo y Secretaría la buscan por código o nombre entre todas las del Departamento.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "Un docente solo puede tener un pedido en curso por período, sin importar la cátedra. Si ya existe uno, el sistema avisa «Ya existe un pedido en curso para este docente en el período.» y no te deja cargar otro. Un pedido rechazado o cancelado libera al docente."
+          }
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Completá la designación solicitada",
+          "cuerpo": "En un Alta o un Cambio, completá Cargo solicitado, Dedicación solicitada (Categoría 0 a 6) y la carga horaria de la materia (debe ser mayor que 0). Las Horas de investigación y las Horas externas (otro depto.) son opcionales. Si el docente es externo, porque lo designa y le paga otro departamento o área, activá Docente externo: Cargo y Dedicación se deshabilitan y elegís el Sector externo que lo designa. En una Baja esta sección no aparece.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Escribí la justificación",
+          "cuerpo": "En una Baja elegí el Tipo de baja (si es Otro, describilo en Detalle) y completá el Motivo de la baja. En un Cambio, el Motivo del pedido es obligatorio. En un Alta, el Motivo del pedido no es obligatorio, pero conviene completarlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Adjuntá la documentación",
+          "cuerpo": "El Alta exige CV y DNI (frente y dorso), la Baja exige un documento justificativo y el Cambio admite un documento de respaldo opcional. Los formatos y tamaños están en la guía de adjuntos.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-7",
+          "titulo": "Guardá el borrador o enviá el pedido",
+          "cuerpo": "Pulsá Guardar pedido para dejarlo como borrador y seguir después, o Guardar y enviar para mandarlo a revisión en el mismo paso. Antes de guardar, el formulario marca cada campo o adjunto que falta. Cancelar vuelve a Mis pedidos sin guardar.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Volvés a Mis pedidos, donde el pedido aparece como Borrador (si lo guardaste) o En Coordinación (si lo enviaste). Un borrador lo podés editar o eliminar; un pedido enviado queda de solo lectura y sigue la cadena de revisión hasta el lote o hasta una devolución.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "El docente que busco no aparece en la lista de Baja o Cambio. ¿Por qué?",
+          "respuesta": "Puede ser que ya tenga un pedido en curso en el período, o que no tenga una designación vigente en una materia a tu cargo. Solo aparecen docentes sobre los que podés pedir una novedad."
+        },
+        {
+          "pregunta": "¿Por qué no me deja guardar una Baja o un Cambio sobre cierto docente?",
+          "respuesta": "Estas dos novedades operan sobre una designación existente, así que el docente tiene que tener legajo. Si el sistema indica que falta el legajo, hablá con Secretaría Académica."
+        }
+      ]
+    },
+    {
+      "slug": "adjuntar-documentacion",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo adjuntar la documentación de un pedido",
+      "ruta": "/ayuda/designaciones/adjuntar-documentacion",
+      "resumen": "Formatos y tamaños admitidos y cómo quitar un adjunto.",
+      "introduccion": "Qué documentos hay que adjuntar depende del tipo de novedad. El sistema no te deja guardar un Alta o una Baja si falta algo obligatorio.",
+      "permisos": [
+        "designaciones.gestionar"
+      ],
+      "palabrasClave": [
+        "adjuntos",
+        "documentación",
+        "archivo",
+        "cv",
+        "dni",
+        "justificativo",
+        "pdf",
+        "jpeg",
+        "png",
+        "tamaño",
+        "subir",
+        "quitar adjunto",
+        "faltan adjuntos"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Identificá qué te piden",
+          "cuerpo": "Alta: CV (PDF), DNI · Frente y DNI · Dorso, los tres obligatorios. Baja: un documento justificativo, obligatorio. Cambio de cargo o dedicación: un documento de respaldo, opcional. Cada zona de carga indica su formato y tamaño máximo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Subí cada archivo",
+          "cuerpo": "Arrastrá el archivo a la zona correspondiente o hacé clic para elegirlo. El CV y el justificativo son PDF de hasta 10 MiB. Las fotos del DNI son JPEG o PNG de hasta 5 MiB cada una. Al hacer clic, el explorador muestra sólo los archivos de ese formato; si arrastrás uno de otro formato, la zona no lo toma y lo indica en rojo. Si cargás otro archivo en la misma zona, reemplaza al anterior.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Quitá un adjunto si te equivocaste",
+          "cuerpo": "Cada archivo cargado tiene una × (Quitar). Al quitarlo, la zona vuelve a quedar vacía y, si el adjunto es obligatorio, el sistema vuelve a exigirlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Guardá y corregí los avisos",
+          "cuerpo": "Si falta algo, el formulario no guarda y muestra el aviso Faltan adjuntos con la lista (por ejemplo, «Falta adjuntar: DNI (dorso)»); en una Baja el aviso es Falta el justificativo. Si un archivo supera el tamaño indicado o su contenido no coincide con su formato, el sistema lo rechaza al guardar y no crea el pedido.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Los adjuntos viajan con el pedido. Quien lo revisa los abre desde la Documentación adjunta del detalle del pedido, en una pestaña nueva.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Subí una foto en la zona del CV y el sistema la rechazó. ¿Por qué?",
+          "respuesta": "Cada zona acepta un formato distinto, y el sistema comprueba el contenido real del archivo, no solo su extensión. Revisá que cada archivo esté en la zona que indica su formato."
+        }
+      ]
+    },
+    {
+      "slug": "editar-un-pedido",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo editar un pedido",
+      "ruta": "/ayuda/designaciones/editar-un-pedido",
+      "resumen": "Qué se puede cambiar de un pedido en borrador, devuelto o en conciliación.",
+      "introduccion": "Solo podés editar un pedido mientras es un borrador o cuando una revisión te lo devolvió. Una vez enviado, el pedido queda de solo lectura hasta que lo devuelvan. Quien tiene el permiso de editar designaciones puede además corregir, desde Conciliación, un pedido en lote o rechazado en la conciliación.",
+      "permisos": [
+        "designaciones.gestionar",
+        "designaciones.conciliar"
+      ],
+      "palabrasClave": [
+        "editar",
+        "modificar",
+        "corregir",
+        "borrador",
+        "devuelto",
+        "reenviar",
+        "eliminar pedido",
+        "borrar",
+        "cambiar un pedido",
+        "devolución"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí el pedido que querés corregir",
+          "cuerpo": "En Mis pedidos, pulsá Editar en la fila del pedido, o abrí el pedido y pulsá Editar en el encabezado del detalle. El botón solo aparece cuando el pedido se puede editar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Modificá los datos",
+          "cuerpo": "El formulario se abre con los datos cargados (el subtítulo dice «Editás un borrador» o «Editás un pedido devuelto»). Podés cambiar el docente, la materia, la designación solicitada, la justificación y los adjuntos, con las mismas reglas que al crearlo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Atendé la devolución",
+          "cuerpo": "Si el pedido te fue devuelto, arriba del formulario ves el aviso «Te devolvieron este pedido» con el motivo. Quienes tienen el permiso de seguimiento ven además qué rol lo devolvió y a qué etapa vuelve cuando lo reenvíen.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Guardá o reenviá",
+          "cuerpo": "Guardar pedido conserva los cambios sin enviar. Guardar y enviar manda un borrador a revisión; en un pedido devuelto el botón dice Guardar y reenviar y el pedido retoma la etapa que lo devolvió, sin empezar de nuevo la cadena.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Corregí un pedido en conciliación",
+          "cuerpo": "Desde Conciliación, Editar abre el mismo formulario con el subtítulo «Editás un pedido en conciliación» y solo el botón Guardar pedido: ya pasó el circuito de revisión. Si estaba rechazado en la conciliación, el aviso «Vuelve a conciliarse» recuerda el motivo y al guardar vuelve a Por conciliar para aceptarlo y sincronizarlo. Un pedido sincronizado ya no se puede editar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Eliminá un borrador que ya no necesitás",
+          "cuerpo": "Los borradores tienen una acción de eliminar, en la fila de Mis pedidos y en el detalle. Se abre la confirmación Eliminar pedido con el aviso «Esta acción no se puede deshacer»; confirmá con Eliminar o cancelá.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Un borrador guardado sigue en Borrador. Un pedido enviado o reenviado pasa a la etapa de revisión correspondiente y vuelve a quedar de solo lectura. El historial del pedido registra quién lo editó y cuándo, y lo ven quienes tienen el permiso de seguimiento.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Ya envié un pedido y me equivoqué. ¿Puedo editarlo?",
+          "respuesta": "No: tras enviarlo, el pedido queda de solo lectura para que quien revisa evalúe lo que recibió. Solo vuelve a tus manos si una revisión lo devuelve. Pedile a quien lo revisa que lo devuelva con un comentario."
+        }
+      ]
+    },
+    {
+      "slug": "seguir-el-estado-de-un-pedido",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo seguir el estado de un pedido",
+      "ruta": "/ayuda/designaciones/seguir-el-estado-de-un-pedido",
+      "resumen": "Mis pedidos, detalle, cadena de revisión y estados.",
+      "introduccion": "Mis pedidos lista los pedidos que cargaste en el período activo. Desde cada fila abrís el detalle. Qué tanto del recorrido ves depende de tu rol: el Jefe de Cátedra ve si el pedido está en proceso, devuelto a él o aprobado; las revisiones ven además la etapa, el historial y quién lo tiene.",
+      "permisos": [
+        "designaciones.gestionar",
+        "designaciones.revisar"
+      ],
+      "palabrasClave": [
+        "estado",
+        "seguimiento",
+        "mis pedidos",
+        "detalle",
+        "historial",
+        "cadena de aprobación",
+        "en revisión",
+        "devuelto",
+        "rechazado",
+        "aprobado",
+        "en lote",
+        "en proceso",
+        "filtrar",
+        "ordenar",
+        "dónde está mi pedido"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Mis pedidos",
+          "cuerpo": "En el menú, grupo Designaciones, elegí Mis pedidos. El título indica cuántos pedidos hay y el período. Las columnas son Docente, Legajo, Cátedra, Tipo, Enviado, Estado y Acciones.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Leé el estado de cada pedido",
+          "cuerpo": "Borrador: todavía no lo enviaste. En proceso: está circulando por el circuito de revisión (como Jefe de Cátedra no ves en qué etapa). Quienes revisan ven en cambio En Coordinación, En Secretaría o En Decanato. Devuelto: te lo devolvieron para que lo corrijas, con el motivo. En lote (quienes revisan): Decanato lo aceptó y espera la conciliación; el Jefe de Cátedra lo sigue viendo En proceso. Aprobado: se sincronizó y la designación ya está vigente. Rechazado: terminó sin aprobarse, en el circuito o en la conciliación del lote (con el motivo). Cancelado: el Jefe de Cátedra lo canceló antes de enviarlo y no sigue el circuito.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Filtrá y ordená la lista",
+          "cuerpo": "Cada encabezado tiene un filtro: texto para Docente, Legajo, Cátedra y Enviado, y casillas para Tipo y Estado (En revisión agrupa los que están en proceso o en lote; Rechazado incluye los rechazados en la conciliación). Hacé clic en el nombre de la columna para ordenar: una vez ascendente, otra descendente y una tercera para quitar el orden. Si nada coincide, ves «Sin resultados».",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Abrí el detalle",
+          "cuerpo": "Hacé clic en la fila (o enfocala y pulsá Enter o Espacio). El detalle muestra el resumen del pedido con su documentación adjunta y, a la derecha, los Datos del trámite. Si te lo devolvieron, arriba ves el motivo. Quienes tienen el permiso de seguimiento ven además la cadena de aprobación y el Historial del pedido.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Interpretá la cadena de aprobación",
+          "cuerpo": "Con el permiso de seguimiento (Coordinación, Secretaría, Decanato y Administración) ves que el pedido recorre cinco etapas: Jefe de Cátedra, Coordinador, Secretaría, Decanato y En lote, cada una marcada como cumplida, actual, devuelta o rechazada. El Historial del pedido registra cada acción con su autor, comentario y fecha.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Cuando el último revisor aprueba, el pedido pasa a En lote y queda listo para el lote de finalizados que descargan Secretaría, Decanato y Administración. Cuando vuelve la rectificación se concilia: si se sincroniza pasa a Aprobado y, si no se aprobó, a Rechazado con el motivo. Si lo devuelven, aparece como Devuelto y podés corregirlo y reenviarlo; si lo rechazan, el circuito termina para ese pedido.",
+        "vinetas": [
+          {
+            "termino": "Devuelto",
+            "descripcion": "Volvés a ser responsable: corregí el pedido y reenviá. Retoma la etapa que lo devolvió."
+          },
+          {
+            "termino": "Rechazado",
+            "descripcion": "Es definitivo. Si querés insistir, cargá un pedido nuevo para el docente (el rechazo libera al docente en el período)."
+          }
+        ]
+      },
+      "preguntas": [
+        {
+          "pregunta": "Decanato aprobó mi pedido. ¿Por qué todavía figura En proceso?",
+          "respuesta": "Porque terminó la cadena de revisión pero todavía no se concilió con la rectificación del lote. Figura Aprobado recién cuando se sincroniza."
+        },
+        {
+          "pregunta": "¿Por qué no veo pedidos de otras cátedras?",
+          "respuesta": "Cada persona ve los pedidos de su ámbito. Un Jefe de Cátedra ve los de sus materias; un Coordinador, los de su carrera."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px Mis pedidos se muestra como tarjetas: tocá una para abrir el pedido, con su estado y fechas a la vista. El botón «Filtros (n)» abre una hoja con los filtros («Limpiar» y «Ver N resultados»), lo aplicado queda como chips con «Limpiar filtros», y el orden se elige en «Ordenar por». La lista pagina de a 20 tarjetas. En el detalle del pedido, Editar y Eliminar, cuando corresponden, quedan fijas en una barra al pie de la pantalla."
+        }
+      ]
+    },
+    {
+      "slug": "revisar-el-tablero",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo usar el tablero de Revisión",
+      "ruta": "/ayuda/designaciones/revisar-el-tablero",
+      "resumen": "Pestañas por área, filtros por encabezado y orden de los pedidos.",
+      "introduccion": "Revisión reúne los pedidos de tu ámbito en una sola tabla con pestañas por área del circuito. Un Coordinador ve los de su carrera; Secretaría, Decanato y Administración ven los de todo el departamento.",
+      "permisos": [
+        "designaciones.revisar"
+      ],
+      "palabrasClave": [
+        "revisión",
+        "tablero",
+        "revisar pedidos",
+        "pestañas",
+        "coordinación",
+        "secretaría",
+        "decanato",
+        "finalizados",
+        "filtrar",
+        "buscar docente",
+        "prioritario",
+        "sin movimiento",
+        "pendientes"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Revisión",
+          "cuerpo": "En el menú, grupo Designaciones, elegí Revisión. El título aclara el alcance: «Pedidos en tu ámbito», seguido de tu carrera o del departamento. La pantalla abre en la pestaña de tu propia área (por ejemplo, En Coordinación para el Coordinador); Secretaría Académica abre en Finalizados, donde descarga el lote, y si tu rol no tiene un área propia abre en Todos.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Elegí la pestaña",
+          "cuerpo": "Las pestañas son Todos, En Cátedra, En Coordinación, En Secretaría, En Decanato y Finalizados, cada una con su cantidad de pedidos. Cada pedido está donde está hoy: uno devuelto figura en el área que tiene que corregirlo. Todos no incluye borradores, y Finalizados junta los pedidos aprobados, rechazados y cancelados.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Filtrá los pedidos",
+          "cuerpo": "Arriba de las pestañas, el selector Filtrar por período arranca en el período abierto. Con + Añadir filtro sumás Prioridad (solo prioritarios o sin prioridad), Sin movimiento (más de 7, 15 o 30 días sin cambios) y, si ves más de una carrera, Carrera. Además cada encabezado de la tabla filtra por columna: texto para Docente y Legajo, casillas para Tipo y Estado.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Ordená la tabla",
+          "cuerpo": "Las columnas son Docente, Legajo, Tipo, Inicio, Últ. actualización y Estado (y Área en la pestaña Todos). Sin un orden elegido, la tabla pone primero los pedidos prioritarios, después los devueltos y después los que hace más tiempo esperan. Hacé clic en un encabezado para ordenar ascendente, otra vez para descendente y una tercera para volver al orden por defecto.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Abrí un pedido",
+          "cuerpo": "Hacé clic en una fila (o enfocala y pulsá Enter o Espacio) para abrir el detalle del pedido, donde revisás y resolvés. Si no hay pedidos que cumplan los filtros, la tabla dice «Sin pedidos que cumplan los filtros.»",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Desde el detalle del pedido aprobás, rechazás, devolvés o marcás como prioritario. Cuando volvés, el tablero refleja el cambio y los contadores de las pestañas se actualizan.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Por qué no veo pedidos de otra carrera?",
+          "respuesta": "El Coordinador solo ve y actúa sobre los pedidos de su carrera. Secretaría, Decanato y Administración tienen alcance sobre todo el departamento."
+        },
+        {
+          "pregunta": "¿Por qué no veo los pedidos de períodos anteriores?",
+          "respuesta": "El selector Filtrar por período arranca en el período abierto. Cambialo a otro período o a Todos los períodos para ver los demás."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px los pedidos se muestran como tarjetas: el nombre del docente abre el pedido y debajo ves legajo, tipo, fechas y estado. Las áreas son pestañas que se deslizan con el dedo, cada una con su cantidad. El período y los filtros generales (Prioridad, Sin movimiento y, si corresponde, Carrera) quedan arriba de las pestañas. El botón «Filtros (n)» abre una hoja con los filtros de columnas (Estado, Tipo, Legajo, Inicio, Últ. actualización y, en Todos, Área), con «Limpiar» y un «Ver N resultados» que se actualiza al elegir; lo aplicado queda como chips que se quitan de a uno o con «Limpiar filtros». El orden se elige en el selector «Ordenar por». La lista pagina de a 20 tarjetas. En tablets la tabla se mantiene, con la primera columna fija."
+        }
+      ]
+    },
+    {
+      "slug": "resolver-un-pedido",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo resolver un pedido",
+      "ruta": "/ayuda/designaciones/resolver-un-pedido",
+      "resumen": "Aprobar, rechazar, devolver o priorizar un pedido, y qué efecto tiene cada acción.",
+      "introduccion": "La cadena de revisión es Coordinador, Secretaría y Decanato, en ese orden. Cada persona actúa solo cuando el pedido está en su etapa y dentro de su ámbito.",
+      "permisos": [
+        "designaciones.revisar"
+      ],
+      "palabrasClave": [
+        "aprobar",
+        "aceptar",
+        "rechazar",
+        "devolver",
+        "devolución",
+        "prioritario",
+        "prioridad",
+        "justificativo",
+        "comentario",
+        "resolver",
+        "revisión",
+        "administración",
+        "coordinador",
+        "decanato"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí el pedido desde Revisión",
+          "cuerpo": "En Revisión, hacé clic en el pedido. En el detalle, la cadena de aprobación te muestra en qué etapa está, y el resumen y la documentación adjunta te permiten revisarlo. Los adjuntos se abren en una pestaña nueva.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Conocé el panel Acciones de revisión",
+          "cuerpo": "A la derecha están las acciones que podés hacer: un botón de aprobar con el nombre de la etapa siguiente (Aprobar y pasar a Secretaría, Aprobar y pasar a Decanato o Aprobar y enviar a lote), Rechazar, Devolver y Marcar prioritario. El panel te recuerda con qué rol revisás, y que solo podés actuar en tu etapa y tu ámbito.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Aprobá el pedido",
+          "cuerpo": "Pulsá el botón de aprobar. En la ventana Aceptar pedido podés dejar un comentario opcional para la próxima etapa. Confirmá con Aprobar y enviar: el pedido pasa a la etapa siguiente o, si lo aprueba Decanato, queda En lote.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "Administración revisa pero no aprueba: puede rechazar y devolver, pero no ve el botón de aprobar."
+          }
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Rechazá el pedido con un motivo",
+          "cuerpo": "Pulsá Rechazar. El Justificativo es obligatorio: sin texto, el botón de confirmar queda deshabilitado. Confirmá con Rechazar novedad. El pedido pasa a Rechazado y el circuito termina para él.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "Un rechazo es definitivo: el pedido no admite ninguna acción posterior. Para insistir, el Jefe de Cátedra tiene que cargar un pedido nuevo."
+          }
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Devolvé el pedido para que se corrija",
+          "cuerpo": "Pulsá Devolver y escribí el Justificativo, obligatorio, con lo que hay que corregir. El pedido pasa a Devuelto y retrocede un nivel: desde Coordinación vuelve al Jefe de Cátedra, desde Secretaría al Coordinador y desde Decanato a Secretaría. Quien lo corrige lo reenvía y el pedido retoma la etapa que lo devolvió.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Marcá o quitá la prioridad",
+          "cuerpo": "Cualquier revisor, dentro de su ámbito, puede pulsar Marcar prioritario para avisar la urgencia a los demás niveles; el Justificativo es obligatorio. Esto no cambia el estado del pedido. Para sacar la marca, pulsá Quitar prioritario: ahí el comentario es opcional.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "El Historial del pedido registra la acción con tu nombre, tu comentario y la fecha, y la cadena de aprobación se actualiza. Un pedido prioritario se destaca con una marca y sube al principio del tablero.",
+        "vinetas": [
+          {
+            "termino": "Aprobar",
+            "descripcion": "Avanza una etapa; Decanato lo deja En lote."
+          },
+          {
+            "termino": "Rechazar",
+            "descripcion": "Termina el circuito; no se puede reabrir."
+          },
+          {
+            "termino": "Devolver",
+            "descripcion": "Vuelve un nivel para corregir y, al reenviarse, retoma tu etapa."
+          }
+        ]
+      },
+      "preguntas": [
+        {
+          "pregunta": "No veo los botones para aprobar, rechazar o devolver. ¿Por qué?",
+          "respuesta": "Solo aparecen cuando el pedido está en tu etapa y dentro de tu ámbito. Si el pedido está en otra etapa, o en la carrera de otro Coordinador, solo podés mirarlo (y, dentro de tu ámbito, marcarlo como prioritario)."
+        },
+        {
+          "pregunta": "¿Puedo deshacer una aprobación?",
+          "respuesta": "No. Si detectás un error en un pedido que ya aprobaste, avisá a la persona que lo tiene en la etapa siguiente para que lo devuelva con un comentario."
+        }
+      ]
+    },
+    {
+      "slug": "descargar-el-lote-de-finalizados",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo descargar el lote de finalizados",
+      "ruta": "/ayuda/designaciones/descargar-el-lote-de-finalizados",
+      "resumen": "Exportar el libro de pedidos finalizados del período activo.",
+      "introduccion": "El lote es un libro de Excel con las altas, bajas y cambios aceptados por Decanato en el período activo, más las designaciones que continúan vigentes. Va a la rectificación y, cuando vuelve, se concilia en la pantalla Conciliación. Lo descarga quien tiene el permiso de exportar el lote (de inicio, Secretaría Académica) desde el encabezado de Revisión.",
+      "permisos": [
+        "designaciones.revisar"
+      ],
+      "palabrasClave": [
+        "lote",
+        "exportar",
+        "descargar",
+        "excel",
+        "xlsx",
+        "finalizados",
+        "planilla",
+        "propuesta completa",
+        "altas",
+        "bajas",
+        "período activo"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Revisión",
+          "cuerpo": "Si tenés el permiso, a la derecha del título Revisión aparece el botón Exportar lote, en cualquier pestaña. Debajo del título, el texto Período indica el período activo que se va a descargar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Pulsá Exportar lote",
+          "cuerpo": "El botón muestra Exportando… mientras se arma el archivo, y el navegador descarga lote-designaciones.xlsx. Mientras dura la descarga no se pueden lanzar otras desde el botón.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Abrí el libro",
+          "cuerpo": "El libro tiene tres hojas. PROPUESTA COMPLETA: un registro por docente con sus asignaciones vigentes, bajas y altas del lote; sus materias van juntas (códigos separados por guion) y las horas se suman, porque el cargo y la dedicación son únicos por docente. Un cambio todavía sin sincronizar muestra el cargo actual como anterior y lo pedido como propuesta. ALTAS: los pedidos de Alta del lote. BAJAS: los pedidos de Baja del lote, con el cargo anterior y el motivo. Un pedido rechazado en la conciliación ya no aparece. Para un docente externo, la columna de cargo/dedicación muestra la sigla de su sector (por ejemplo, ECO) y la columna Departamento, su nombre completo; para los docentes del Departamento, Departamento de Ingeniería e Investigaciones Tecnológicas. Los datos que el sistema no tiene (por ejemplo CUIL o teléfono) quedan en blanco. Arriba a la derecha de la primera hoja, la celda «INTEGRIDAD · sello …» identifica el estado exacto del período que se exportó.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Si algo falla",
+          "cuerpo": "Sin período activo, Exportar lote queda deshabilitado y debajo del título se lee «Sin período activo: configuralo para descargar el lote.». Si el período cambió mientras tenías la pantalla abierta, ves «El período cambió. Actualizamos los períodos; reintentá la descarga.». Si el sistema detecta que algún pedido del período se modificó por fuera del circuito, el lote no se descarga y ves «No se pudo verificar la integridad del período y el lote no se descargó. Avisá a la administración del sistema.». Estos avisos aparecen bajo el encabezado como «No se descargó el lote». Ante cualquier otro error, el sistema muestra «No se pudo descargar el lote. Reintentá.»",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Descargar el lote no modifica pedidos, designaciones ni estados: podés repetirlo cuantas veces quieras. Las designaciones se actualizan recién al sincronizar en Conciliación. Sólo deja registrado el código de integridad que figura en el libro. El libro refleja el estado del momento de la descarga e incluye todo el período activo aunque la tabla tenga filtros aplicados.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Para qué sirve la celda INTEGRIDAD del libro?",
+          "respuesta": "Es un código que resume todo el circuito de los pedidos del período hasta ese momento. Si después alguien alterara un pedido o su historial por fuera del sistema, el código dejaría de coincidir con el del libro que ya circuló."
+        },
+        {
+          "pregunta": "No veo el botón Exportar lote. ¿Por qué?",
+          "respuesta": "Solo lo ve quien tiene el permiso de exportar el lote. De inicio lo tiene Secretaría Académica; la administración del sistema puede concedérselo a otro rol."
+        },
+        {
+          "pregunta": "¿El lote incluye el período que tengo elegido en el filtro?",
+          "respuesta": "No: siempre usa el período activo, el que figura debajo del título. Los filtros de la tabla no recortan el contenido del libro."
+        }
+      ]
+    },
+    {
+      "slug": "conciliar-el-lote",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo conciliar el lote",
+      "ruta": "/ayuda/designaciones/conciliar-el-lote",
+      "resumen": "Aceptar, rechazar o corregir los pedidos en lote y sincronizarlos.",
+      "introduccion": "Cuando vuelve la rectificación del lote, la pantalla Conciliación te deja comparar, docente por docente, lo que tiene hoy con lo que queda. Aceptás a los que coinciden, rechazás lo que no se aprobó, corregís lo que cambió y sincronizás. Recién al sincronizar se actualizan las designaciones. La ven por defecto Secretaría Académica y Administrativos.",
+      "permisos": [
+        "designaciones.conciliar"
+      ],
+      "palabrasClave": [
+        "conciliar",
+        "conciliación",
+        "rectificación",
+        "sincronizar",
+        "lote",
+        "en lote",
+        "aprobado",
+        "rechazado en conciliación",
+        "aceptar docente",
+        "designación"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Conciliación",
+          "cuerpo": "En la navegación, Designaciones → Conciliación. La pestaña Por conciliar muestra una fila por docente con pedidos en lote del período activo: su CUIL, las carreras, los cambios (Alta, Cambio, Baja) y con cuántas materias queda. Si no hay nada, la pantalla aclara que acá se ven únicamente los pedidos en lote del período activo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Revisá cómo queda cada docente",
+          "cuerpo": "Pulsá la fila para ver el detalle por materia: Hoy es la designación vigente y Queda es lo que pide el pedido, con las horas de investigación y externas, la justificación de un cambio y el tipo de baja. Las materias sin pedido figuran como Sin cambios. Al pie ves con cuántas materias y horas semanales queda. Un docente marcado Docente nuevo no tiene otra designación: el pedido es su primer cargo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Rechazá lo que no se aprobó",
+          "cuerpo": "En la fila del pedido, Rechazar pide un motivo obligatorio. El cambio no se aplica, sale del Excel del lote y pasa a la pestaña Rechazados. El docente queda sin aceptar para que lo revises de nuevo.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Corregí lo que cambió",
+          "cuerpo": "Editar abre el formulario completo del pedido (hace falta el permiso de editar designaciones). Al guardar volvés a Conciliación y el docente queda sin aceptar. Un rechazado se corrige con Editar y volver a conciliar, desde la pestaña Rechazados: al guardar vuelve a Por conciliar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Aceptá y sincronizá",
+          "cuerpo": "Tildá a los docentes que coinciden con la rectificación, o la casilla del encabezado para todos los visibles. Aceptar un docente acepta todos sus cambios. Pulsá Sincronizar, junto a las pestañas: la vista previa muestra cuántos docentes nuevos, altas, cambios y bajas se aplican, el detalle de cada uno y qué se actualiza en la base de docentes. Confirmá con Sincronizar.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "No se puede deshacer",
+            "cuerpo": "Los pedidos sincronizados pasan a Aprobado y ya no se pueden editar. Si algún pedido cambió mientras conciliabas, no se sincroniza nada y te avisa cuál: revisalo y volvé a aceptarlo."
+          }
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Cada pedido sincronizado queda en la pestaña Sincronizados con la fecha y quién lo sincronizó, y el Jefe de Cátedra lo ve Aprobado.",
+        "vinetas": [
+          {
+            "termino": "Alta o Cambio",
+            "descripcion": "Se escribe la designación con cargo, dedicación y horas. Si la persona tiene cuenta, recibe el rol Docente en esa materia y carrera."
+          },
+          {
+            "termino": "Baja",
+            "descripcion": "Se cierra la designación vigente y se retira el rol Docente en esa materia."
+          },
+          {
+            "termino": "Docente nuevo",
+            "descripcion": "Alguien sin otra designación vigente: el Alta es su primer cargo. La persona ya existe desde que se creó el pedido, con sus datos y sin mail. Al cargarle el mail en Personas, el rol Docente aparece precargado según sus designaciones."
+          }
+        ]
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Por qué no puedo tildar a un docente?",
+          "respuesta": "Porque alguno de sus pedidos en lote está fuera de tu ámbito. Si el docente tiene un pedido rechazado, eso no impide aceptar el resto."
+        },
+        {
+          "pregunta": "¿Un pedido rechazado en la conciliación vuelve al circuito de revisión?",
+          "respuesta": "No: ya pasó Coordinación, Secretaría y Decanato. Se corrige desde Conciliación y vuelve a Por conciliar."
+        },
+        {
+          "pregunta": "Hay un pedido en lote sin botón Rechazar. ¿Por qué?",
+          "respuesta": "Es un pedido aceptado antes de que existiera la conciliación: su designación ya se escribió en ese momento. Sólo se sincroniza para cerrarlo."
+        }
+      ]
+    },
+    {
+      "slug": "gestionar-periodos",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo gestionar los períodos de designación",
+      "ruta": "/ayuda/designaciones/gestionar-periodos",
+      "resumen": "Crear, editar, activar, desactivar y eliminar períodos de designación.",
+      "introduccion": "Un período de designación define dos ventanas: la de carga, en la que se admiten pedidos, y la de impacto, en la que rigen las designaciones. A lo sumo un período puede estar activo, y es el que usan Mis pedidos, Revisión y el lote.",
+      "permisos": [
+        "periodos.administrar"
+      ],
+      "palabrasClave": [
+        "período",
+        "períodos",
+        "cuatrimestre",
+        "activar",
+        "desactivar",
+        "ventana de carga",
+        "impacto",
+        "nuevo período",
+        "eliminar período",
+        "período activo",
+        "secretaría académica"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Períodos",
+          "cuerpo": "En el menú, grupo Designaciones, elegí Períodos. La tabla muestra Nombre, Carga desde, Carga hasta, Impacto desde, Impacto hasta (solo mes y año), Activo y Acciones. Los encabezados tienen filtros para buscar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Creá un período",
+          "cuerpo": "Pulsá Nuevo período. Completá el Nombre, la Ventana para cargar pedidos (Desde y Hasta) y el Período de impacto de la designación (Desde y Hasta). Todos los campos son obligatorios y cada Hasta no puede ser anterior a su Desde. Si dejás vacío el Hasta de la ventana de carga, al elegir el Desde del período de impacto el sistema propone una fecha un mes antes.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Activá el período",
+          "cuerpo": "Con el interruptor Período activo lo dejás activo para que se carguen pedidos en él. Solo puede haber un período activo: si ya hay otro, el sistema avisa «Ya existe un período activo» con su nombre y te pide desactivarlo primero. No cambia el período existente.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Editá o desactivá un período",
+          "cuerpo": "Pulsá Editar en la fila, cambiá lo que necesites y Guardar. Para desactivar un período activo, apagá el interruptor Período activo y guardá: aparece la confirmación Desactivar período, que te recuerda que el Jefe de Cátedra ya no podrá cargar pedidos. Confirmá con Desactivar o cancelá. Reactivarlo no pide confirmación.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Eliminá un período que no se usó",
+          "cuerpo": "Pulsá el botón de eliminar de la fila. La confirmación Eliminar período advierte que no se puede deshacer. Si el período ya tiene pedidos asociados, el sistema no lo elimina y lo explica en la misma ventana: «El período tiene pedidos asociados y no se puede eliminar.»",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Los cambios se guardan en el momento. Mientras no haya un período activo no se pueden cargar pedidos nuevos ni descargar el lote, así que conviene activar el siguiente antes de desactivar el actual.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Desactivé el período por error. ¿Se perdieron los pedidos?",
+          "respuesta": "No. Los pedidos quedan asociados al período y no se pierden. Volvé a activarlo desde Editar."
+        },
+        {
+          "pregunta": "¿Para qué sirve el período de impacto?",
+          "respuesta": "Indica desde y hasta cuándo rigen las designaciones del período. El lote usa su nombre y su rango para armar los encabezados del libro."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px los períodos se muestran como tarjetas: tocar una abre la edición y el menú «⋯» ofrece las demás acciones de la fila. Los filtros se reúnen en el botón «Filtros (n)», que abre una hoja con «Limpiar» y «Ver N resultados»; el orden se elige en «Ordenar por». En tablets la tabla se mantiene."
+        }
+      ]
+    },
+    {
+      "slug": "consultar-las-comisiones",
+      "moduloSlug": "designaciones",
+      "titulo": "Cómo consultar las comisiones importadas de Guaraní",
+      "ruta": "/ayuda/designaciones/consultar-las-comisiones",
+      "resumen": "Ver las comisiones de un período lectivo, filtrarlas, exportarlas a Excel y actualizarlas desde Guaraní.",
+      "introduccion": "La pantalla Comisiones muestra las comisiones importadas desde Guaraní para cada período lectivo: materia, carreras, aulas, bandas horarias, docentes, modalidad y ubicación. Es de solo lectura: lo que ves es la última importación, y los datos se corrigen en Guaraní.",
+      "permisos": [
+        "comisiones.ver"
+      ],
+      "palabrasClave": [
+        "comisión",
+        "comisiones",
+        "guaraní",
+        "importar",
+        "actualizar",
+        "período lectivo",
+        "banda horaria",
+        "horarios",
+        "aula",
+        "modalidad",
+        "excel",
+        "exportar",
+        "descargar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Comisiones",
+          "cuerpo": "En el menú, grupo Designaciones, elegí Comisiones. Si todavía no se importó ningún período, la pantalla lo indica. Debajo del encabezado ves cuándo y quién hizo la última actualización.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Elegí el año y el período lectivo",
+          "cuerpo": "Los selectores ofrecen los años y períodos con comisiones importadas, y arrancan en el más reciente. Al cambiar de año se elige el período más reciente de ese año. La tabla muestra las comisiones del período elegido, sin paginación.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Filtrá la tabla",
+          "cuerpo": "Los encabezados Materia, Carreras, Docentes y Modalidad tienen filtros de texto, que no distinguen mayúsculas ni tildes. Materia y Carreras buscan por nombre o por código. El año, el período y los filtros quedan en la dirección de la página, así que se conservan al recargar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Exportá lo filtrado a Excel",
+          "cuerpo": "Pulsá Exportar a Excel para descargar las comisiones que estás viendo, con el período y los filtros aplicados. Cada comisión ocupa una fila, con las mismas columnas de la tabla. El botón se deshabilita si los filtros no dejan ninguna comisión. Sale de los datos ya importados, así que no hace falta conexión con Guaraní.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Actualizá un período desde Guaraní",
+          "cuerpo": "Si tu rol lo permite, pulsá Actualizar desde Guaraní, elegí Año y Período lectivo y confirmá con Importar. Se reemplazan solo las comisiones de ese período; los demás no cambian. Al terminar, un aviso resume cuántas comisiones se importaron y cuántos docentes o carreras no figuran en el sistema.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "La tabla pasa a mostrar el período importado. Si una actualización falla, la pantalla lo avisa y sigue mostrando las comisiones de la última importación exitosa.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "No veo el botón Actualizar desde Guaraní. ¿Es un error?",
+          "respuesta": "No: importar requiere un permiso propio, que tienen Secretaría Académica y el Administrador de Sistemas. Sin él podés consultar las comisiones ya importadas."
+        },
+        {
+          "pregunta": "¿Por qué no puedo importar en este ambiente?",
+          "respuesta": "Guaraní solo responde dentro de la red de la UNLaM, así que la importación únicamente está disponible donde esa conexión está configurada. Las comisiones ya importadas se consultan igual."
+        }
+      ]
+    },
+    {
+      "slug": "administrar-personas",
+      "moduloSlug": "administracion",
+      "titulo": "Cómo administrar personas",
+      "ruta": "/ayuda/administracion/administrar-personas",
+      "resumen": "Alta, edición, roles por ámbito, consulta de designaciones, activación y desactivación.",
+      "introduccion": "Personas reúne en una sola pantalla a todas las personas del sistema, tengan cuenta o no, con sus roles, sus designaciones vigentes y su estado. Desde acá se da de alta a una persona, se corrigen sus datos personales y sus roles, y se activa o desactiva su acceso. Las designaciones se consultan pero no se editan: para cambiar una, cargá el pedido de Alta, Cambio o Baja correspondiente.",
+      "permisos": [
+        "personas.ver",
+        "personas.ver_ambito"
+      ],
+      "palabrasClave": [
+        "personas",
+        "usuarios",
+        "docentes",
+        "alta",
+        "nueva persona",
+        "editar persona",
+        "activar",
+        "desactivar",
+        "inactivo",
+        "sin cuenta",
+        "roles",
+        "ámbito",
+        "asignaciones",
+        "upn",
+        "email institucional",
+        "legajo",
+        "dni"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Personas",
+          "cuerpo": "En el menú, grupo Configuración, elegí Personas. El título es «Administrar personas» e indica cuántas hay y cuántas están activas. La tabla muestra Nombre (Apellido, Nombre), Documento, Legajo, Rol, Asignaciones y Estado.",
+          "nota": {
+            "tipo": "info",
+            "titulo": "Si sos Jefe de Cátedra",
+            "cuerpo": "Ves solo a las personas de las materias que tenés a cargo, y solo en lectura: no aparece Nueva persona y al abrir una persona no podés modificarla."
+          }
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Buscá y ordená",
+          "cuerpo": "Cada encabezado tiene un filtro: texto para Nombre, Documento y Legajo, y casillas para Rol (incluida la opción Sin rol) y Estado. Hacé clic en el nombre de una columna para ordenar. Los filtros solo achican lo que ves.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Leé el estado",
+          "cuerpo": "Activo e Inactivo indican si la persona puede ingresar al sistema. Sin cuenta significa que la persona existe, por ejemplo porque figura en un pedido de designación, pero todavía no tiene acceso.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Creá una persona",
+          "cuerpo": "Pulsá Nueva persona. En la pestaña Datos personales son obligatorios Nombre, Apellido, Documento (DNI), Legajo, Fecha de nacimiento y UPN / Email institucional; CUIL y Teléfono son opcionales. Si el DNI ya existe, el formulario muestra a quién pertenece y no deja guardar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Asigná roles con su ámbito",
+          "cuerpo": "En Roles y ámbitos cargá al menos una fila: elegí el Rol y, según el rol, la Materia o la Carrera donde rige. Un rol global (por ejemplo Secretaría) no pide ámbito; un Coordinador de Carrera pide Carrera; un Jefe de Cátedra pide Materia; un Docente pide Materia y Carrera.",
+          "nota": {
+            "tipo": "importante",
+            "cuerpo": "El rol define qué pantallas ve la persona y el ámbito define sobre qué materias o carreras actúa. Un error de ámbito deja a la persona sin ver lo que necesita o viendo de más."
+          }
+        },
+        {
+          "ancla": "paso-6",
+          "titulo": "Consultá sus designaciones",
+          "cuerpo": "En la pestaña Datos docentes, Designaciones vigentes muestra sus designaciones: la materia y la carrera, el Cargo y la Dedicación (o el Sector externo, si es un docente externo) y las Horas. Son sólo informativas: una designación se crea, cambia o termina únicamente con un pedido de Alta, Cambio o Baja aprobado. Por eso una persona nueva con rol Docente queda sin designación hasta que se apruebe su Alta. Para cambiar una designación, cargá el pedido correspondiente en Designaciones.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-7",
+          "titulo": "Consultá su perfil en Mi Portal",
+          "cuerpo": "Debajo de las designaciones, Perfil en Mi Portal muestra el perfil docente de la persona: contacto, CV, experiencia, educación, certificaciones, proyectos y habilidades. Lo completa la propia persona desde Mi portal; una persona nueva lo completa al ingresar.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-8",
+          "titulo": "Guardá",
+          "cuerpo": "Al guardar, el sistema vuelve al listado y muestra un aviso con el nombre de la persona. Se guardan juntos los datos personales y los roles con sus ámbitos; las designaciones no cambian. Si algo es inválido, no se guarda nada. Si una pestaña tiene datos incompletos, se marca y el formulario avisa. Para editar a alguien, abrí su fila, cambiá lo que haga falta y guardá.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-9",
+          "titulo": "Desactivá o activá una persona",
+          "cuerpo": "En la fila, Desactivar abre la confirmación «Desactivar persona»: la persona deja de poder ingresar al sistema. Activar la revierte y le devuelve el acceso. Los datos no se borran.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Los cambios se guardan en el servidor y rigen en las solicitudes siguientes de esa persona. Si cambiaste sus roles, ve el menú nuevo cuando se revalide su sesión; si estaba conectada, puede ser necesario que actualice la página o vuelva a ingresar. Todo queda registrado en Registros de auditoría.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Puedo abrir una persona pero no modificarla.",
+          "respuesta": "Ver Personas y modificarlas son permisos distintos (personas.ver y personas.administrar). Si solo podés ver, pedí el permiso a quien administra los roles."
+        },
+        {
+          "pregunta": "Editaron a la persona al mismo tiempo y no puedo guardar.",
+          "respuesta": "El sistema detecta que los datos cambiaron desde que abriste el formulario y rechaza el guardado para no pisar el cambio ajeno. Volvé a abrir la persona y repetí tu cambio."
+        },
+        {
+          "pregunta": "¿Cómo ingresa la persona nueva?",
+          "respuesta": "Con su cuenta institucional @docentes.unlam.edu.ar, cuyo mail es el que cargaste como UPN. Para entrar necesita estar activa y tener al menos un rol vigente. Ver «Cómo ingresar al sistema»."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px Personas se muestra como tarjetas: el nombre abre a la persona y el menú «⋯» reúne las acciones de la fila. El botón «Filtros (n)» abre una hoja con todos los filtros («Limpiar» y «Ver N resultados»), lo aplicado queda como chips con «Limpiar filtros» y el orden se elige en «Ordenar por». La lista pagina de a 20 tarjetas y la búsqueda está arriba. En tablets la tabla se mantiene."
+        }
+      ]
+    },
+    {
+      "slug": "administrar-roles-y-permisos",
+      "moduloSlug": "administracion",
+      "titulo": "Cómo administrar roles y permisos",
+      "ruta": "/ayuda/administracion/administrar-roles-y-permisos",
+      "resumen": "Crear roles, asignar permisos y qué cambia al guardar.",
+      "introduccion": "Un rol agrupa permisos, y los permisos deciden qué pantallas y acciones tiene cada persona. En Roles ves los roles del sistema, creás roles propios y marcás qué permisos tiene cada uno.",
+      "permisos": [
+        "roles.ver"
+      ],
+      "palabrasClave": [
+        "roles",
+        "permisos",
+        "nuevo rol",
+        "crear rol",
+        "editar rol",
+        "desactivar rol",
+        "activar rol",
+        "buscar permiso",
+        "módulo",
+        "ámbito",
+        "membresía",
+        "guardar cambios",
+        "rol de sistema",
+        "rol personalizado",
+        "acceso"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Roles",
+          "cuerpo": "En el menú, grupo Configuración, elegí Roles. La grilla muestra los roles con su Nombre, Descripción, Ámbito, Tipo (Sistema o Personalizado), cuántos permisos tiene cada uno sobre el total («7/19») y su Estado (Activo o Inactivo). Podés filtrar desde el encabezado de cada columna y ordenar por Nombre, Ámbito, Tipo, Permisos o Estado.",
+          "nota": {
+            "tipo": "info",
+            "titulo": "Qué ves según tus permisos",
+            "cuerpo": "Con roles.ver solo mirás: al abrir un rol las casillas aparecen bloqueadas. Nuevo rol, la edición de nombre, descripción y ámbito y Activar/Desactivar requieren roles.administrar; modificar las casillas de permisos requiere roles.gestionar_membresia."
+          }
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Creá un rol",
+          "cuerpo": "Pulsá Nuevo rol. Completá el Nombre (obligatorio y único entre los roles activos; si ya existe, avisa «Ya existe un rol con ese nombre.»), una Descripción opcional y el Ámbito: Global, Materia o Carrera. El ámbito indica dónde rige el rol cuando se lo asigna a una persona. Debajo están los permisos agrupados por módulo, todos destildados: marcá los que corresponda y pulsá Crear rol.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "Alcance de un rol personalizado",
+            "cuerpo": "Un rol propio puede agrupar permisos, pero no habilita a aceptar, rechazar ni devolver pedidos en el circuito de aprobación de designaciones: esa facultad es de los roles del circuito. Lo mismo pasa con Conciliar y Editar designaciones (por defecto, de Secretaría Académica y Administrativos): se pueden sumar a otro rol del circuito, como Decanato, pero un rol propio con esos permisos no alcanza para conciliar ni editar. Exportar el lote (por defecto, sólo de Secretaría Académica) sí se decide únicamente por el permiso."
+          }
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Marcá los permisos por módulo y guardá",
+          "cuerpo": "Hacé clic en un rol de la grilla para abrirlo. Cada módulo (Designaciones, Tareas, Personas…) muestra cuántos permisos tiene marcados sobre su total; desplegalo para ver sus permisos. Con el buscador encontrás un permiso por su nombre o descripción: quedan solo los módulos con coincidencias, ya desplegados. La casilla del módulo marca o desmarca todos sus permisos de una vez, y aparece a medias cuando solo algunos están marcados. Los cambios no se aplican hasta que pulses Guardar cambios; Cancelar los descarta. Esto vale también para los roles de sistema.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Editá, desactivá o reactivá un rol propio",
+          "cuerpo": "Al abrir un rol personalizado podés cambiar Nombre, Descripción y Ámbito junto con sus permisos, y Guardar cambios confirma todo. No se puede cambiar el ámbito si el rol tiene asignaciones vigentes. Desactivar, en la fila del rol (solo en roles personalizados), pide confirmación: el rol queda inactivo y las personas que lo tienen asignado pierden sus permisos, pero las asignaciones se conservan. Activar lo vuelve a habilitar, salvo que otro rol activo ya use su nombre. Los roles de sistema no se pueden renombrar ni desactivar, solo ajustar sus permisos.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Los cambios quedan guardados y los toma cada persona cuando se revalida su sesión: puede hacer falta que actualice la página o vuelva a ingresar. Al quitar un permiso, la pantalla correspondiente deja de aparecer en su menú. Los cambios quedan en Registros de auditoría.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "Cambié permisos y la persona sigue sin ver la pantalla.",
+          "respuesta": "Los permisos se leen al validar la sesión. Pedile que actualice la página o cierre sesión y vuelva a ingresar."
+        },
+        {
+          "pregunta": "Otra persona modificó el rol mientras yo editaba.",
+          "respuesta": "La pantalla avisa del conflicto, no guarda tus cambios y te deja recargar el estado actual antes de reintentar."
+        },
+        {
+          "pregunta": "¿Por qué no puedo cambiar el ámbito de un rol?",
+          "respuesta": "Porque ya hay personas con ese rol asignado. Revisá sus roles en Personas antes de cambiar el ámbito."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px la lista de roles se muestra como tarjetas, con el menú «⋯» para las acciones de cada rol. Los filtros se reúnen en el botón «Filtros (n)» (hoja con «Limpiar» y «Ver N resultados») y el orden se elige en «Ordenar por». En tablets la tabla se mantiene."
+        }
+      ]
+    },
+    {
+      "slug": "leer-el-dashboard-del-sistema",
+      "moduloSlug": "administracion",
+      "titulo": "Cómo leer el dashboard del sistema",
+      "ruta": "/ayuda/administracion/leer-el-dashboard-del-sistema",
+      "resumen": "Estado de módulos, base de datos e inferencia.",
+      "introduccion": "El Dashboard del sistema muestra, en una sola tabla, si cada parte del sistema responde en este momento. Sirve para confirmar si un problema es general o puntual antes de avisar a soporte.",
+      "permisos": [
+        "sistema.estado.ver"
+      ],
+      "palabrasClave": [
+        "dashboard",
+        "estado del sistema",
+        "salud",
+        "disponible",
+        "no disponible",
+        "base de datos",
+        "postgresql",
+        "inferencia",
+        "asistente",
+        "módulos",
+        "caído",
+        "no funciona",
+        "actualizar"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí el Dashboard",
+          "cuerpo": "En el menú, grupo Sistema, elegí Dashboard del sistema. Al abrirlo consulta el estado actual y muestra «Consultando el estado actual…» hasta tener la respuesta.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Leé la tabla Estado por componente",
+          "cuerpo": "Cada fila es un componente: los módulos Aulas, Tareas, Designaciones y Portal, más PostgreSQL e Inferencia (IA). Las columnas son Componente, Estado, Duración (en milisegundos) y Última comprobación (fecha y hora). Cada resultado es independiente: que uno falle no oculta a los demás.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Interpretá el estado",
+          "cuerpo": "Disponible: respondió bien. No disponible: falló o tardó más de cinco segundos. Deshabilitado: el ambiente no tiene ese servicio configurado (es normal en la inferencia, y se muestra distinto de «No disponible»). Desconocido: respondió algo que el sistema no pudo interpretar.",
+          "nota": {
+            "tipo": "info",
+            "cuerpo": "Para los módulos, la comprobación es la respuesta del módulo a una consulta simple; PostgreSQL y la inferencia las verifica el backend. Un módulo disponible no garantiza que todas sus funciones anden, solo que está respondiendo."
+          }
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Actualizá",
+          "cuerpo": "El dashboard no se refresca solo ni al volver a la pestaña: pulsá Actualizar, arriba a la derecha, para volver a medir. Si la consulta completa falla, aparece «No se pudo cargar el estado del sistema.» con un botón Reintentar.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "El dashboard es de solo lectura: no reinicia ni modifica nada. Si un componente figura como No disponible de forma sostenida, informalo al equipo que mantiene el sistema con el nombre del componente y la hora de la última comprobación.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "La inferencia figura como Deshabilitado. ¿Es un problema?",
+          "respuesta": "No necesariamente: significa que este ambiente no tiene configurado el servicio de inferencia. No Disponible, en cambio, indica que está configurado pero no responde."
+        },
+        {
+          "pregunta": "¿Muestra datos de personas o de las bases?",
+          "respuesta": "No. Solo nombres de componentes, estados, duraciones y horas. Si la base falla, el mensaje no expone datos de conexión."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px las pestañas de Sistema se deslizan de costado y cada componente es una tarjeta a todo el ancho, con su estado y tiempo de respuesta. En «Cambios recientes» cada cambio muestra el resumen arriba y la hora y la acción debajo. El botón Actualizar sigue disponible arriba."
+        }
+      ]
+    },
+    {
+      "slug": "consultar-la-auditoria",
+      "moduloSlug": "administracion",
+      "titulo": "Cómo consultar los registros de auditoría",
+      "ruta": "/ayuda/administracion/consultar-la-auditoria",
+      "resumen": "Filtrar y leer los registros de auditoría.",
+      "introduccion": "Registros de auditoría es la consulta de solo lectura de los cambios que quedaron guardados en el sistema: quién cambió qué y cuándo. No se puede modificar ni borrar nada desde esta pantalla.",
+      "permisos": [
+        "auditoria.ver"
+      ],
+      "palabrasClave": [
+        "auditoría",
+        "registros",
+        "quién cambió",
+        "historial de cambios",
+        "filtros",
+        "actor",
+        "acción",
+        "tabla",
+        "clave de fila",
+        "detalle",
+        "enmascarado",
+        "paginación"
+      ],
+      "pasos": [
+        {
+          "ancla": "paso-1",
+          "titulo": "Abrí Registros de auditoría",
+          "cuerpo": "En el menú, grupo Sistema, elegí Registros de auditoría. El título indica cuántos registros hay. La tabla muestra, del más reciente al más antiguo, Fecha, Usuario, Acción, Módulo y Cambio (un resumen).",
+          "nota": null
+        },
+        {
+          "ancla": "paso-2",
+          "titulo": "Filtrá los registros",
+          "cuerpo": "Arriba tenés el formulario de filtros: Desde y Hasta (fecha y hora), Acción (Todas, Alta, Actualización o Eliminación física), Módulo o schema (por ejemplo «Identidad»), Tabla, Actor (por nombre) y Clave de fila. Completá los que necesites y pulsá Buscar; Limpiar vuelve a la lista completa. Si nada coincide, la pantalla dice «No hay registros para los filtros seleccionados.»",
+          "nota": {
+            "tipo": "consejo",
+            "titulo": "Cómo buscar a una persona",
+            "cuerpo": "Escribí parte de su nombre en Actor para ver lo que cambió esa persona. Para ver la historia de un registro puntual, pegá su Clave de fila completa (el JSON tal como figura en el detalle): una clave parcial consulta una agrupación histórica, no una fila individual."
+          }
+        },
+        {
+          "ancla": "paso-3",
+          "titulo": "Leé cada registro",
+          "cuerpo": "La columna Usuario muestra el nombre de quien hizo el cambio, o «Actor no identificado» si no se puede determinar. Acción dice si fue un alta, una actualización o una eliminación física. Cambio resume qué se modificó, sobre qué objeto y en qué tabla.",
+          "nota": null
+        },
+        {
+          "ancla": "paso-4",
+          "titulo": "Abrí el detalle",
+          "cuerpo": "Pulsá Ver detalle en un registro. Aparecen la Tabla (schema.tabla), la Clave de fila y la Solicitud, y una tabla con Campo, Anterior y Nuevo para cada campo que cambió. Ocultar detalle lo cierra.",
+          "nota": {
+            "tipo": "importante",
+            "titulo": "Valores enmascarados",
+            "cuerpo": "Por política, los datos personales y los campos sensibles figuran como «Enmascarado por política», y los campos sin clasificar no muestran su valor. La auditoría dice qué campo cambió, no siempre su contenido."
+          }
+        },
+        {
+          "ancla": "paso-5",
+          "titulo": "Recorré las páginas",
+          "cuerpo": "Se muestran 50 registros por página. Usá Anterior y Siguiente (la barra indica «Página 1 de N») y Actualizar para volver a consultar. Al cambiar los filtros se vuelve a la primera página.",
+          "nota": null
+        }
+      ],
+      "despues": {
+        "titulo": "¿Qué sucede después?",
+        "cuerpo": "Esta pantalla solo consulta. Si encontrás un cambio que no esperabas, usá el actor, la fecha y la clave de fila para reconstruir qué pasó y llevalo a quien administra el sistema.",
+        "vinetas": []
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Por qué hay registros con «Actor no identificado»?",
+          "respuesta": "Porque el cambio no quedó asociado a una cuenta que se pueda resolver. El sistema no se lo atribuye a nadie ni a un proceso automático sin evidencia."
+        },
+        {
+          "pregunta": "Un cambio reciente no aparece.",
+          "respuesta": "La lista no se actualiza sola: pulsá Actualizar. Si usás filtros de fecha, revisá que Hasta incluya el momento del cambio."
+        },
+        {
+          "pregunta": "¿Cómo se ve en el celular?",
+          "respuesta": "En pantallas de menos de 560 px la búsqueda queda arriba y se aplica al hacer una pausa; debajo están «Filtros (n)» y el período (Hoy, 7 días, 30 días, Todo). «Filtros (n)» abre una hoja con Acción, Módulo, Desde y Hasta (dd/mm/aaaa), Tabla y Clave de fila, que se aplican con «Aplicar filtros»; los aplicados quedan como chips que podés quitar de a uno. Cada evento ocupa dos líneas y, al tocarlo, el detalle se abre justo debajo. La consulta sigue paginando de a 50."
+        }
+      ]
+    }
+  ]
+}
