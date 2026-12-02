@@ -125,6 +125,15 @@ public sealed class PostgresFixture : IAsyncLifetime
             await MigrarAsync(CadenaDe(nombre));
             await CrearRolesDelAsistenteAsync();
 
+            // What the administrator does on every spin-up (provision-db.sh): the application role
+            // cannot install the vector extension, so the migrator only detects it. Without this
+            // line the help tables would not exist in any test base.
+            await using (var admin = new NpgsqlConnection(CadenaDe(nombre)))
+            {
+                await admin.OpenAsync();
+                await EjecutarAsync(admin, "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public");
+            }
+
             // Los GRANT se aplican con el MISMO código que el migrador del módulo, no
             // con una copia del script: si acá se probara una copia, la prueba diría
             // que la copia funciona.

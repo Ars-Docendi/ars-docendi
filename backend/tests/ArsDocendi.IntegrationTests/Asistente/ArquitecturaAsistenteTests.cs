@@ -336,6 +336,9 @@ public sealed partial class ArquitecturaAsistenteTests
         // Same reason: DDL runner for the quality columns and the review audit
         // table (asistente-metricas-de-calidad), no actor involved.
         "CalidadAsistente.cs",
+        // Same reason: DDL runner for the Help Center index tables and the widened cause CHECK
+        // (asistente-centro-de-ayuda, D4), run with the owner connection, no actor involved.
+        "AyudaAsistente.cs",
         // Same reason as PresupuestosAdministrablesReal.cs: closes the open price
         // version and opens the new one in one owner-connection transaction
         // (asistente-modelo-en-caliente, D9). tabla_de_precios is keyed to no actor.
@@ -835,6 +838,8 @@ public sealed partial class ArquitecturaAsistenteTests
         // 010 (asistente-metricas-de-calidad, design D2): `causa` is a closed vocabulary on
         // registro_analitico.
         "registro_analitico_causa_valida",
+        // 013 (asistente-centro-de-ayuda, design D4/D8) widens this same CHECK with `ayuda_descartada`
+        // through the same replacement: no new name to ratify.
     ];
 
     /// <summary>

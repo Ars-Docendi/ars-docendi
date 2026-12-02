@@ -181,9 +181,10 @@ El índice de ayuda del Asistente usa el tipo `vector` de pgvector. La extensió
 confianza**: sólo un administrador puede crearla, no el rol de la app. Por eso la crea
 `infra/scripts/provision-db.sh` (como admin, en `public`, antes de las migraciones) y
 `infra/scripts/restore-storage.sh` (en el destino, antes de restaurar el dump con el rol
-app). Un script de migración que ejecute `CREATE EXTENSION IF NOT EXISTS vector` sólo
-funciona porque la extensión ya existe (no-op para el rol de la app) o porque el migrador es
-superusuario, como en los contenedores de test y en dev. La imagen de PostgreSQL que la trae
+app). El DDL del Asistente **no** la crea: `database/asistente/013_asistente_ayuda.sql` detecta el
+tipo `public.vector` y, si falta, omite las tablas de ayuda sin fallar el despliegue (el carril de
+ayuda queda no disponible). La huella del migrador incluye si el tipo estaba instalado: al instalar
+la extensión, la siguiente corrida de migraciones crea las tablas. La imagen de PostgreSQL que la trae
 sale de `infra/postgres/Dockerfile`; ver [infra/README.md](../infra/README.md#2a-imagen-de-postgresql-con-pgvector).
 
 Orden de recuperación: base destino, extensión como admin, `pg_restore` con el rol app. El
@@ -239,3 +240,9 @@ protegido. Los changes archivados conservan los IDs originales como evidencia.
   `asistente.version_aplicada`. Por eso esos archivos figuran en
   `clasificados` del manifiesto y el contexto `asistente` informa una única
   versión disponible a `--estado-migraciones`/`--script-migraciones`.
+- El DDL nuevo del Asistente se escribe como un archivo nuevo `database/asistente/NNN_*.sql`
+  (nunca editando uno publicado), se agrega a `MigradorAsistente.Recursos` antes de
+  `RecursoVersion` con su clase `*Asistente.AplicarAsync` y se clasifica en
+  `migraciones-protegidas.json`. No usa `scaffold.mjs`, que no tiene contexto Asistente. Si el
+  archivo depende de algo que instala un administrador, lo detecta y converge en la corrida
+  siguiente (ver 013 y `AyudaSinExtensionTests`).

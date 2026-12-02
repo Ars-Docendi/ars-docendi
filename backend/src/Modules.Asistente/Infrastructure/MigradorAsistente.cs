@@ -34,6 +34,7 @@ internal sealed class MigradorAsistente(
         AdministracionAsistente.RecursoSqlVigenteUnico,
         ModeloAsistente.RecursoSql,
         CalidadAsistente.RecursoSql,
+        AyudaAsistente.RecursoSql,
         RecursoVersion,
     ];
 
@@ -49,10 +50,12 @@ internal sealed class MigradorAsistente(
 
     public async Task<EstadoMigracionesModulo> ConsultarAsync(CancellationToken ct)
     {
-        var disponible = Huella();
-
         await using var conexion = new NpgsqlConnection(cadena.Valor);
         await conexion.OpenAsync(ct);
+
+        // The fingerprint carries whether the vector type is installed, so a base migrated while
+        // the administrator had not installed it reports pending once they do.
+        var disponible = Huella(await AyudaAsistente.TipoVectorInstaladoAsync(conexion, ct));
 
         // Dos consultas y no un CASE: PostgreSQL resuelve las tablas al parsear,
         // así que nombrar una que todavía no existe falla aunque la rama no corra.
@@ -139,6 +142,11 @@ internal sealed class MigradorAsistente(
         // (asistente-metricas-de-calidad). After RegistrosAsistente: it alters its table.
         await CalidadAsistente.AplicarAsync(conexion, ct);
 
+        // Help index tables (asistente-centro-de-ayuda). They need the vector type, which an
+        // administrator installs; without it they are skipped, the application still starts and
+        // the help lane is unavailable. The outcome goes into the registered fingerprint below.
+        var conAyuda = await AyudaAsistente.AplicarAsync(conexion, ct);
+
         await VerificarColumnasDelRegistroAsync(conexion, ct);
 
         // Último: la versión sólo queda registrada si todo lo anterior se aplicó.
@@ -150,7 +158,7 @@ internal sealed class MigradorAsistente(
 
         await using (var registro = new NpgsqlCommand(SqlRegistrarVersion, conexion))
         {
-            registro.Parameters.AddWithValue("huella", Huella());
+            registro.Parameters.AddWithValue("huella", Huella(conAyuda));
             await registro.ExecuteNonQueryAsync(ct);
         }
 
@@ -170,9 +178,11 @@ internal sealed class MigradorAsistente(
 
     /// <summary>
     /// <c>asistente_</c> + SHA-256 de los scripts, en orden, y de los dos nombres de
-    /// rol: cambiar cualquiera de ellos es una versión nueva que hay que aplicar.
+    /// rol: cambiar cualquiera de ellos es una versión nueva que hay que aplicar. También de si el
+    /// tipo <c>vector</c> está instalado: una base migrada sin él (tablas de ayuda omitidas) no
+    /// queda al día cuando el administrador lo instala.
     /// </summary>
-    private string Huella()
+    private string Huella(bool conTipoVector)
     {
         var valores = opciones.Value;
         var contenido = new StringBuilder();
@@ -183,7 +193,8 @@ internal sealed class MigradorAsistente(
                 .Append(RecursosSql.Leer(typeof(MigradorAsistente).Assembly, recurso)).Append('\n');
         }
 
-        contenido.Append(valores.RolSoloLectura).Append('\n').Append(valores.RolSoloLecturaPii);
+        contenido.Append(valores.RolSoloLectura).Append('\n').Append(valores.RolSoloLecturaPii)
+            .Append('\n').Append(conTipoVector ? "ayuda:con-vector" : "ayuda:sin-vector");
 
         return "asistente_"
             + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(contenido.ToString())))[..16];

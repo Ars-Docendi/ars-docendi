@@ -313,6 +313,13 @@ efímero y restaura con una lista (`pg_restore --use-list`) que omite sólo la e
 extensión `vector` y su comentario; el resto del dump se restaura completo. El orden
 correcto es siempre: base destino, extensión como admin, restore con el rol app.
 
+**Despliegue sin la extensión.** Un ambiente al que el administrador todavía no le instaló
+`vector` migra igual: `013_asistente_ayuda.sql` omite las tablas del índice de ayuda, el despliegue
+no falla y el carril de ayuda del Asistente queda no disponible. Esa corrida no es final: la huella
+del contexto `asistente` incluye si el tipo estaba instalado, de modo que al instalar la extensión
+(`CREATE EXTENSION vector WITH SCHEMA public` como administrador) el siguiente despliegue informa
+una versión pendiente y la aplica, creando las tablas. No hay que borrar ni reaplicar nada a mano.
+
 Después, validar tablas/historial y una release compatible, comprobar referencias
 metadata/bytes y descargar muestras con credenciales de recovery restringidas.
 No cambiar automáticamente los buckets registrados en PostgreSQL ni reenrutar
