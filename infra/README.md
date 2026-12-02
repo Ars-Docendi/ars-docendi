@@ -116,11 +116,54 @@ docker run -d \
   -v arsdocendi-pgdata:/var/lib/postgresql \
   --health-cmd='pg_isready -U postgres' \
   --health-interval=10s --health-timeout=5s --health-retries=5 \
-  postgres:18-alpine
+  "${REGISTRO}/arsdocendi-postgres:18-pgvector0.8.7"
 
 docker inspect -f '{{.State.Health.Status}}' arsdocendi-postgres   # -> healthy
 docker port arsdocendi-postgres                                    # -> (vacío)
 ```
+
+### 2a. Imagen de PostgreSQL con pgvector
+
+La imagen sale de [`infra/postgres/Dockerfile`](postgres/Dockerfile): `postgres:18-alpine`
+fijada por digest más pgvector 0.8.7 compilado del tag (con su commit fijado, de modo que
+un tag movido hace fallar el build). Mantiene la misma base Alpine/musl que ya usan los
+volúmenes de cada host, así que el cambio de imagen sobre un volumen existente **no
+requiere dump y restore**. Se compila con `OPTFLAGS=""` (sin `-march=native`): corre en
+cualquier x86-64.
+
+- **Publicación**: el workflow `postgres-pgvector` la construye y la sube a `${REGISTRO}`
+  como `arsdocendi-postgres:18-pgvector0.8.7` y `arsdocendi-postgres:sha-<commit>`. Se
+  dispara a mano (`workflow_dispatch`) desde la rama del PR, y automáticamente al cambiar
+  `infra/postgres/` en `develop` o `main`.
+- **Dev**: `docker-compose.yml` la construye localmente; los tests de backend y de infra
+  también la construyen desde ese Dockerfile (la capa cacheada hace instantáneos los
+  builds siguientes).
+- **`IMAGEN_PSQL`** (`scripts/_comun.sh`) sigue siendo `postgres:18-alpine`: sólo se usa
+  como cliente `psql`/`pg_restore`.
+- **La extensión la crea un administrador**: `vector` no es una extensión de confianza,
+  así que el rol de la app no puede crearla (`permission denied to create extension`).
+  `provision-db.sh` ejecuta `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public` como
+  admin en la base del ambiente, y `restore-storage.sh` hace lo mismo en el destino antes
+  de restaurar. Con la extensión ya creada, el `CREATE EXTENSION IF NOT EXISTS` que luego
+  ejecute el rol de la app es un no-op (verificado).
+
+**Cambio de imagen en un host con datos** (ensayo primero en el host no productivo;
+producción sólo en la ventana que acuerde el responsable y después de que el ensayo pase):
+
+1. Registrar la versión y el collation de cada base:
+   `SELECT version();` y
+   `SELECT datname, datlocprovider, datcollate, datctype, datcollversion FROM pg_database;`.
+2. Backup con `infra/scripts/backup-storage.sh` y restore del dump en un contenedor
+   descartable de la imagen nueva por el camino de `infra/scripts/restore-storage.sh`;
+   comparar con lo registrado.
+3. Detener `arsdocendi-postgres` y recrearlo con la imagen nueva **sobre el mismo volumen y
+   con los mismos flags** (comando de arriba, sin publicar puertos).
+4. Verificar: contenedor `healthy`, `docker port arsdocendi-postgres` vacío,
+   `SELECT name, default_version FROM pg_available_extensions WHERE name = 'vector';` lista
+   `0.8.7`, y staging y previews siguen respondiendo.
+
+Si algo falla, volver a la imagen anterior (`postgres:18-alpine`) sobre el mismo volumen: la
+imagen nueva sólo agrega archivos de extensión y no modifica el cluster.
 
 Si `docker port arsdocendi-postgres` muestra `0.0.0.0:5432` o `[::]:5432`, el
 host **no** cumple la frontera de red: corregir la publicación del contenedor

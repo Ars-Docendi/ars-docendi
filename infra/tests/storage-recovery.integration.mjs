@@ -6,10 +6,11 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
+import { construirImagenPostgres, imagenPostgres } from "./imagen-postgres.mjs";
 const repo = new URL("../../", import.meta.url).pathname;
 const comun = readFileSync(join(repo, "infra/scripts/_comun.sh"), "utf8");
 const image = (name) => comun.match(new RegExp(`${name}=\"\\$\\{${name}:-([^}]+)\\}\"`))[1];
-const pgImage = "postgres:18-alpine",
+const pgImage = imagenPostgres,
   awsImage = image("AWS_CLI_IMAGE"),
   s3Image = image("SEAWEEDFS_IMAGE");
 function cmd(args, options = {}) {
@@ -27,6 +28,7 @@ test(
   "backup/recovery real: filas, objetos, hashes, metadata, persistencia, retención y seed único",
   { skip: process.env.INFRA_DOCKER_TESTS !== "1", timeout: 420000 },
   async () => {
+    construirImagenPostgres(repo);
     const uid = randomBytes(6).toString("hex"),
       net = `ars-infra-test-${uid}`,
       pg = `ars-infra-pg-${uid}`,
@@ -43,6 +45,8 @@ test(
       RED_DATOS: net,
       APP_DB_USER: "app_staging",
       APP_DB_PASSWORD: "synthetic-disposable",
+      ASISTENTE_RO_PASSWORD: "synthetic-disposable",
+      ASISTENTE_RO_PII_PASSWORD: "synthetic-disposable",
       SEAWEEDFS_ROOT_ACCESS_KEY: "root-test",
       SEAWEEDFS_ROOT_SECRET_KEY: "synthetic-disposable",
       BACKUP_VOLUME_PREFIX: prefix,
@@ -144,6 +148,12 @@ test(
         "arsdocendi_staging",
         "CREATE TABLE testigo(id int PRIMARY KEY, valor text); INSERT INTO testigo VALUES(1,'edición persistente');",
       );
+      // provision-db.sh created pgvector as admin; a table that uses it makes the dump carry
+      // the extension, which the restore must handle under the app role.
+      sql(
+        "arsdocendi_staging",
+        "CREATE TABLE testigo_vector(id int PRIMARY KEY, e public.vector(3)); INSERT INTO testigo_vector VALUES(1,'[1,2,3]');",
+      );
       aws("s3api", "create-bucket", "--bucket", "arsdocendi-staging");
       cmd(
         [
@@ -200,6 +210,18 @@ test(
       assert.equal(
         sql(`arsdocendi_recovery_${uid}`, "SELECT valor FROM testigo WHERE id=1;"),
         "edición persistente",
+      );
+      // The dump contains the vector extension; it restored under the app role and works.
+      assert.equal(
+        sql(`arsdocendi_recovery_${uid}`, "SELECT e FROM testigo_vector WHERE id=1;"),
+        "[1,2,3]",
+      );
+      assert.equal(
+        sql(
+          `arsdocendi_recovery_${uid}`,
+          "SELECT extversion || ':' || extowner::regrole FROM pg_extension WHERE extname='vector';",
+        ),
+        "0.8.7:postgres",
       );
       assert.equal(
         aws(

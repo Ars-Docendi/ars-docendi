@@ -1,6 +1,9 @@
 services:
   postgres:
-    image: postgres:18-alpine
+    # PostgreSQL 18 plus pgvector, built locally from infra/postgres. The hosts pull the
+    # same image from the registry (.github/workflows/postgres-pgvector.yml).
+    build: ./infra/postgres
+    image: arsdocendi-postgres:18-pgvector0.8.7
     container_name: arsdocendi-postgres
     restart: unless-stopped
     environment:

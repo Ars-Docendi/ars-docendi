@@ -38,15 +38,20 @@ public sealed class PostgresFixture : IAsyncLifetime
     private const string RolSoloLectura = "asistente_ro_corrida";
     private const string RolSoloLecturaPii = "asistente_ro_pii_corrida";
 
-    private readonly PostgreSqlContainer _contenedor = new PostgreSqlBuilder("postgres:18-alpine")
-        .WithDatabase("ars_docendi_tests")
-        .WithUsername("postgres")
-        .WithPassword("postgres")
-        .Build();
+    // Built in InitializeAsync: the image comes from infra/postgres (PostgreSQL plus pgvector).
+    private PostgreSqlContainer _contenedor = null!;
 
-    public ValueTask InitializeAsync() => new(_contenedor.StartAsync());
+    public async ValueTask InitializeAsync()
+    {
+        _contenedor = new PostgreSqlBuilder(await ImagenDePostgres.ObtenerAsync())
+            .WithDatabase("ars_docendi_tests")
+            .WithUsername("postgres")
+            .WithPassword("postgres")
+            .Build();
+        await _contenedor.StartAsync();
+    }
 
-    public ValueTask DisposeAsync() => new(_contenedor.DisposeAsync().AsTask());
+    public ValueTask DisposeAsync() => _contenedor is null ? default : new(_contenedor.DisposeAsync().AsTask());
 
     /// <summary>
     /// Crea una base migrada y, sobre ella, los dos roles de solo lectura del

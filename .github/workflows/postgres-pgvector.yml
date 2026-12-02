@@ -1,0 +1,60 @@
+# Builds and publishes the PostgreSQL image with pgvector (infra/postgres/Dockerfile)
+# to the registry the deploy workflows use. Hosts pull it; nothing here deploys.
+#
+# Run it by hand (workflow_dispatch) from a branch to publish a build before merge,
+# which is how the image reaches the hosts for the swap rehearsal.
+name: postgres-pgvector
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop, main]
+    paths:
+      - "infra/postgres/**"
+      - ".github/workflows/postgres-pgvector.yml"
+
+concurrency:
+  group: postgres-pgvector-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REGISTRO: ${{ vars.REGISTRO }}
+      # Mutable convenience tag (PostgreSQL major, pgvector version) and an immutable one.
+      TAG_VERSION: 18-pgvector0.8.7
+      TAG_COMMIT: sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v4
+        with:
+          persist-credentials: false
+
+      - name: Login al registro de imágenes
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login "${REGISTRO%%/*}" -u "${{ github.actor }}" --password-stdin
+
+      - name: Build
+        run: |
+          docker build \
+            -t "${REGISTRO}/arsdocendi-postgres:${TAG_COMMIT}" \
+            -t "${REGISTRO}/arsdocendi-postgres:${TAG_VERSION}" \
+            infra/postgres
+
+      # The image is only worth publishing if the extension is really in it.
+      - name: Verify pgvector is available
+        run: |
+          docker run --rm --entrypoint sh "${REGISTRO}/arsdocendi-postgres:${TAG_COMMIT}" -c \
+            "ls /usr/local/share/postgresql/extension/vector--0.8.7.sql /usr/local/lib/postgresql/vector.so"
+
+      - name: Push
+        run: |
+          docker push "${REGISTRO}/arsdocendi-postgres:${TAG_COMMIT}"
+          docker push "${REGISTRO}/arsdocendi-postgres:${TAG_VERSION}"

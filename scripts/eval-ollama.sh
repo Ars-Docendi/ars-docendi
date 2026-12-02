@@ -6,7 +6,8 @@
 #   1. Copia la configuración Asistente__*/Inferencia__* de un backend ya
 #      desplegado con el proveedor ollama (por defecto, el preview pr-40). Las
 #      credenciales van a un archivo temporal 600 y nunca se imprimen.
-#   2. Levanta un PostgreSQL descartable en una red Docker propia y aprovisiona
+#   2. Levanta un PostgreSQL descartable (la imagen de infra/postgres, con pgvector)
+#      en una red Docker propia y aprovisiona
 #      dos bases con infra/scripts/provision-db.sh: una con el fixture de siempre
 #      (cuatro ejes) y otra con el suplemento de las compuestas.
 #   3. Migra las dos con el Host de este checkout y les aplica el fixture.
@@ -37,7 +38,10 @@ CONTENEDOR_REFERENCIA="${CONTENEDOR_REFERENCIA:-pr-40-backend-1}"
 PASADAS="${PASADAS:-ejes control plan}"
 SALIDA="${SALIDA:-backend/eval/reportes/ollama-$(date -u +%Y%m%dT%H%M%SZ)}"
 IMAGEN_SDK="${IMAGEN_SDK:-mcr.microsoft.com/dotnet/sdk:10.0}"
-IMAGEN_POSTGRES="${IMAGEN_POSTGRES:-postgres:18-alpine}"
+# Default: the image built from infra/postgres (PostgreSQL 18 plus pgvector), built
+# below. An IMAGEN_POSTGRES set by the caller is used as is and never rebuilt.
+IMAGEN_POSTGRES_PROPIA="${IMAGEN_POSTGRES:+no}"
+IMAGEN_POSTGRES="${IMAGEN_POSTGRES:-arsdocendi-postgres:18-pgvector0.8.7}"
 
 log() { echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >&2; }
 fatal() { log "nivel=ERROR $*"; exit 1; }
@@ -96,6 +100,10 @@ log "msg=\"configuración copiada\" referencia=$CONTENEDOR_REFERENCIA modelo=${m
 secreto() { head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24; }
 pg_admin_pw="$(secreto)"
 
+if [[ "$IMAGEN_POSTGRES_PROPIA" != no ]]; then
+  log "msg=\"construyendo la imagen de PostgreSQL con pgvector\" imagen=$IMAGEN_POSTGRES"
+  docker build -q -t "$IMAGEN_POSTGRES" infra/postgres >/dev/null
+fi
 docker network create "$red" >/dev/null
 docker run -d --name "$pg" --network "$red" \
   -e POSTGRES_PASSWORD="$pg_admin_pw" "$IMAGEN_POSTGRES" >/dev/null

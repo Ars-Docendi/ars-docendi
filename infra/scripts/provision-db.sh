@@ -116,4 +116,11 @@ psql_admin -c "ALTER ROLE \"${rol_ro_pii}\" IN DATABASE \"${base}\" SET search_p
 psql_admin -c "ALTER ROLE \"${rol_ro}\"     IN DATABASE \"${base}\" SET statement_timeout = '8s';"
 psql_admin -c "ALTER ROLE \"${rol_ro_pii}\" IN DATABASE \"${base}\" SET statement_timeout = '8s';"
 
+# pgvector, created here as admin and in the app database. The extension is not
+# trusted, so the app role cannot create it (`permission denied to create extension`),
+# and the Asistente migration 013 only finds it ready here. IF NOT EXISTS makes the
+# step idempotent. It must be in `public`: the read-only roles run with an empty
+# search_path and nothing in the `asistente` schema depends on it being elsewhere.
+psql_base "$base" -c "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;"
+
 log_info msg="aprovisionamiento OK" ambiente="$ambiente" base="$base"

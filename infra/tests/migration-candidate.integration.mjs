@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
+import { construirImagenPostgres, imagenPostgres } from "./imagen-postgres.mjs";
 
 const repo = new URL("../../", import.meta.url).pathname;
 const helpers = readFileSync(join(repo, "infra/scripts/_comun.sh"), "utf8");
@@ -33,6 +34,7 @@ test(
     timeout: 900000,
   },
   async () => {
+    construirImagenPostgres(repo);
     const uid = randomBytes(6).toString("hex");
     const net = `ars-candidato-${uid}`,
       pg = `ars-candidato-pg-${uid}`,
@@ -49,6 +51,8 @@ test(
       RED_DATOS: net,
       APP_DB_USER: "app_staging",
       APP_DB_PASSWORD: "synthetic-candidate",
+      ASISTENTE_RO_PASSWORD: "synthetic-candidate",
+      ASISTENTE_RO_PII_PASSWORD: "synthetic-candidate",
       SEAWEEDFS_ROOT_ACCESS_KEY: "root-test",
       SEAWEEDFS_ROOT_SECRET_KEY: "synthetic-candidate",
       SEAWEEDFS_APP_ACCESS_KEY: "app_staging",
@@ -150,7 +154,7 @@ test(
         net,
         "-e",
         "POSTGRES_PASSWORD=synthetic-candidate",
-        "postgres:18-alpine",
+        imagenPostgres,
       );
       docker(
         "run",

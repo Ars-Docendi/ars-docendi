@@ -305,6 +305,14 @@ de rol es una declaración operativa: el operador verifica el host físico antes
 de autorizar; no demuestra por sí sola ubicación ni permisos institucionales.
 No exponer el destino al wildcard/Traefik.
 
+**Extensión pgvector.** `restore-storage.sh` crea `vector` como administrador en la
+base destino antes de restaurar, porque la extensión no es de confianza y el restore
+corre con `--role=<rol app>`. Aun así, bajo ese rol `COMMENT ON EXTENSION vector` falla
+(`must be owner of extension vector`): el script guarda el dump dentro del contenedor
+efímero y restaura con una lista (`pg_restore --use-list`) que omite sólo la entrada de la
+extensión `vector` y su comentario; el resto del dump se restaura completo. El orden
+correcto es siempre: base destino, extensión como admin, restore con el rol app.
+
 Después, validar tablas/historial y una release compatible, comprobar referencias
 metadata/bytes y descargar muestras con credenciales de recovery restringidas.
 No cambiar automáticamente los buckets registrados en PostgreSQL ni reenrutar
@@ -325,7 +333,8 @@ bash -n infra/scripts/*.sh
 ```
 
 Los ensayos Docker crean sólo redes/contenedores/volúmenes de nombre aleatorio
-registrados por su fixture, PostgreSQL 18 y SeaweedFS reales, sin binds. Cubren
+registrados por su fixture, PostgreSQL 18 (la imagen de `infra/postgres`, con pgvector,
+que el ensayo construye) y SeaweedFS reales, sin binds. Cubren
 restore de filas/bytes/metadata, rechazo de destino poblado, supervivencia al
 cliente/runner, rotación de credencial conservando objeto, fallo de dump,
 retención selectiva, seed atómico/ediciones/retry/autorización y exclusión entre

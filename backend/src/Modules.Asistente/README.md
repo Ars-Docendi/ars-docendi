@@ -801,9 +801,10 @@ Verificado de punta a punta con el ambiente `pr-25`:
 ```bash
 # 1. Postgres y la red que los scripts esperan
 docker network create arsdocendi-datos
+docker build -t arsdocendi-postgres:18-pgvector0.8.7 infra/postgres   # PostgreSQL + pgvector
 docker run -d --name arsdocendi-local --network arsdocendi-datos \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
-  -p 55432:5432 postgres:18-alpine
+  -p 55432:5432 arsdocendi-postgres:18-pgvector0.8.7
 
 # 2. Base + los tres roles (app, asistente básico, asistente con PII)
 PGHOST=arsdocendi-local PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres \

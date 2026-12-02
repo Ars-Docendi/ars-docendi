@@ -175,6 +175,20 @@ La reejecución sólo es no-op para historia compatible. `Down` del baseline fal
 explícitamente: recuperar un backup en un destino aislado y una versión
 compatible, no borrar el schema para recuperar una instancia persistente.
 
+## Extensión pgvector
+
+El índice de ayuda del Asistente usa el tipo `vector` de pgvector. La extensión **no es de
+confianza**: sólo un administrador puede crearla, no el rol de la app. Por eso la crea
+`infra/scripts/provision-db.sh` (como admin, en `public`, antes de las migraciones) y
+`infra/scripts/restore-storage.sh` (en el destino, antes de restaurar el dump con el rol
+app). Un script de migración que ejecute `CREATE EXTENSION IF NOT EXISTS vector` sólo
+funciona porque la extensión ya existe (no-op para el rol de la app) o porque el migrador es
+superusuario, como en los contenedores de test y en dev. La imagen de PostgreSQL que la trae
+sale de `infra/postgres/Dockerfile`; ver [infra/README.md](../infra/README.md#2a-imagen-de-postgresql-con-pgvector).
+
+Orden de recuperación: base destino, extensión como admin, `pg_restore` con el rol app. El
+detalle está en [migrations-persistence.md](../docs/operations/migrations-persistence.md#recovery-aislado-sin-restore-directo-de-prod).
+
 ## Integración de incrementales del Asistente
 
 La rama del asistente traía migraciones con IDs anteriores al baseline consolidado
