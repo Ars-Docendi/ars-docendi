@@ -382,6 +382,89 @@ describe("«Ninguno me sirve» y el fallo", () => {
     TIMEOUT_DEL_TEST,
   );
 
+  it(
+    "«Ninguno me sirve» devuelve la respuesta de datos de la misma pregunta y la lista deja de ofrecer botones",
+    async () => {
+      const user = userEvent.setup();
+      const consultar = vi
+        .spyOn(api, "consultar")
+        .mockResolvedValueOnce(lista())
+        .mockResolvedValueOnce(respuesta({ respuesta: "Hay 4 docentes con designación vigente." }));
+      montar(<PanelDePrueba />);
+
+      await user.type(
+        await screen.findByLabelText("Tu pregunta"),
+        "¿cómo están los docentes?{Enter}",
+      );
+      await user.click(
+        await screen.findByRole("button", { name: "Ninguno me sirve" }, TOPE_DE_ESPERA_PAREJA),
+      );
+
+      expect(
+        await screen.findByText(
+          "Hay 4 docentes con designación vigente.",
+          undefined,
+          TOPE_DE_ESPERA_PAREJA,
+        ),
+      ).toBeInTheDocument();
+      expect(consultar.mock.calls[1][0].ayuda).toEqual({ accion: "ninguno_me_sirve" });
+      expect(screen.queryByRole("button", { name: "Ninguno me sirve" })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Más detalle/ })).toBeNull();
+    },
+    TIMEOUT_DEL_TEST,
+  );
+
+  it(
+    "una pregunta sin artículo ofrece «Buscar en los datos» y devuelve la respuesta de datos",
+    async () => {
+      const user = userEvent.setup();
+      const consultar = vi
+        .spyOn(api, "consultar")
+        .mockResolvedValueOnce(
+          respuesta({
+            estado: "no_contestable",
+            respuesta: FALLO,
+            ayuda: ayuda({ resultado: "sin_articulo", articulos: [], enlaceAlCentro: true }),
+            cupoRestante: 10,
+            metricas: { llamadasAlModelo: 0 },
+          }),
+        )
+        .mockResolvedValueOnce(respuesta({ respuesta: "Hay 4 docentes con designación vigente." }));
+      montar(<PanelDePrueba />);
+
+      await user.type(
+        await screen.findByLabelText("Tu pregunta"),
+        "¿dónde se dictan las materias?{Enter}",
+      );
+      await user.click(
+        await screen.findByRole("button", { name: "Buscar en los datos" }, TOPE_DE_ESPERA_PAREJA),
+      );
+
+      expect(
+        await screen.findByText(
+          "Hay 4 docentes con designación vigente.",
+          undefined,
+          TOPE_DE_ESPERA_PAREJA,
+        ),
+      ).toBeInTheDocument();
+      expect(consultar.mock.calls[1][0].ayuda).toEqual({ accion: "ninguno_me_sirve" });
+      expect(screen.queryByRole("button", { name: "Buscar en los datos" })).toBeNull();
+    },
+    TIMEOUT_DEL_TEST,
+  );
+
+  it("sin cupo una pregunta sin artículo no ofrece buscar en los datos", () => {
+    montarMensaje({
+      estado: "no_contestable",
+      respuesta: FALLO,
+      ayuda: ayuda({ resultado: "sin_articulo", articulos: [], enlaceAlCentro: true }),
+      cupoRestante: 0,
+      claveDeRetroalimentacion: null,
+    });
+
+    expect(screen.queryByRole("button", { name: "Buscar en los datos" })).toBeNull();
+  });
+
   it.each(["sin_articulo", "descartada", "detalle_no_disponible"] as const)(
     "%s muestra el texto y un único enlace a la portada, nunca a un artículo",
     (resultado) => {

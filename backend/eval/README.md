@@ -233,6 +233,10 @@ escritas como se tipea en la Argentina (minúsculas, algunas sin tildes), ningun
 de ejemplos SQL (el loader lo rechaza por nombre, comparando después de normalizar mayúsculas,
 tildes y signos) y ninguna lleva nombres ni datos de personas.
 
+Los ítems `dato` desde `ayu-dat-19` son **held-out**: los escribió un autor que no había visto la
+puerta y nunca se usaron para afinarla (la nota de cada uno lo dice). Miden cuántas preguntas de
+datos encabezadas por «cómo», «dónde» o «por qué» deja pasar la puerta.
+
 ### Actores y permisos
 
 El dataset declara sus actores (`actores`) con los permisos que deciden la visibilidad de un

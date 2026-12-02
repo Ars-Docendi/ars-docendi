@@ -67,6 +67,9 @@ public sealed class CarrilDeAyuda
     /// <summary>The most articles a list carries.</summary>
     internal const int MaximoDeArticulos = 3;
 
+    /// <summary>Whether the lane can run now: index ready, runtime reachable and a calibration committed.</summary>
+    internal bool Disponible => estado.Actual.Disponible;
+
     /// <summary>Resolves a question the gate already captured.</summary>
     internal async Task<ResultadoDelCarrilDeAyuda> ResolverAsync(Guid actor, string mensaje, CancellationToken ct)
     {

@@ -105,10 +105,19 @@ public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.Estado);
         Assert.Equal(0, ayuda.Generador.Consultas);
+
+        // Nothing was charged or written: the daily quota counts operational rows, and neither the
+        // registries nor the history hold a row for the refused request.
+        await using var conexion = await AbrirConexionAsync();
+        foreach (var tabla in (string[])["registro_operativo", "registro_analitico", "hilo_historico", "turno_historico"])
+        {
+            await using var contar = new Npgsql.NpgsqlCommand($"SELECT count(*) FROM asistente.{tabla}", conexion);
+            Assert.Equal(0L, await contar.ExecuteScalarAsync(TestContext.Current.CancellationToken));
+        }
     }
 
     [Fact]
-    public async Task A_valid_more_detail_request_is_not_served_yet_and_answers_the_miss_text()
+    public async Task A_more_detail_request_for_an_article_never_listed_in_the_thread_answers_the_miss_text()
     {
         var ayuda = new AyudaDePrueba();
         using var host = await CrearHostConAyudaAsync(ayuda);

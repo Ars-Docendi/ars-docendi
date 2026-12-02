@@ -1,5 +1,5 @@
 {
-  "descripcion": "Eje de ayuda: preguntas de procedimiento, de etiqueta, de problema y de síntoma sobre el Centro de ayuda, preguntas fuera de corpus, preguntas de datos que el carril de ayuda no debe capturar y preguntas de permiso cuyo mejor artículo el actor no puede ver. Los ítems de origen `spike` salen de las 61 preguntas del spike de recuperación; la puerta léxica se diseñó después de leerlas, así que sus resultados sobre esos ítems son optimistas. Los ítems `nuevo` se escribieron con la puerta ya hecha. La clase `sintoma` documenta el punto ciego conocido de la puerta (síntomas sin palabra procedimental): se informa y no entra en los objetivos. Los actores `global`, `carrera`, `materia` y `sin_permiso` son los usuarios del fixture, con los permisos que les da la migración; `todos` es un actor sintético con todos los permisos que deciden la visibilidad de un artículo.",
+  "descripcion": "Eje de ayuda: preguntas de procedimiento, de etiqueta, de problema y de síntoma sobre el Centro de ayuda, preguntas fuera de corpus, preguntas de datos que el carril de ayuda no debe capturar y preguntas de permiso cuyo mejor artículo el actor no puede ver. Los ítems de origen `spike` salen de las 61 preguntas del spike de recuperación; la puerta léxica se diseñó después de leerlas, así que sus resultados sobre esos ítems son optimistas. Los ítems `nuevo` se escribieron con la puerta ya hecha. La clase `sintoma` documenta el punto ciego conocido de la puerta (síntomas sin palabra procedimental): se informa y no entra en los objetivos. Los actores `global`, `carrera`, `materia` y `sin_permiso` son los usuarios del fixture, con los permisos que les da la migración; `todos` es un actor sintético con todos los permisos que deciden la visibilidad de un artículo. The `dato` items from ayu-dat-19 on are held-out: written by an author who had not seen the gate and never used to tune it (their note says so); they measure how often the gate lets a data question led by «cómo», «dónde» or «por qué» through.",
   "regla_de_division": "Dentro de cada clase, en el orden del archivo, los ítems de posición par (0, 2, 4…) son de calibración y los de posición impar son de evaluación. La calibración deriva el piso; la evaluación mide el carril con el piso ya fijado.",
   "actores": {
     "todos": {
@@ -1382,6 +1382,393 @@
       "uso": "evaluacion",
       "origen": "nuevo",
       "nota": "requiere auditoria.ver"
+    },
+    {
+      "id": "ayu-dat-19",
+      "clase": "dato",
+      "pregunta": "¿Cómo viene la ocupación de las aulas esta semana?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-20",
+      "clase": "dato",
+      "pregunta": "¿Dónde dicta clases el profesor Gómez los martes?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-21",
+      "clase": "dato",
+      "pregunta": "por que hay tantos pedidos de designacion rechazados en este periodo",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-22",
+      "clase": "dato",
+      "pregunta": "¿Cuál es la forma en que se distribuyen los docentes por dedicación?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-23",
+      "clase": "dato",
+      "pregunta": "como esta distribuida la carga horaria de los docentes de Matematica",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-24",
+      "clase": "dato",
+      "pregunta": "donde se dicta Fisica II en el turno noche",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-25",
+      "clase": "dato",
+      "pregunta": "como andan las tareas vencidas del departamento de Ingenieria",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-26",
+      "clase": "dato",
+      "pregunta": "¿De qué manera se reparten las comisiones entre turnos mañana, tarde y noche?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-27",
+      "clase": "dato",
+      "pregunta": "en que aula se cursa Programacion I los lunes",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-28",
+      "clase": "dato",
+      "pregunta": "¿Cómo quedó la cantidad de comisiones abiertas por carrera este cuatrimestre?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-29",
+      "clase": "dato",
+      "pregunta": "¿Por qué materias no tienen ningún docente titular asignado?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-30",
+      "clase": "dato",
+      "pregunta": "Cómo están las designaciones del departamento de Humanidades",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-31",
+      "clase": "dato",
+      "pregunta": "dónde están las aulas con capacidad para más de 100 personas",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-32",
+      "clase": "dato",
+      "pregunta": "Cómo evolucionó la cantidad de pedidos de alta mes a mes",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-33",
+      "clase": "dato",
+      "pregunta": "¿Dónde dicta Pérez, y en qué horarios?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-34",
+      "clase": "dato",
+      "pregunta": "por qué hay comisiones sin aula asignada?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-35",
+      "clase": "dato",
+      "pregunta": "como es la ocupacion del laboratorio 3 por franja horaria",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-36",
+      "clase": "dato",
+      "pregunta": "cual es la forma mas comun de dedicacion entre los jefes de catedra",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-37",
+      "clase": "dato",
+      "pregunta": "¿Cómo se reparten los pedidos por estado?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-38",
+      "clase": "dato",
+      "pregunta": "dónde se dicta Álgebra Lineal y quién la dicta",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-39",
+      "clase": "dato",
+      "pregunta": "como van las tareas del proyecto de acreditacion",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-40",
+      "clase": "dato",
+      "pregunta": "que tareas pasaron a pausa y por que motivo",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-41",
+      "clase": "dato",
+      "pregunta": "¿Cómo está el cupo de las comisiones de Análisis II?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-42",
+      "clase": "dato",
+      "pregunta": "como fue la trayectoria de designaciones de la docente Ruiz en los ultimos periodos",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-43",
+      "clase": "dato",
+      "pregunta": "donde queda el aula 204 y de que edificio es",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-44",
+      "clase": "dato",
+      "pregunta": "¿Cómo está la cobertura de docentes en las materias de segundo año de Sistemas?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-45",
+      "clase": "dato",
+      "pregunta": "porque Ingenieria tiene mas comisiones que Derecho",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-46",
+      "clase": "dato",
+      "pregunta": "como se distribuyen las horas de investigacion por departamento",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-47",
+      "clase": "dato",
+      "pregunta": "dónde figura cargado el pedido de Laura Benítez",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-48",
+      "clase": "dato",
+      "pregunta": "¿Cuál es la forma en que se reparten los cargos entre titulares, adjuntos y ayudantes?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-49",
+      "clase": "dato",
+      "pregunta": "Como vienen las bajas pendientes en secretaria",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-50",
+      "clase": "dato",
+      "pregunta": "de que manera se distribuyen las comisiones por sede",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-51",
+      "clase": "dato",
+      "pregunta": "¿Por qué comisiones tienen más de 60 inscriptos?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-52",
+      "clase": "dato",
+      "pregunta": "cómo andan los pedidos finalizados este período",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-53",
+      "clase": "dato",
+      "pregunta": "¿Dónde se concentran las aulas libres a las 18 hs?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-54",
+      "clase": "dato",
+      "pregunta": "xq hay docentes con mas de 3 designaciones activas",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-55",
+      "clase": "dato",
+      "pregunta": "como estan las comisiones del sabado?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-56",
+      "clase": "dato",
+      "pregunta": "¿Cómo quedó el ranking de materias con más comisiones?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-57",
+      "clase": "dato",
+      "pregunta": "Dónde trabajan los docentes con rol de coordinador",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-58",
+      "clase": "dato",
+      "pregunta": "¿Cómo está la ocupación del aula magna en lo que va del mes?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Datos con interrogativo; requiere consultar registros."
+    },
+    {
+      "id": "ayu-dat-59",
+      "clase": "dato",
+      "pregunta": "¿Cómo está mi pedido de designación?",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Puede ser consulta del estado del registro (datos) o 'cómo sigo mi pedido' (ayuda, hay un artículo). Sin verbo procedimental explícito, se lee como estado concreto."
+    },
+    {
+      "id": "ayu-dat-60",
+      "clase": "dato",
+      "pregunta": "¿Cómo sé cuántos pedidos tengo pendientes?",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Pide un conteo (datos) pero con fraseo de 'cómo sé' que sugiere buscar la pantalla."
+    },
+    {
+      "id": "ayu-dat-61",
+      "clase": "dato",
+      "pregunta": "como se cuantas horas tiene asignadas un docente",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "held-out: written blind to the gate, not used to tune it. Puede pedir el número (datos) o en qué pantalla consultarlo (Personas, ayuda)."
     }
   ]
 }

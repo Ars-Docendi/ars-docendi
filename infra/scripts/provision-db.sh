@@ -121,6 +121,12 @@ psql_admin -c "ALTER ROLE \"${rol_ro_pii}\" IN DATABASE \"${base}\" SET statemen
 # and the Asistente migration 013 only finds it ready here. IF NOT EXISTS makes the
 # step idempotent. It must be in `public`: the read-only roles run with an empty
 # search_path and nothing in the `asistente` schema depends on it being elsewhere.
+# Sin pgvector en el servidor (imagen `postgres:18-alpine` pelada) CREATE EXTENSION
+# fallaría con un error de libpq poco claro: se corta antes, sin tocar nada, diciendo
+# qué imagen hace falta.
+if [[ "$(psql_base "$base" -c "SELECT 1 FROM pg_available_extensions WHERE name = 'vector';")" != "1" ]]; then
+  fatal "msg=\"el servidor no trae pgvector: usá la imagen arsdocendi-postgres:18-pgvector0.8.7 (infra/postgres/Dockerfile); ver infra/README.md, sección 2a\" base=\"${base}\""
+fi
 psql_base "$base" -c "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;"
 
 log_info msg="aprovisionamiento OK" ambiente="$ambiente" base="$base"

@@ -81,7 +81,7 @@ public sealed class CarrilDeDetalle
         var servido = lista?.Articulos.FirstOrDefault(a => string.Equals(a.Id, articulo, StringComparison.Ordinal));
         if (lista is null || servido is null)
         {
-            return NoServido("no_listado", inicio);
+            return NoServido(inicio);
         }
 
         var delArticulo = fuentes.Articulo(servido.Id);
@@ -91,7 +91,7 @@ public sealed class CarrilDeDetalle
         {
             // The list was built from this same snapshot, so this is a snapshot that changed under a
             // live thread (a deploy): the article cannot be rendered, so it cannot be served.
-            return NoServido("sin_fuente", inicio);
+            return NoServido(inicio);
         }
 
         // The permissions come from identity now, never from the request and never from the time the
@@ -107,12 +107,12 @@ public sealed class CarrilDeDetalle
         {
             // Fails closed: with no way to check, nothing is served.
             log.LogWarning(excepcion, "No se pudo revisar la visibilidad del artículo; no se sirve el detalle.");
-            return NoServido("consulta", inicio);
+            return NoServido(inicio);
         }
 
         if (!visible)
         {
-            return NoServido("sin_visibilidad", inicio);
+            return NoServido(inicio);
         }
 
         var textoDelArticulo = TextoDeAyuda.Literal(delArticulo, fragmento);
@@ -203,11 +203,12 @@ public sealed class CarrilDeDetalle
     internal static string ArmarMensaje(string pregunta, string articuloRenderizado) =>
         $"Pregunta del usuario:\n{pregunta}\n\nArtículo del Centro de ayuda:\n\n{articuloRenderizado}";
 
-    private ResultadoDelCarrilDeDetalle NoServido(string motivo, long inicio)
+    // One reason for every case on purpose: a log line that told «lost visibility» from «never
+    // listed» would let whoever reads the logs tell a hidden article from an absent one.
+    private ResultadoDelCarrilDeDetalle NoServido(long inicio)
     {
         log.LogInformation(
-            "Detalle de ayuda no disponible ({Motivo}) tras {Milisegundos} ms.",
-            motivo,
+            "Detalle de ayuda no servido tras {Milisegundos} ms.",
             (long)Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
         return ResultadoDelCarrilDeDetalle.NoDisponible;
     }

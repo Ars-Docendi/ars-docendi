@@ -217,3 +217,15 @@ Docs in this commit: `backend/eval/README.md`, `backend/eval/lineas-de-base/READ
 - [ ] 12.1 (operator) In each environment (staging, production, a preview) check the indexer «ready» log line (generation, model, dimension, fragment count, duration) and note the CPU burst when several previews start together.
 - [ ] 12.2 (operator) Measure the «Más detalle» cost in production: from the registry compare `tokens_de_cache` (Ollama `prompt_eval_cached_count`) and latency of SQL turns preceded by a detail turn against SQL turns preceded by a SQL turn; record the result in `docs/architecture/modelo-local.md`. It informs; it does not gate.
 - [ ] 12.3 (operator) Record the query-embedding latency per host (p50 and p95) in `infra/README.md`.
+
+## 13. Verify follow-ups
+
+- [x] 13.1 W1: the help gate counts «cómo», «dónde» and an opening «por qué» as a marker only when an operation of the user on the system follows (a verb of a closed set of operations in the first person, infinitive or after «se»; interface behaviour for «por qué»); records and their state stay in the SQL lane. Red tests first, then the fix; the 140 existing dataset items keep their decision.
+- [x] 13.2 W1: held-out measurement by an author blind to the gate (first pass 0/43 data captured, 7/32 how-to missed; second pass 0/43 and 3/32); the 43 data questions are in `backend/eval/datasets/ayuda.json` as held-out `dato` items, the dataset hash test and the docs are updated.
+- [x] 13.3 W4: the detail lane logs one reason for every case where nothing is served, so the log cannot tell a hidden article from an absent one.
+- [x] 13.4 W6: the malformed-action theory asserts that no registry, history or quota row was written; the stale test name is replaced.
+- [x] 13.5 W2, W3: the delta specs describe the most-recent-list rule, the offers derived from `ayuda.resultado` and `cupoRestante`, the truncated or empty detail output, and the tightened gate scenario.
+- [x] 13.6 W5: `provision-db.sh` stops before `CREATE EXTENSION` with a message that names the required image and points to `infra/README.md` section 2a; the abort itself is unchanged.
+- [x] 13.7 S1 (the catalog is not read when the lane cannot run) and S2 (`\z` in the article id regex) applied; S3, S4 and S5 left as they are.
+- [x] 13.8 Owner decision 2026-12-02: «Ninguno me sirve» re-asks the thread's original question through the SQL lane (gate bypassed, charged like a data question, fixed answer when it cannot); a floor miss keeps the question and the frontend offers «Buscar en los datos»; tests, frontend, specs, design and docs updated.
+- [x] 13.9 Gate tightening: closed verb set without «dar» and «usar» (only «doy», «uso», «utilizo»), «se» plus verb vetoed by a comparative, quantifier or time anchor, and «tengo que» / «hay que» following the same closed set; residuals are covered by the escape hatch.

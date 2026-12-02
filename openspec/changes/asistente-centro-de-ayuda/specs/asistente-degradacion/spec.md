@@ -4,7 +4,7 @@
 
 ### Requirement: Sin modelo, los carriles deterministas siguen resolviendo
 
-El sistema SHALL resolver por los pasos que no necesitan proveedor aunque el modelo no esté disponible, y MUST NOT abortar el turno completo. The help candidate list and the «Ninguno me sirve» exit are such steps and resolve without the chat model; the help lane is skipped, not failed, when the embedding runtime or the help index is unavailable.
+El sistema SHALL resolver por los pasos que no necesitan proveedor aunque el modelo no esté disponible, y MUST NOT abortar el turno completo. The help candidate list is such a step and resolves without the chat model, and «Ninguno me sirve» answers with its fixed text when the chat model is unavailable (it re-asks the question as data only when the model can answer); the help lane is skipped, not failed, when the embedding runtime or the help index is unavailable.
 (Previously: the help lane did not exist among the deterministic steps.)
 
 #### Scenario: Un saludo sigue costando cero

@@ -108,8 +108,8 @@ export function PanelAsistente({
   async function enviar(mensaje: string, menciones?: MencionEnPregunta[], ayuda?: AccionDeAyuda) {
     // Mientras hay un turno en vuelo no se envía nada —ni por Enter, ni por el botón, ni por un
     // chip—, pero se puede seguir escribiendo: el borrador no se toca.
-    // «Ninguno me sirve» is the one exception to the block: it costs no model call and the backend
-    // serves it under quota, cap and maintenance, so refusing it here would leave a dead button.
+    // «Ninguno me sirve» is the one exception to the block: when the actor cannot ask the model the
+    // backend answers it with the fixed text and no charge, so refusing it here would leave a dead button.
     const esSalidaDeAyuda = ayuda?.accion === "ninguno_me_sirve";
     if (enVuelo || (bloqueado && !esSalidaDeAyuda)) return;
     setBorrador("");

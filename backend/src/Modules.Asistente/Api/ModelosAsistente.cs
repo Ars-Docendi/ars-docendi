@@ -50,7 +50,7 @@ public sealed record AccionDeAyudaDto(string Accion, string? Articulo = null)
 
     private static bool IdDeArticuloValido(string id) =>
         id.Length <= 200 && System.Text.RegularExpressions.Regex.IsMatch(
-            id, "^[a-z0-9-]+/[a-z0-9-]+$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            id, @"^[a-z0-9-]+/[a-z0-9-]+\z", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 }
 
 /// <summary>A listed Help Center article: <see cref="Id"/> is <c>modulo/articulo</c>.</summary>

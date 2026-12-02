@@ -604,15 +604,17 @@ cliente no lee ningún booleano.
   lado de cada artículo. Manda un turno nuevo con ese artículo (el mensaje es «Más detalle:
   {título}»; cuenta para el cupo). Se oculta con `cupoRestante` en 0 o con el asistente bloqueado, y
   se deshabilita mientras hay un turno en vuelo.
-- **«Ninguno me sirve»**: un botón secundario después de la lista. Manda un turno sin modelo, y se
-  mantiene aunque el actor esté sin cupo, porque no cuesta una llamada.
+- **«Ninguno me sirve»**: un botón secundario después de la lista. Vuelve a contestar la pregunta
+  original como una pregunta de datos (cuenta para el cupo como cualquier otra); sin cupo o sin modelo
+  devuelve el texto fijo, y por eso se mantiene aunque el actor esté sin cupo.
 - **Sólo la última lista del hilo ofrece botones**: el servidor guarda una lista por hilo, y una lista
   más nueva o un «Ninguno me sirve» reemplazan a la anterior; un botón de una lista vieja sólo
   terminaría en el texto de fallo.
 - **Fallo y salida** (`sin_articulo`, `descartada`, `detalle_no_disponible`): el texto fijo «No
   encontré un artículo de ayuda sobre eso» y un único enlace «Ir al Centro de ayuda» a la portada
   (`/ayuda`), nunca a un artículo, un módulo ni una búsqueda. Sin ficha, sin «Más detalle» y sin
-  «Ninguno me sirve».
+  «Ninguno me sirve». El fallo `sin_articulo` agrega «Buscar en los datos» (la misma acción; se
+  oculta sin cupo o con el asistente bloqueado).
 - **Detalle** (`detalle`): primero el texto literal del artículo; después, bajo el rótulo
   «Redactado por el modelo» (texto real, con una línea de acento a la izquierda, no sólo color), la
   prosa del modelo; al final, la ficha. `detalle_sin_respuesta` muestra sólo la frase fija «Este

@@ -31,11 +31,17 @@ El sistema SHALL contar el consumo de un actor en llamadas al modelo, y MUST NOT
 - **WHEN** a help question is answered with a candidate list, which required an embedding of the question
 - **THEN** the actor's recorded consumption does not change
 
-#### Scenario: Choosing the exit costs no quota
+#### Scenario: Choosing the exit is charged like a data question
 
 - **GIVEN** an actor with available quota and a help answer shown
+- **WHEN** the actor chooses «Ninguno me sirve» and the SQL lane answers the original question
+- **THEN** the actor's recorded consumption rises by one, as for any data question
+
+#### Scenario: Choosing the exit without quota charges nothing
+
+- **GIVEN** an actor with no quota left and a help answer shown
 - **WHEN** the actor chooses «Ninguno me sirve»
-- **THEN** the actor's recorded consumption does not change
+- **THEN** the fixed answer is returned and the actor's recorded consumption does not change
 
 #### Scenario: A more-detail turn consumes one call
 

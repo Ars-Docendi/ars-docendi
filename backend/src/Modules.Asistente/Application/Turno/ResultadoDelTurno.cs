@@ -50,4 +50,5 @@ public sealed record ResultadoDelTurno(
     IReadOnlyDictionary<string, (TipoDeMencion Tipo, Guid Id)>? ReferenciasEjecutadas = null,
     MotivoDeRechazo? MotivoDeRechazo = null,
     CausaDelTurno? Causa = null,
-    AyudaDelTurno? Ayuda = null);
+    AyudaDelTurno? Ayuda = null,
+    string? PreguntaDelRegistro = null);

@@ -218,7 +218,7 @@ public sealed record AccionDeAyudaDto(string Accion, string? Articulo); // mas_d
 
 - **List:** `respondida`, 0 calls, feedback token (as `SinDatos`), `categoria = "ayuda"`, no cause; `resultado = articulos`. The thread (`HiloConversacional`) records the served list: question, articles, best fragment of each.
 - **Floor miss:** `no_contestable`, 0 calls, no token, `categoria = "ayuda_sin_articulo"`, no cause, `PoliticaDeAbstencion.TextoSinArticuloDeAyuda` («No encontré un artículo de ayuda sobre eso»), `resultado = sin_articulo`, `enlaceAlCentro = true`. Repeated misses keep one text.
-- **«Ninguno me sirve»:** handled before the social lane, needs no provider; `no_contestable`, 0 calls, no token, same fixed text and Help Center link, `resultado = descartada`, `categoria = "ayuda"`. When the thread holds the list it refers to, the turn gets the new cause **`ayuda_descartada`** (family `Senal`, expected state `NoContestable`, added to `CausasDelTurno` and the CHECK), and its analytic row carries the original question instead of the button label, so the quality panel's cause breakdown and problem list show which question the lane failed. Without a list in the thread (expired thread) the user sees the same answer and no cause is recorded, so the signal cannot be forged.
+- **«Ninguno me sirve» / «Buscar en los datos»** (owner decision 2026-12-02, replaces the earlier "no model call, no quota" rule): handled before the social lane. The server takes the question from the thread's last help answer (a list or a floor miss; never client text), and with a model available re-runs it through the ordinary SQL lane with the help gate bypassed for that turn, charged and limited like any data question; the response is a plain data answer (no `ayuda` part) and the data row stores the original question. The dismissal keeps its own analytic row with the cause **`ayuda_descartada`** (family `Senal`, expected state `NoContestable`). If the thread holds no question, the actor has no quota, the breaker is open or the model is unavailable, or the SQL lane ran and did not answer (a clarification menu counts as an answer), the turn is the fixed answer as before: `no_contestable`, same text and Help Center link, `resultado = descartada`, and the model calls the SQL lane made are charged by the usual rule. A floor miss also records its question in the thread (with no article) so the same action works there; the miss response stays identical for a hidden and an absent article.
 - **Detail:** see D9.
 
 **Quota and registry:** quota stays "charged only if the model was called". Detail turns land in the existing model-call registry lane; `categoria` separates them (confirm at apply that `CarrilDelTurno` needs no new value).
@@ -228,9 +228,9 @@ public sealed record AccionDeAyudaDto(string Accion, string? Articulo); // mas_d
 - `CuerpoDeLaRespuesta` renders a new `RespuestaDeAyuda` when `respuesta.ayuda` is present; text and state framing stay in `MarcoDelEstado` and `TextoConVinculos`.
 - `FichaDeArticulo` shows the first candidate: same markup family and CSS classes as `FichaDelElemento` (`adoc-asistente-ficha*`, `fileTextIcon`, `arrowRightIcon`), «Abrir artículo» as a `Link` with `data-vinculo-del-asistente`, so the existing close-navigate-return behaviour applies. It is not dispatched through `FichaDelElemento`, which is keyed on `principal`.
 - `EnlaceDeArticulo` shows candidates two and three (title · module, link).
-- Every listed article carries «Más detalle»; one «Ninguno me sirve» button follows the list. Both send a turn through the panel's existing send path with `ayuda` set, are disabled while a turn is in flight, and «Más detalle» is hidden when the actor is blocked or out of quota.
+- Every listed article carries «Más detalle»; one «Ninguno me sirve» button follows the list, and a floor miss offers «Buscar en los datos» (same action; hidden when blocked or out of quota). All send a turn through the panel's existing send path with `ayuda` set, are disabled while a turn is in flight, and «Más detalle» is hidden when the actor is blocked or out of quota.
 - `destinos.ts` gains `articulo-ayuda`, with the route built from a new public boundary `frontend/src/features/ayuda/rutas.ts` re-exporting `rutaArticulo` and the Help Center root (mirrors `features/aulas/rutas.ts`); the anchor is appended client-side.
-- `sin_articulo` and `descartada` render the text plus «Ir al Centro de ayuda».
+- `sin_articulo` and `descartada` render the text plus «Ir al Centro de ayuda»; a data answer that comes back from the exit renders like any data answer.
 - `AyudaDelAsistente` («?») and `RedaccionDeCapacidades` mention help questions unconditionally. With no flags there is no deployment option to mirror, and an unavailable lane degrades to the SQL pipeline like any other transient outage; the `capacidades.ayudaDelSistema` field of revision 1 is dropped.
 
 ### D9. «Más detalle»: one grounded call, enabled, through the existing provider chain
@@ -343,7 +343,7 @@ POST api/asistente/consultas
   -> CapaConversacional.ResponderAsync (lock, budget) -> ResolverAsync
      availability verdict -> SinAcceso? -> degraded, stop
      ayuda.accion == mas_detalle      -> D9 (needs model), stop
-     ayuda.accion == ninguno_me_sirve -> fixed miss + link, cause if anchored, stop
+     ayuda.accion == ninguno_me_sirve -> re-ask the thread's question through the SQL lane (gate bypassed); fixed miss + link when it cannot, stop
      AclaracionPendiente == null:
        EnrutadorSocial -> social/meta? -> answer, stop
        PuertaDeAyuda == Capturar:

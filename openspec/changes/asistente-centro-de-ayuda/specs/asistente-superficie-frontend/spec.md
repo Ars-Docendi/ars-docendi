@@ -24,29 +24,35 @@ The system SHALL render a help answer as the first article's verbatim text with 
 - **WHEN** the user views the turn
 - **THEN** no suggestion chip or follow-up question list is shown
 
-### Requirement: «Ninguno me sirve» is offered with the list and ends it
+### Requirement: «Ninguno me sirve» is offered with the list and re-asks it as data
 
-The system SHALL show «Ninguno me sirve» on a help answer that lists articles when the response marks it as offered. Choosing it SHALL render the fixed text with a link to the Help Center, and nothing else.
+The system SHALL show «Ninguno me sirve» on a help answer whose `ayuda.resultado` is `articulos`. Choosing it SHALL render the answer that comes back like any data answer; when the backend answers with the fixed text instead, the turn shows that text with a link to the Help Center and nothing else. After it, no button of the earlier list remains.
 
 #### Scenario: Choosing the exit
 
 - **GIVEN** a help answer with the exit offered
-- **WHEN** the user chooses «Ninguno me sirve»
+- **WHEN** the user chooses «Ninguno me sirve» and the backend returns a data answer
+- **THEN** the turn shows the data answer and the earlier list offers no action
+
+#### Scenario: Choosing the exit and getting the fixed text
+
+- **GIVEN** a help answer with the exit offered
+- **WHEN** the user chooses «Ninguno me sirve» and the backend returns the fixed answer
 - **THEN** the turn shows «No encontré un artículo de ayuda sobre eso» and a link to the Help Center, with no article and no more-detail action
 
 ### Requirement: A help miss shows its text and a Help Center link
 
-The system SHALL render a help miss as its fixed text plus a link to the Help Center home, without any article, without the exit and without the more-detail action. The link SHALL be the same for every miss and MUST NOT point to an article, a module or a search for the question.
+The system SHALL render a help miss as its fixed text plus a link to the Help Center home, without any article and without the more-detail action, and SHALL offer «Buscar en los datos» only when the assistant is not blocked and the actor has quota. The link SHALL be the same for every miss and MUST NOT point to an article, a module or a search for the question.
 
 #### Scenario: A miss shows only its text and the Help Center link
 
 - **GIVEN** a turn resolved with «No encontré un artículo de ayuda sobre eso» by a floor miss
 - **WHEN** the user views it
-- **THEN** the text and a link to the Help Center home are shown, and nothing else
+- **THEN** the text, a link to the Help Center home and «Buscar en los datos» are shown, and choosing the button answers the original question as data
 
 ### Requirement: «Más detalle» is offered per article and labels the model's prose
 
-The system SHALL show «Más detalle» beside each listed article the response marks as offering it, and sending it SHALL be an explicit user action on that article that is a new turn for quota. The result SHALL show the article's verbatim text and, below it, the prose labelled «Redactado por el modelo». The action MUST NOT appear on other turns, nor when the assistant is blocked or has no quota.
+The system SHALL show «Más detalle» beside each article of the most recent help list when `ayuda.resultado` is `articulos`, and sending it SHALL be an explicit user action on that article that is a new turn for quota. The result SHALL show the article's verbatim text and, below it, the prose labelled «Redactado por el modelo». The action MUST NOT appear on other turns, nor when the assistant is blocked or has no quota.
 
 #### Scenario: Each article has its own action
 

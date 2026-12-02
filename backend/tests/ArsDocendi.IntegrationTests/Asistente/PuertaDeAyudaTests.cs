@@ -86,6 +86,59 @@ public sealed class PuertaDeAyudaTests
             PuertaDeAyuda.Evaluar(new TextoDeLaPregunta(pregunta), tieneMenciones: false));
     }
 
+    [Theory]
+    // «Cómo», «dónde» and an opening «por qué» ask about records and their state here, not about an
+    // operation on the system: no data word, no digit, no mention, and still data. DATA WINS.
+    [InlineData("¿Dónde se dictan las materias de primer año?")]
+    [InlineData("¿Cómo está distribuida la carga horaria de los docentes?")]
+    [InlineData("¿Cómo se distribuyen las designaciones entre departamentos?")]
+    [InlineData("¿Dónde están las aulas disponibles mañana?")]
+    [InlineData("¿Cómo viene la ocupación de las aulas?")]
+    [InlineData("¿Cómo fue el desempeño de los docentes del área de sistemas?")]
+    [InlineData("¿Cómo están las comisiones del turno noche?")]
+    [InlineData("¿Dónde dicta clase el docente que ingresó el mes pasado?")]
+    [InlineData("¿Dónde dictan clase los docentes nuevos?")]
+    [InlineData("¿Cómo quedó la asignación de aulas del turno noche?")]
+    [InlineData("¿Cómo se reparten las designaciones entre carreras?")]
+    [InlineData("¿Por qué hay tantas designaciones vencidas?")]
+    // Typed without accents, and in the first person: still the user's own records, not an operation.
+    [InlineData("como quedo la ocupacion de las aulas")]
+    [InlineData("como termino el periodo pasado")]
+    [InlineData("como vengo de tareas pendientes")]
+    [InlineData("donde tengo clases mañana")]
+    [InlineData("donde dicto los martes")]
+    [InlineData("como ando de tareas vencidas")]
+    // «se» + verb about records, with a comparative, a time anchor or a plural subject.
+    [InlineData("donde se asignan mas aulas, a la mañana o a la noche")]
+    [InlineData("donde se registran mas inasistencias")]
+    [InlineData("donde se usa el aula magna esta semana")]
+    [InlineData("donde tengo que dar clase el jueves")]
+    [InlineData("donde se dan las clases de ingles")]
+    [InlineData("como se usan las aulas los sabados")]
+    [InlineData("donde se generan mas pedidos, en ingenieria o en economicas")]
+    public void Una_pregunta_de_estado_de_los_registros_con_como_o_donde_la_responde_el_carril_de_datos(string pregunta)
+    {
+        Assert.Equal(
+            DecisionDeAyuda.NoAplica,
+            PuertaDeAyuda.Evaluar(new TextoDeLaPregunta(pregunta), tieneMenciones: false));
+    }
+
+    [Theory]
+    // The same interrogatives followed by an operation of the user on the system stay in the help lane.
+    [InlineData("¿Cómo se carga un CV?")]
+    [InlineData("¿Dónde se configura el período de designación?")]
+    [InlineData("no sé cómo hacerlo")]
+    [InlineData("¿Cómo hago para pedir una baja?")]
+    [InlineData("¿Cómo la reabro?")]
+    [InlineData("¿Dónde encuentro la pantalla de roles?")]
+    [InlineData("¿Por qué el botón aparece deshabilitado?")]
+    public void Una_pregunta_de_operacion_con_como_o_donde_sigue_en_el_carril_de_ayuda(string pregunta)
+    {
+        Assert.Equal(
+            DecisionDeAyuda.Capturar,
+            PuertaDeAyuda.Evaluar(new TextoDeLaPregunta(pregunta), tieneMenciones: false));
+    }
+
     private static IEnumerable<(string Origen, string Pregunta)> PreguntasDeDatos()
     {
         foreach (var ejemplo in new SelectorDeEjemplos().Catalogo)

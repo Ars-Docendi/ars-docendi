@@ -30,8 +30,9 @@ interface RespuestaDeAyudaProps {
  *
  * - `articulos`: the server-built text, the first article as a card, the others as links, one
  *   «Más detalle» per article and «Ninguno me sirve».
- * - `sin_articulo`, `descartada`, `detalle_no_disponible`: the fixed text and a link to the Help
- *   Center home.
+ * - `sin_articulo`: the fixed text, a link to the Help Center home and «Buscar en los datos», which
+ *   asks the original question again as a data question.
+ * - `descartada`, `detalle_no_disponible`: the fixed text and a link to the Help Center home.
  * - `detalle`: the article's verbatim text, the model prose under «Redactado por el modelo», then
  *   the card.
  * - `detalle_sin_respuesta`: the fixed sentence, the verbatim text and the card; no prose.
@@ -51,7 +52,7 @@ export function RespuestaDeAyuda({
     case "articulos": {
       const ofrece = onAyuda !== undefined;
       // «Más detalle» costs a model call: never offered without quota or while blocked. The exit
-      // costs nothing, so it stays.
+      // stays: without quota the backend answers it with the fixed text and charges nothing.
       const conDetalle = ofrece && !bloqueado && respuesta.cupoRestante !== 0;
 
       const detalleDe = (articulo: ArticuloDeAyuda) =>
@@ -139,12 +140,32 @@ export function RespuestaDeAyuda({
         </>
       );
 
-    default:
+    default: {
       // `sin_articulo`, `descartada`, `detalle_no_disponible` and anything this client does not
-      // know yet: the text, plus the home link only when the backend asks for it.
+      // know yet: the text, plus the home link only when the backend asks for it. A miss also
+      // offers to look in the data, which costs a model call like any data question.
+      const buscaEnLosDatos =
+        ayuda.resultado === "sin_articulo" &&
+        onAyuda !== undefined &&
+        !bloqueado &&
+        respuesta.cupoRestante !== 0;
+
       return (
         <>
           <TextoConVinculos texto={respuesta.respuesta} vinculos={[]} />
+
+          {buscaEnLosDatos && (
+            <div className="adoc-asistente-articulos-salida">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={enVuelo}
+                onClick={() => onAyuda?.({ accion: "ninguno_me_sirve" }, "Buscar en los datos")}
+              >
+                Buscar en los datos
+              </Button>
+            </div>
+          )}
 
           {ayuda.enlaceAlCentro && (
             <div className="adoc-asistente-articulos-salida">
@@ -159,5 +180,6 @@ export function RespuestaDeAyuda({
           )}
         </>
       );
+    }
   }
 }

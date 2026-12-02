@@ -4,7 +4,7 @@
 
 ### Requirement: The help lane has its own fixed miss text
 
-When the help lane captures a question and finds no visible article reaching the abstention floor, the system SHALL answer with the fixed text «No encontré un artículo de ayuda sobre eso», without suggestions and without model-written text. This outcome is not a per-reason template and does not change the seven abstention cases, and it refers to help articles, never to data. The answer carries a link to the Help Center home; «Ninguno me sirve» yields the same text and link.
+When the help lane captures a question and finds no visible article reaching the abstention floor, the system SHALL answer with the fixed text «No encontré un artículo de ayuda sobre eso», without suggestions and without model-written text. This outcome is not a per-reason template and does not change the seven abstention cases, and it refers to help articles, never to data. The answer carries a link to the Help Center home; «Ninguno me sirve» yields the same text and link whenever it cannot re-ask the question as data.
 
 #### Scenario: The fixed text is used for a miss
 
@@ -12,9 +12,9 @@ When the help lane captures a question and finds no visible article reaching the
 - **WHEN** the turn ends
 - **THEN** the text is exactly «No encontré un artículo de ayuda sobre eso», with a link to the Help Center home and no suggestions
 
-#### Scenario: The exit uses the same text
+#### Scenario: The exit uses the same text when it cannot answer as data
 
-- **GIVEN** a help answer listing articles
+- **GIVEN** a help answer listing articles and an actor without quota
 - **WHEN** the user chooses «Ninguno me sirve»
 - **THEN** the text is exactly «No encontré un artículo de ayuda sobre eso» and a link to the Help Center is added
 

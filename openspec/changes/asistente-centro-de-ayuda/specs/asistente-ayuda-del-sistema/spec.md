@@ -22,6 +22,18 @@ The system SHALL offer a question to the help lane only after the social lane de
 - **WHEN** the actor asks "¿cuántos pedidos hay abiertos y cómo los reviso?"
 - **THEN** the SQL lane resolves the turn and the response lists no article
 
+#### Scenario: A data question led by «cómo» or «dónde» goes to the SQL lane
+
+- **GIVEN** an actor with `asistente.consultar`
+- **WHEN** the actor asks "¿Dónde se dictan las materias de primer año?", "¿Cómo viene la ocupación de las aulas?", "como quedo la ocupacion de las aulas" or "donde tengo clases mañana"
+- **THEN** the SQL lane resolves the turn and the response lists no article, because «cómo» and «dónde» count as a how-to marker only when followed by a verb of a closed set of operations on the system (matched without accents, in the first person, the infinitive or after «se»); a verb outside the set, the state of records and the user's own records («tengo», «dicto», «vengo») never count
+
+#### Scenario: A how-to question led by «cómo» or «dónde» is captured
+
+- **GIVEN** an actor with `asistente.consultar`
+- **WHEN** the actor asks "¿Cómo se carga un CV?" or "¿Dónde se configura el período de designación?"
+- **THEN** the help lane takes the turn
+
 #### Scenario: An actor without the permission gets nothing from the lane
 
 - **GIVEN** an actor without `asistente.consultar`
@@ -116,25 +128,37 @@ When no visible article reaches the floor, including when the only matches are h
 - **WHEN** both are asked by the same actor
 - **THEN** both answers have the same text and the same fields, and neither lists an article
 
-### Requirement: «Ninguno me sirve» ends the list with a fixed answer and a Help Center link
+### Requirement: «Ninguno me sirve» re-asks the original question as a data question
 
-The system SHALL offer «Ninguno me sirve» on every answer that lists articles. Selecting it SHALL answer with the fixed text «No encontré un artículo de ayuda sobre eso» plus a link to the Help Center, with no chat-model call and no quota consumed.
+The system SHALL offer «Ninguno me sirve» on every answer that lists articles, and the same action («Buscar en los datos») on a help miss. Selecting it SHALL take the original question from the conversation thread, never from the client, and answer it through the ordinary SQL lane, bypassing the help gate for that turn, with the actor's ordinary permissions, charged and rate-limited like any data question. The dismissal SHALL still be recorded. When the actor has no quota, the chat model is unavailable, the thread no longer holds the question, or the SQL lane does not answer, the system SHALL answer with the fixed text «No encontré un artículo de ayuda sobre eso» plus a link to the Help Center, and MUST NOT charge quota that the lane did not spend. The request is accepted only when the most recent help answer of the thread was a list or a miss.
 
-#### Scenario: Selecting it closes the list
+#### Scenario: Selecting it answers the question as data
 
-- **GIVEN** a help answer listing articles
+- **GIVEN** a data question that the gate captured and answered with a list of articles
 - **WHEN** the user selects «Ninguno me sirve»
-- **THEN** the answer is the fixed miss text with a link to the Help Center and no article is listed
+- **THEN** the SQL lane answers the original question, the response carries no help part, the actor's consumption rises by the model calls the turn made, and the dismissal is recorded
 
-#### Scenario: It costs nothing and works without the chat model
+#### Scenario: A miss offers the same way out
+
+- **GIVEN** a captured question that ended in the fixed miss text
+- **WHEN** the user selects «Buscar en los datos»
+- **THEN** the SQL lane answers the original question, and the miss response is identical for a hidden article and for a non-existent one
+
+#### Scenario: Without quota or model the fixed answer stands
 
 - **GIVEN** an open breaker or an actor without quota
 - **WHEN** the user selects «Ninguno me sirve»
-- **THEN** the answer is returned, the chat-model provider receives no call and consumption is unchanged
+- **THEN** the answer is the fixed miss text with a link to the Help Center, the chat-model provider receives no call and consumption is unchanged
+
+#### Scenario: A SQL lane that does not answer ends in the fixed text
+
+- **GIVEN** a held question that the SQL lane abstains from or cannot answer
+- **WHEN** the user selects «Ninguno me sirve»
+- **THEN** the answer is the fixed miss text with a link to the Help Center, and the quota rule of the SQL lane for the calls it made applies
 
 ### Requirement: More detail acts on the article the user chose
 
-The system SHALL offer «Más detalle» for each listed article and apply a request to the article the user chose, never implicitly to the first. It MUST serve the request only for an article listed in that same conversation, and MUST re-check the actor's permissions on that article.
+The system SHALL offer «Más detalle» for each listed article and apply a request to the article the user chose, never implicitly to the first. It MUST serve the request only for an article carried by the most recent list of that conversation (a later list replaces the earlier one), and MUST re-check the actor's permissions on that article.
 
 #### Scenario: The chosen article is the one detailed
 
@@ -144,7 +168,7 @@ The system SHALL offer «Más detalle» for each listed article and apply a requ
 
 #### Scenario: An article not served in the conversation is refused
 
-- **GIVEN** a request for more detail on an article that was never listed in the conversation
+- **GIVEN** a request for more detail on an article that is not in the most recent list of the conversation, whether it was never listed or only in an earlier list
 - **WHEN** the request is processed
 - **THEN** the answer is the miss text and no model call is made
 
@@ -178,13 +202,19 @@ The system SHALL make one chat-model call grounded only on the chosen article, a
 
 ### Requirement: An article that does not answer the question yields a fixed sentence
 
-When the chosen article does not answer the question, the system SHALL answer with the fixed sentence «Este artículo no responde esa pregunta.» and no other prose. The system MUST treat small wording variants of that refusal from the model as the same outcome, without depending on exact string matching.
+When the chosen article does not answer the question, the system SHALL answer with the fixed sentence «Este artículo no responde esa pregunta.» and no other prose. The system MUST treat small wording variants of that refusal from the model as the same outcome, without depending on exact string matching. The same fixed sentence, with the article's verbatim text and no model prose, SHALL also answer when the model output was cut at the token ceiling or came back empty: half an explanation is never shown.
 
 #### Scenario: The wrong article gets the fixed sentence
 
 - **GIVEN** a question whose listed article does not contain its answer
 - **WHEN** the actor asks for more detail on that article
 - **THEN** the answer is «Este artículo no responde esa pregunta.» with no additional prose
+
+#### Scenario: Truncated or empty model output shows the fixed sentence
+
+- **GIVEN** a more-detail call whose output was cut at the token ceiling or was empty
+- **WHEN** the reply is processed
+- **THEN** the user sees the fixed sentence, the article's verbatim text and none of the model's partial prose, and the call is still counted against quota
 
 #### Scenario: A reworded refusal is normalised
 

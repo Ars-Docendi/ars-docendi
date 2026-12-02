@@ -26,19 +26,19 @@ The system SHALL include in a help answer up to three candidate articles, each n
 
 ### Requirement: Offers are present only when they can be served
 
-The system SHALL mark each listed article as offering more detail, and SHALL mark the answer as offering the «Ninguno me sirve» exit, only on an answer that lists articles, and MUST NOT mark any other turn that way.
+The system SHALL let a client derive the offers from the response itself, without dedicated boolean fields: «Ninguno me sirve» and one «Más detalle» per article are offered exactly when `ayuda.resultado` is `articulos`, and «Más detalle» is additionally withheld when `cupoRestante` is zero (it costs a model call). The response MUST NOT make either offer on any other turn, except that a help miss (`sin_articulo`) lets the client offer the same action as «Buscar en los datos» when `cupoRestante` is not zero.
 
 #### Scenario: Each listed article carries its own more-detail offer
 
 - **GIVEN** a help answer listing two articles
 - **WHEN** the client reads the response
-- **THEN** each article is marked as offering more detail and the answer is marked as offering the exit
+- **THEN** `ayuda.resultado` is `articulos`, so each article offers more detail and the answer offers the exit, and no offer field exists in the response
 
 #### Scenario: Other turns never offer them
 
 - **GIVEN** a turn that ended answered by the SQL lane, not answerable, clarification, degraded, a help miss or an exit
 - **WHEN** the client reads the response
-- **THEN** it carries neither a more-detail offer nor the exit offer
+- **THEN** its `ayuda.resultado` is not `articulos` (or `ayuda` is absent), so neither the more-detail offer nor the exit offer is derived
 
 ### Requirement: A more-detail response separates model prose from article text
 

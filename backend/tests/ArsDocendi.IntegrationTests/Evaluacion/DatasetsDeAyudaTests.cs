@@ -132,7 +132,7 @@ public sealed class DatasetsDeAyudaTests
         // The hashes below were recorded when the datasets were committed, before any run of the axis.
         // Editing a dataset after that changes the seal of every baseline and report made from it, so it
         // has to be a deliberate act: update the hash here in the same diff, and regenerate.
-        Assert.Equal("882701998ddb2a3a7ff355765c6db9bc1fa016ab77e4421f6439ea892c1df73f", Datasets.Ayuda().Huella);
+        Assert.Equal("5b396d095ed2444d42ff0eba41b12612a131f0cf569234c2f24a11df5fa0cb8a", Datasets.Ayuda().Huella);
         Assert.Equal("b74402bb0766cc828e10d81d6487afb665c1f87a512cda3900db8d20160ae36f", Datasets.Detalle().Huella);
         Assert.Equal(
             "cba9394cbe284734d3f8f303f25460aede0e4397c1f9a5c81c7e775e7d2f5bfe",

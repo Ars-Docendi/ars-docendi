@@ -20,7 +20,7 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
     // ------------------------------------------------------------------- zero cost
 
     [Fact]
-    public async Task A_list_a_miss_and_the_exit_make_no_model_call_and_leave_the_consumption_unchanged()
+    public async Task A_list_and_a_miss_make_no_model_call_and_leave_the_consumption_unchanged()
     {
         var (ayuda, banco) = await PrepararAsync(cupoDiario: 5);
         var lista = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f), (4, 0.9f));
@@ -29,8 +29,6 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
 
         var conLista = await PreguntarAsync(banco, lista);
         var sinArticulo = await PreguntarAsync(banco, fuera);
-        var descartada = await PreguntarAsync(
-            banco, "Ninguno me sirve", conLista.Hilo, new AccionDeAyuda(TipoDeAccionDeAyuda.NingunoMeSirve));
 
         Assert.Equal(ResultadoDeAyuda.Articulos, conLista.Ayuda!.Resultado);
 
@@ -40,12 +38,11 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
         Assert.Equal(2, conLista.Ayuda.Articulos.Count);
         Assert.DoesNotContain("Another open article", conLista.Respuesta, StringComparison.Ordinal);
         Assert.Equal(ResultadoDeAyuda.SinArticulo, sinArticulo.Ayuda!.Resultado);
-        Assert.Equal(ResultadoDeAyuda.Descartada, descartada.Ayuda!.Resultado);
 
         // Not one call to the provider, and the quota did not move: a miss never asks the model to
         // generate SQL either.
         Assert.Equal(0, banco.Proveedor.Llamadas);
-        Assert.All([conLista, sinArticulo, descartada], t => Assert.Equal(0, t.LlamadasAlModelo));
+        Assert.All([conLista, sinArticulo], t => Assert.Equal(0, t.LlamadasAlModelo));
         Assert.Equal(cupoAntes, await banco.Cuota.CupoRestanteAsync(Actor, TestContext.Current.CancellationToken));
     }
 
@@ -143,13 +140,15 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
     [Fact]
     public async Task The_exit_records_the_cause_and_the_original_question_only_when_the_thread_holds_the_list()
     {
-        var (ayuda, banco) = await PrepararAsync();
+        // With the quota exhausted the exit cannot re-ask the data lane, so the fixed answer stands.
+        var (ayuda, banco) = await PrepararAsync(cupoDiario: 1);
         var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
         var ninguno = new AccionDeAyuda(TipoDeAccionDeAyuda.NingunoMeSirve);
         var registro = (RegistroEnMemoria)banco.Registro;
 
         // Anchored: the thread served a list.
         var lista = await PreguntarAsync(banco, pregunta);
+        await banco.Cuota.AnotarAsync(Actor, TestContext.Current.CancellationToken);
         var anclada = await PreguntarAsync(banco, "Ninguno me sirve", lista.Hilo, ninguno);
 
         var filaAnclada = registro.Turnos[^1];
@@ -168,6 +167,67 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
         Assert.Equal(PoliticaDeAbstencion.TextoSinArticuloDeAyuda, sinLista.Respuesta);
         Assert.Null(registro.Turnos[^1].Causa);
         Assert.Equal("Ninguno me sirve", registro.Turnos[^1].Pregunta);
+    }
+
+    [Fact]
+    public async Task The_exit_re_asks_the_original_question_as_a_data_question_and_charges_once()
+    {
+        var (ayuda, banco) = await PrepararAsync(
+            cupoDiario: 5, guion: [ProveedorGuionado.Generacion(ContarDocentes), "Hay 4 docentes."]);
+        var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
+        var registro = (RegistroEnMemoria)banco.Registro;
+
+        var lista = await PreguntarAsync(banco, pregunta);
+        var datos = await PreguntarAsync(
+            banco, "Ninguno me sirve", lista.Hilo, new AccionDeAyuda(TipoDeAccionDeAyuda.NingunoMeSirve));
+
+        // The thread's own question went through the SQL lane (the gate would have captured it again).
+        Assert.Null(datos.Ayuda);
+        Assert.Equal(EstadoDelTurno.Respondida, datos.Estado);
+        Assert.Equal(2, datos.LlamadasAlModelo);
+        Assert.Equal(4, datos.CupoRestante);
+
+        // The dismissal is its own row; the data turn is stored under the original question.
+        Assert.Contains(registro.Turnos, t => t.Causa == CausaDelTurno.AyudaDescartada && t.Pregunta == pregunta);
+        Assert.Equal(pregunta, registro.Turnos[^1].Pregunta);
+        Assert.Equal(EstadoDelTurno.Respondida, registro.Turnos[^1].Estado);
+    }
+
+    [Fact]
+    public async Task The_exit_without_quota_answers_the_fixed_text_without_calling_the_model()
+    {
+        var (ayuda, banco) = await PrepararAsync(
+            cupoDiario: 1, guion: [ProveedorGuionado.Generacion(ContarDocentes), "Hay 4 docentes."]);
+        var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
+
+        var lista = await PreguntarAsync(banco, pregunta);
+        await banco.Cuota.AnotarAsync(Actor, TestContext.Current.CancellationToken);
+
+        var turno = await PreguntarAsync(
+            banco, "Ninguno me sirve", lista.Hilo, new AccionDeAyuda(TipoDeAccionDeAyuda.NingunoMeSirve));
+
+        Assert.Equal(ResultadoDeAyuda.Descartada, turno.Ayuda!.Resultado);
+        Assert.Equal(PoliticaDeAbstencion.TextoSinArticuloDeAyuda, turno.Respuesta);
+        Assert.Equal(0, banco.Proveedor.Llamadas);
+        Assert.Equal(0, turno.CupoRestante);
+    }
+
+    [Fact]
+    public async Task A_miss_offers_the_same_exit_and_it_answers_the_question_as_data()
+    {
+        var (ayuda, banco) = await PrepararAsync(
+            cupoDiario: 5, guion: [ProveedorGuionado.Generacion(ContarDocentes), "Hay 4 docentes."]);
+        var fuera = ayuda.Pregunta("cómo hago para encontrar la opción beta", (AyudaDePrueba.EjeSinArticulo, 1.0f));
+
+        var miss = await PreguntarAsync(banco, fuera);
+        Assert.Equal(ResultadoDeAyuda.SinArticulo, miss.Ayuda!.Resultado);
+
+        var datos = await PreguntarAsync(
+            banco, "Buscar en los datos", miss.Hilo, new AccionDeAyuda(TipoDeAccionDeAyuda.NingunoMeSirve));
+
+        Assert.Null(datos.Ayuda);
+        Assert.Equal(EstadoDelTurno.Respondida, datos.Estado);
+        Assert.Equal(4, datos.CupoRestante);
     }
 
     // ---------------------------------------------------------------------------- support
