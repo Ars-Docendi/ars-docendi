@@ -71,9 +71,10 @@ public sealed class AyudaContratoHttpTests(PostgresFixture postgres)
         Assert.True(miss.Cuerpo.GetProperty("ayuda").GetProperty("enlaceAlCentro").GetBoolean());
         Assert.Equal(0, miss.Cuerpo.GetProperty("ayuda").GetProperty("articulos").GetArrayLength());
 
-        var hilo = cuerpo.GetProperty("hilo").GetGuid();
+        // The exit with nothing held in the thread (as after it expired) is the fixed answer. With a held
+        // question it re-asks it as data, which the lane tests pin; here no provider is scripted.
         var salida = await ConsultarAsync(cliente, new ConsultaDelAsistente(
-            "Ninguno me sirve", hilo, Ayuda: new AccionDeAyudaDto("ninguno_me_sirve")));
+            "Ninguno me sirve", null, Ayuda: new AccionDeAyudaDto("ninguno_me_sirve")));
         Assert.Equal("descartada", salida.Cuerpo.GetProperty("ayuda").GetProperty("resultado").GetString());
         Assert.True(salida.Cuerpo.GetProperty("ayuda").GetProperty("enlaceAlCentro").GetBoolean());
         Assert.Equal("No encontré un artículo de ayuda sobre eso", salida.Cuerpo.GetProperty("respuesta").GetString());

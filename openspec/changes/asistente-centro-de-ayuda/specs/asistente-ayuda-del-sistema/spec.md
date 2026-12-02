@@ -130,7 +130,7 @@ When no visible article reaches the floor, including when the only matches are h
 
 ### Requirement: «Ninguno me sirve» re-asks the original question as a data question
 
-The system SHALL offer «Ninguno me sirve» on every answer that lists articles, and the same action («Buscar en los datos») on a help miss. Selecting it SHALL take the original question from the conversation thread, never from the client, and answer it through the ordinary SQL lane, bypassing the help gate for that turn, with the actor's ordinary permissions, charged and rate-limited like any data question. The dismissal SHALL still be recorded. When the actor has no quota, the chat model is unavailable, the thread no longer holds the question, or the SQL lane does not answer, the system SHALL answer with the fixed text «No encontré un artículo de ayuda sobre eso» plus a link to the Help Center, and MUST NOT charge quota that the lane did not spend. The request is accepted only when the most recent help answer of the thread was a list or a miss.
+The system SHALL offer «Ninguno me sirve» on every answer that lists articles, and the same action («Buscar en los datos») on a help miss. Selecting it SHALL take the original question from the conversation thread, never from the client, and answer it through the ordinary SQL lane, bypassing the help gate for that turn, with the actor's ordinary permissions, charged and rate-limited like any data question. The dismissal SHALL still be recorded. When the actor has no quota, the chat model is unavailable, or the thread no longer holds the question, the SQL lane does not run and the system SHALL answer with the fixed text «No encontré un artículo de ayuda sobre eso» plus a link to the Help Center, charging nothing. When the SQL lane runs, its own result SHALL be returned unchanged, whether it answered, abstained or failed, and recorded as an ordinary SQL turn. The thread holds the question only until a turn that is not a help answer: any such turn, a data turn included, clears it, so a later action finds nothing held. A detail answer keeps the list, since the client still shows that list's other buttons. The request is accepted only when the most recent help answer of the thread was a list or a miss.
 
 #### Scenario: Selecting it answers the question as data
 
@@ -150,11 +150,17 @@ The system SHALL offer «Ninguno me sirve» on every answer that lists articles,
 - **WHEN** the user selects «Ninguno me sirve»
 - **THEN** the answer is the fixed miss text with a link to the Help Center, the chat-model provider receives no call and consumption is unchanged
 
-#### Scenario: A SQL lane that does not answer ends in the fixed text
+#### Scenario: A SQL lane that does not answer returns its own result
 
 - **GIVEN** a held question that the SQL lane abstains from or cannot answer
 - **WHEN** the user selects «Ninguno me sirve»
-- **THEN** the answer is the fixed miss text with a link to the Help Center, and the quota rule of the SQL lane for the calls it made applies
+- **THEN** the answer is the SQL lane's own result (its text, category and rejection reason), the registry files it as an ordinary SQL turn next to one dismissal row, and the quota rule of the SQL lane for the calls it made applies
+
+#### Scenario: A data turn clears the held question
+
+- **GIVEN** a help list, followed by an unrelated data turn in the same thread
+- **WHEN** a client sends «Ninguno me sirve» or «Más detalle» for the earlier list
+- **THEN** the fixed answer is returned, the chat-model provider receives no call and consumption is unchanged
 
 ### Requirement: More detail acts on the article the user chose
 

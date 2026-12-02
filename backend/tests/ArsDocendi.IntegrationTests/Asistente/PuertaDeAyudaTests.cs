@@ -116,6 +116,11 @@ public sealed class PuertaDeAyudaTests
     [InlineData("donde se dan las clases de ingles")]
     [InlineData("como se usan las aulas los sabados")]
     [InlineData("donde se generan mas pedidos, en ingenieria o en economicas")]
+    // Where the records are, a person after the verb, a time anchor on the first-person branch.
+    [InlineData("¿Dónde se encuentran los docentes con licencia?")]
+    [InlineData("¿Dónde se ubican las aulas con proyector?")]
+    [InlineData("¿Dónde puedo encontrar a los docentes de Sistemas?")]
+    [InlineData("como veo las aulas disponibles hoy")]
     public void Una_pregunta_de_estado_de_los_registros_con_como_o_donde_la_responde_el_carril_de_datos(string pregunta)
     {
         Assert.Equal(

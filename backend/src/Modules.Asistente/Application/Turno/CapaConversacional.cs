@@ -117,6 +117,14 @@ public sealed class CapaConversacional(
                 inicioDeSegmentoAntes, aclaracionAntes, valores, presupuesto.Token, mencionesNuevas,
                 accionDeAyuda);
 
+            // A turn that is not a help answer (and not a help action) leaves nothing held: a later raw
+            // «Ninguno me sirve» or «Más detalle» finds no list. A detail answer keeps its list, since
+            // the UI still shows that list's other buttons.
+            if (accionDeAyuda is null && turno.Ayuda is null)
+            {
+                conversacion.ConsumirListaDeAyuda();
+            }
+
             if (turno.ClaveDeRetroalimentacion is { } token)
             {
                 // Minted right here and not inside IRegistroDelTurno's fire-and-forget write: the
@@ -579,9 +587,10 @@ public sealed class CapaConversacional(
     /// <summary>
     /// «Ninguno me sirve» / «Buscar en los datos»: the thread's own question (never client text) is
     /// answered by the ordinary SQL lane, skipping the help gate, charged and limited like any data
-    /// question. Without a held question, a model, or a data answer, the fixed answer of the help lane
-    /// stands. A SQL turn that ran and did not answer keeps its model calls on the result, so the
-    /// registry and the quota (charged once per turn that made a call) agree.
+    /// question. When the lane does not run (no held question, no quota, no model) the fixed answer of
+    /// the help lane stands. When it runs, its own result is returned unchanged, whether it answered,
+    /// abstained or failed: the user asked for data and reads the data lane's explanation, and the
+    /// registry files the turn as an ordinary SQL turn. The dismissal is one more analytic row.
     /// </summary>
     private async Task<ResultadoDelTurno> ResolverNingunoMeSirveAsync(
         Guid actor,
@@ -603,24 +612,17 @@ public sealed class CapaConversacional(
             actor, conversacion, lista.Pregunta, claveDelCliente, inicioDeSegmentoAntes, aclaracionAntes,
             valores, ct, accionDeAyuda: null, omitirAyuda: true);
 
-        if (datos.Estado is EstadoDelTurno.Respondida or EstadoDelTurno.NecesitaAclaracion)
-        {
-            // The dismissal is still a signal about the help lane: its own analytic row, apart from the
-            // data turn that is about to be recorded under the same question.
-            var descarte = FabricasDelResultado.AyudaDescartada(conversacion, lista.Pregunta);
-            var ahora = reloj.GetUtcNow();
-            await registro.RegistrarAsync(
-                new TurnoParaRegistrar(
-                    actor, Guid.NewGuid(), ahora, CarrilDe(descarte), descarte.Estado, 0, 0, 0, 0, 0,
-                    false, false, lista.Pregunta, descarte.Categoria, proveedor.Nombre, null, descarte.Causa,
-                    proveedor.Nombre),
-                CancellationToken.None);
+        // The dismissal is still a signal about the help lane: its own analytic row, apart from the
+        // data turn that is recorded under the same question.
+        var descarte = FabricasDelResultado.AyudaDescartada(conversacion, lista.Pregunta);
+        await registro.RegistrarAsync(
+            new TurnoParaRegistrar(
+                actor, Guid.NewGuid(), reloj.GetUtcNow(), CarrilDe(descarte), descarte.Estado, 0, 0, 0, 0, 0,
+                false, false, lista.Pregunta, descarte.Categoria, proveedor.Nombre, null, descarte.Causa,
+                proveedor.Nombre),
+            CancellationToken.None);
 
-            return datos with { PreguntaDelRegistro = lista.Pregunta };
-        }
-
-        return FabricasDelResultado.AyudaDescartada(conversacion, lista.Pregunta)
-            with { LlamadasAlModelo = contador.Llamadas };
+        return datos with { PreguntaDelRegistro = lista.Pregunta };
     }
 
     /// <summary>

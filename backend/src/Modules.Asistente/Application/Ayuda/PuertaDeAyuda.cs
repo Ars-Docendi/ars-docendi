@@ -122,6 +122,20 @@ internal static partial class PuertaDeAyuda
         "octubre", "noviembre", "diciembre",
     };
 
+    /// <summary>
+    /// The qualifiers that also turn a first-person or infinitive operation into a data question. «Turno»,
+    /// «noche», «tarde» and «año» are left out: «dónde veo qué cursos se dictan y en qué turno» and
+    /// «dónde veo el calendario académico del año» are how-to.
+    /// </summary>
+    private static readonly HashSet<string> CalificadorDeLaOperacion =
+        Calificador.Where(palabra => palabra is not ("turno" or "noche" or "tarde" or "ano" or "anos")).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Look-up verbs (first person and infinitive): followed by «a» + a person they ask for data.</summary>
+    private static readonly HashSet<string> VerbosDeUbicacion = new(StringComparer.Ordinal)
+    {
+        "veo", "ver", "encuentro", "encontrar", "ubico", "ubicar", "consulto", "consultar", "busco", "buscar",
+    };
+
     private static readonly string[] CliticoPegado = ["me", "te", "le", "les", "lo", "la", "los", "las", "nos", "se"];
 
     /// <summary>
@@ -157,9 +171,12 @@ internal static partial class PuertaDeAyuda
     private static readonly HashSet<string> OperacionesImpersonales = GenerarImpersonales(
         OperacionesDelSistema.Where(verbo => verbo is not ("ver" or "encontrar" or "ubicar" or "consultar")));
 
-    /// <summary>Where-verbs: «dónde se ve», «dónde se encuentra». Only meaningful after «dónde».</summary>
+    /// <summary>
+    /// Where-verbs: «dónde se ve», «dónde se consulta». Only meaningful after «dónde». «Se encuentra» and
+    /// «se ubica» are not here: they say where records are.
+    /// </summary>
     private static readonly HashSet<string> UbicacionesImpersonales = GenerarImpersonales(
-        ["ver", "encontrar", "ubicar", "consultar"]);
+        ["ver", "consultar"]);
 
     /// <summary>What the interface does to the user: the second condition of an opening «por qué».</summary>
     private static readonly HashSet<string> ComportamientoDeLaInterfaz = new(StringComparer.Ordinal)
@@ -351,7 +368,21 @@ internal static partial class PuertaDeAyuda
                     || (EsOperacionImpersonal(siguiente, esComo) && !planas.Skip(i + 2).Any(Calificador.Contains));
             }
 
-            return EsPrimeraPersona(palabras[i], planas[i]) || EsInfinitivo(planas[i]);
+            if (!EsPrimeraPersona(palabras[i], planas[i]) && !EsInfinitivo(planas[i]))
+            {
+                return false;
+            }
+
+            var cola = planas.Skip(i + 1).ToList();
+
+            // «Dónde puedo encontrar a los docentes»: looking for a person is a data question.
+            if (VerbosDeUbicacion.Contains(planas[i]) && cola.Count > 0 && cola[0] is "a" or "al")
+            {
+                return false;
+            }
+
+            // A comparative or a date turns «cómo veo las aulas disponibles hoy» into a data question.
+            return !cola.Any(CalificadorDeLaOperacion.Contains);
         }
 
         return false;
@@ -486,7 +517,9 @@ internal static partial class PuertaDeAyuda
                 }
             }
 
-            if (LeadsDePosibilidad.Contains(palabra) && EsVerboDeAccion(siguiente))
+            // «Puedo» + an operation of the closed set that is not a reading verb; «puedo encontrar a los docentes» looks for people.
+            if (LeadsDePosibilidad.Contains(palabra) && EsInfinitivo(siguiente) && !VerbosDeLectura.Contains(siguiente)
+                && !(VerbosDeUbicacion.Contains(siguiente) && i + 2 < palabras.Count && palabras[i + 2] is "a" or "al"))
             {
                 return true;
             }

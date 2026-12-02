@@ -230,6 +230,126 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
         Assert.Equal(4, datos.CupoRestante);
     }
 
+    private static readonly AccionDeAyuda Ninguno = new(TipoDeAccionDeAyuda.NingunoMeSirve);
+
+    private static readonly string[] DosCorridasDeDatos =
+    [
+        ProveedorGuionado.Generacion(ContarDocentes), "Hay 4 docentes.",
+        ProveedorGuionado.Generacion(ContarDocentes), "Hay 4 docentes.",
+    ];
+
+    [Fact]
+    public async Task After_the_action_a_hidden_only_miss_and_an_out_of_corpus_miss_stay_indistinguishable()
+    {
+        // The exit must not turn the miss into an oracle for hidden articles: responses, registry rows,
+        // model calls and quota are the same whichever of the two caused the miss.
+        var (ayuda, banco) = await PrepararAsync(cupoDiario: 5, guion: DosCorridasDeDatos);
+        var oculta = ayuda.Pregunta("cómo hago para encontrar la opción épsilon", (1, 1.0f));
+        var ausente = ayuda.Pregunta("cómo hago para encontrar la opción zeta", (AyudaDePrueba.EjeSinArticulo, 1.0f));
+        var registro = (RegistroEnMemoria)banco.Registro;
+
+        async Task<object[]> RecorrerAsync(string pregunta)
+        {
+            var desde = registro.Turnos.Count;
+            var miss = await PreguntarAsync(banco, pregunta);
+            var datos = await PreguntarAsync(banco, "Buscar en los datos", miss.Hilo, Ninguno);
+            var filas = registro.Turnos.Skip(desde)
+                .Select(t => (object)(t.Carril, t.Estado, t.LlamadasAlModelo, t.Categoria, t.MotivoDeRechazo, t.Causa))
+                .ToArray();
+            // Quota is compared as what the exit cost, since each branch starts from a different balance.
+            return [Forma(miss), Forma(datos), (object)(miss.CupoRestante - datos.CupoRestante), .. filas];
+        }
+
+        var deLaOculta = await RecorrerAsync(oculta);
+        var deLaAusente = await RecorrerAsync(ausente);
+
+        Assert.Equal(deLaAusente, deLaOculta);
+    }
+
+    [Fact]
+    public async Task A_second_press_of_the_exit_neither_calls_the_model_nor_charges()
+    {
+        var (ayuda, banco) = await PrepararAsync(cupoDiario: 5, guion: DosCorridasDeDatos);
+        var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
+
+        var lista = await PreguntarAsync(banco, pregunta);
+        var primero = await PreguntarAsync(banco, "Ninguno me sirve", lista.Hilo, Ninguno);
+        var segundo = await PreguntarAsync(banco, "Ninguno me sirve", lista.Hilo, Ninguno);
+
+        Assert.Equal(EstadoDelTurno.Respondida, primero.Estado);
+        Assert.Equal(4, primero.CupoRestante);
+        Assert.Equal(ResultadoDeAyuda.Descartada, segundo.Ayuda!.Resultado);
+        Assert.Equal(0, segundo.LlamadasAlModelo);
+        Assert.Equal(4, segundo.CupoRestante);
+        Assert.Equal(2, banco.Proveedor.Llamadas);
+    }
+
+    [Fact]
+    public async Task The_exit_with_the_provider_unavailable_answers_the_fixed_text_without_a_call_or_a_charge()
+    {
+        var (ayuda, banco) = await PrepararAsync(
+            cupoDiario: 5,
+            opciones: new OpcionesAsistente { FallosParaAbrirElBreaker = 1 },
+            guion: DosCorridasDeDatos);
+        var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
+
+        var lista = await PreguntarAsync(banco, pregunta);
+        banco.Breaker.Fallo();
+        var turno = await PreguntarAsync(banco, "Ninguno me sirve", lista.Hilo, Ninguno);
+
+        Assert.Equal(ResultadoDeAyuda.Descartada, turno.Ayuda!.Resultado);
+        Assert.Equal(PoliticaDeAbstencion.TextoSinArticuloDeAyuda, turno.Respuesta);
+        Assert.Equal(0, banco.Proveedor.Llamadas);
+        Assert.Equal(5, turno.CupoRestante);
+    }
+
+    [Fact]
+    public async Task When_the_data_lane_runs_and_does_not_answer_the_exit_returns_its_own_result()
+    {
+        // The user asked for data: they read the data lane's explanation, and the registry files the
+        // turn as an ordinary SQL turn (not as help), next to the single dismissal row.
+        var (ayuda, banco) = await PrepararAsync(
+            cupoDiario: 5, guion: [ProveedorGuionado.Generacion("DELETE FROM designaciones.designaciones")]);
+        var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
+        var registro = (RegistroEnMemoria)banco.Registro;
+
+        var lista = await PreguntarAsync(banco, pregunta);
+        var turno = await PreguntarAsync(banco, "Ninguno me sirve", lista.Hilo, Ninguno);
+
+        Assert.Null(turno.Ayuda);
+        Assert.NotEqual(PoliticaDeAbstencion.TextoSinArticuloDeAyuda, turno.Respuesta);
+        Assert.NotEqual("ayuda", turno.Categoria);
+        Assert.Equal(1, registro.Turnos.Count(t => t.Causa == CausaDelTurno.AyudaDescartada));
+
+        var fila = registro.Turnos[^1];
+        Assert.Equal(pregunta, fila.Pregunta);
+        Assert.NotEqual("ayuda", fila.Categoria);
+        Assert.Equal(CausaDelTurno.ValidadorRechazo, fila.Causa);
+        Assert.Equal(turno.LlamadasAlModelo, fila.LlamadasAlModelo);
+    }
+
+    [Fact]
+    public async Task A_data_turn_between_the_list_and_the_exit_leaves_nothing_to_re_ask()
+    {
+        var (ayuda, banco) = await PrepararAsync(
+            cupoDiario: 5, guion: [ProveedorGuionado.Generacion(ContarDocentes), "Hay 4 docentes."]);
+        var pregunta = ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f));
+
+        var lista = await PreguntarAsync(banco, pregunta);
+        var datos = await PreguntarAsync(banco, "¿cuántos docentes hay?", lista.Hilo);
+        var llamadasAntes = banco.Proveedor.Llamadas;
+        var turno = await PreguntarAsync(banco, "Ninguno me sirve", lista.Hilo, Ninguno);
+
+        Assert.Equal(EstadoDelTurno.Respondida, datos.Estado);
+        Assert.Equal(ResultadoDeAyuda.Descartada, turno.Ayuda!.Resultado);
+        Assert.Equal(llamadasAntes, banco.Proveedor.Llamadas);
+        Assert.Equal(datos.CupoRestante, turno.CupoRestante);
+    }
+
+    private static object Forma(ResultadoDelTurno t) =>
+        (t.Estado, t.Respuesta, t.Categoria, t.LlamadasAlModelo, t.Ayuda?.Resultado,
+            t.Ayuda?.Articulos.Count, t.Ayuda?.EnlaceAlCentro, t.Causa, t.MotivoDeRechazo);
+
     // ---------------------------------------------------------------------------- support
 
     private async Task<(AyudaDePrueba Ayuda, BancoDelAsistente Banco)> PrepararAsync(

@@ -182,6 +182,38 @@ public sealed class MasDetalleTests(PostgresFixture postgres)
         Assert.Equal(1, turno.LlamadasAlModelo);
     }
 
+    [Fact]
+    public async Task Empty_model_output_gives_the_fixed_sentence_and_records_the_cause()
+    {
+        var (ayuda, banco, _) = await PrepararAsync(cupoDiario: 5, proveedor: new ProveedorGuionado(""));
+        var lista = await ListarAsync(ayuda, banco, (0, 1.0f));
+
+        var turno = await DetallarAsync(banco, lista, "general/abierto");
+
+        Assert.Equal(EstadoDelTurno.NoContestable, turno.Estado);
+        Assert.Equal(CausaDelTurno.RespuestaIninteligible, turno.Causa);
+        Assert.Equal(PoliticaDeAbstencion.TextoDetalleSinRespuesta, turno.Respuesta);
+        Assert.Equal(1, turno.LlamadasAlModelo);
+    }
+
+    [Fact]
+    public async Task An_article_of_an_earlier_list_of_the_thread_is_not_served()
+    {
+        var (ayuda, banco, _) = await PrepararAsync(cupoDiario: 5, guion: [Prosa]);
+        var ct = TestContext.Current.CancellationToken;
+        var primera = await banco.Capa().ResponderAsync(
+            Actor, null, ayuda.Pregunta("cómo hago para encontrar la opción alfa", (0, 1.0f), (4, 0.9f)), ct);
+        var segunda = await banco.Capa().ResponderAsync(
+            Actor, primera.Hilo, ayuda.Pregunta("cómo hago para encontrar la opción gamma", (0, 1.0f)), ct);
+        Assert.Equal(["general/abierto"], segunda.Ayuda!.Articulos.Select(a => a.Id));
+
+        // «general/otro-abierto» was in the first list only: the later list replaced it.
+        var turno = await DetallarAsync(banco, segunda, "general/otro-abierto");
+
+        Assert.Equal(ResultadoDeAyuda.DetalleNoDisponible, turno.Ayuda!.Resultado);
+        Assert.Equal(0, banco.Proveedor.Llamadas);
+    }
+
     // ------------------------------------------------------------------------ degradation
 
     [Theory]
