@@ -7,6 +7,10 @@ modo solo lectura y acotadas al alcance de quien pregunta. Cubre la familia de
 casos de uso —cobertura de cátedra, composición del plantel— que hoy **no tiene
 endpoint equivalente** en ningún módulo.
 
+También responde preguntas de «cómo se hace» con los artículos del Centro de ayuda
+que quien pregunta puede leer, sin llamar al modelo de chat (ver [El carril de
+ayuda](#el-carril-de-ayuda)).
+
 ## Qué se puede preguntar
 
 **Este catálogo es lo que dimensiona el alcance, y no al revés.** Las tablas que se
@@ -211,6 +215,10 @@ El asistente no tiene ninguna rama de código que decida qué puede ver quién.
 - **Pertenece**: la traducción de lenguaje natural a consulta, la validación de esa
   consulta, la política de abstención y la redacción de la respuesta. El catálogo
   de ejemplos pregunta-SQL.
+- **También le pertenece**: la copia buscable de los artículos del Centro de ayuda
+  (snapshot generado, índice de embeddings y carril de ayuda). Los artículos siguen
+  siendo del frontend: el snapshot se regenera desde allí y un test falla si se
+  desactualiza.
 - **No pertenece**: los datos. Todos son de otros bounded contexts —`identity`,
   `designaciones` y `portal`— y el asistente los lee a través de dos roles de
   PostgreSQL con privilegios enumerados columna por columna. No hay ninguna entidad
@@ -223,10 +231,13 @@ El asistente no tiene ninguna rama de código que decida qué puede ver quién.
 
 ## Entidades principales
 
-Ninguna de dominio, y ningún `DbContext`. Lo único que le pertenece son sus dos
+Ninguna de dominio, y ningún `DbContext`. Lo que le pertenece son sus dos
 registros —`asistente.registro_operativo` y `asistente.registro_analitico`—, que son
 telemetría suya y no datos del sistema: nadie más los lee, y los dos roles de solo
-lectura del propio asistente tienen ese schema revocado entero.
+lectura del propio asistente tienen ese schema revocado entero. Se suman las dos
+tablas del índice de ayuda, `asistente.ayuda_indice` y `asistente.ayuda_fragmento`:
+datos derivados, reconstruibles desde un recurso embebido, con el mismo schema
+revocado a los dos roles de solo lectura.
 
 Lee, con `GRANT SELECT` por columna contra un manifiesto deny-by-default:
 
@@ -664,6 +675,104 @@ cualquier otra combinación se sigue enmascarando y el arranque lo advierte;
 rol de PostgreSQL). El operador acepta que los valores entren en la caché KV y en el
 camino de las solicitudes del servidor del modelo, que debe correr en hardware del
 Departamento. Detalle y medición en [modelo-local.md §6](../modelo-local.md).
+
+## El carril de ayuda
+
+Responde preguntas de «cómo se hace» con los artículos del Centro de ayuda que el actor puede leer. **No llama al modelo de chat, no consume cupo y no tiene ninguna bandera de configuración**: está en todos los ambientes y se apaga sólo si algo de lo que necesita no está (ver «Cuándo se omite»). Las decisiones están en el change `asistente-centro-de-ayuda` (design.md); este apartado describe lo que el código hace hoy. El contrato HTTP está en [api-contracts.md](../api-contracts.md#asistente-apiasistente).
+
+| Pieza                    | Qué hace                                                                            | Cuesta                             |
+| ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------- |
+| `PuertaDeAyuda`          | Puerta léxica: decide si la pregunta es de procedimiento (los datos ganan)          | 0                                  |
+| `IGeneradorDeEmbeddings` | Embebe la pregunta en el runtime de CPU (`arsdocendi-embeddings`)                   | un embedding, sin cupo             |
+| `ConsultasDeAyuda`       | Una sentencia: filtro de permisos, mejor fragmento por artículo, piso, tres mejores | un escaneo exacto sobre ~313 filas |
+| `CarrilDeAyuda`          | Arma la lista o el texto fijo de «sin artículo»                                     | 0                                  |
+| `CarrilDeDetalle`        | «Más detalle»: una llamada al modelo sobre un artículo ya listado                   | 1 llamada, con cupo                |
+| `IndexadorDeAyuda`       | Mantiene el índice al arrancar, en segundo plano                                    | CPU del runtime, sin cupo          |
+
+### Dónde va en el turno
+
+Después del corte `SinAcceso` y, dentro del bloque sin aclaración pendiente, **justo después del carril social y antes del pivote y del reescritor**, sobre el mensaje crudo (diagrama en «La capa conversacional»). Una lista o un «sin artículo» no entran al segmento (`conversacion.Agregar` no se llama) ni pasan al carril SQL. Como el carril social, no necesita proveedor: corre con el breaker abierto, la cuota agotada o en mantenimiento. Las dos acciones de los botones se resuelven antes que el social: «Ninguno me sirve» no necesita modelo y «Más detalle» sí.
+
+### La puerta léxica: los datos ganan
+
+`PuertaDeAyuda.Evaluar` captura una pregunta sólo si trae un marcador de procedimiento («cómo hago», «dónde está», «para qué sirve», «qué significa», «no me deja», el nombre de una pieza de la interfaz, una etiqueta entre comillas, …) **y** ningún veto: una palabra que pide datos («cuántos», «listado», «mostrame», «total», …), un dígito o un año, una mención, un nombre del catálogo de entidades o un sistema ajeno (Guaraní). Una pregunta que mezcla datos y procedimiento se queda en el carril SQL, que la contesta como siempre: errar hacia el carril SQL cuesta una respuesta de datos, y errar hacia el carril de ayuda contestaría una pregunta de datos con una lista de artículos.
+
+**Con el piso tan bajo (ver abajo), la puerta es la única barrera entre una pregunta de datos y una lista.** Lo medido (tarea 7.4, design.md D7 del change):
+
+| Conjunto                                                                 | Resultado                  |
+| ------------------------------------------------------------------------ | -------------------------- |
+| 53 preguntas de procedimiento del spike                                  | 50 capturadas (94 %), 3 no |
+| 8 preguntas de datos del spike                                           | 0 capturadas (8 vetadas)   |
+| 187 preguntas de los carriles de datos (ejemplos SQL y datasets de eval) | 0 capturadas               |
+
+**Cómo leer esas cifras.** Los marcadores se escribieron después de leer las 61 preguntas del spike, así que el conjunto no es una prueba ciega; un segundo conjunto de 30 frases escritas por quien implementó la puerta pasó de 16/30 a 27/30 al ampliar las clases de marcador, es decir que también está afinado sobre lo que se midió. El lado de datos casi no se afinó, pero lo que se tocó salió de las mismas preguntas con que se mide: el caso de «por qué» (una pregunta del propio spike) y el veto de Guaraní (una pregunta de rechazo del dataset de capacidad). Que ninguna pregunta de ejemplos SQL ni de esos datasets se capture es entonces una condición que la puerta se ajustó a cumplir, no una prueba ciega. Las tres que no se capturan: «ya paso por decanato y mi pedido sigue figurando en proceso, esta trabado?» y «desactive el periodo sin querer, se perdieron los pedidos?» (un síntoma sin palabra de procedimiento) y «como imprimo el listado de alumnos de mi comision» (lo veta `listado`: los datos ganan). **Un síntoma dicho sin palabra de procedimiento es un punto ciego conocido**: esas preguntas se quedan en el carril SQL, que se abstiene. El recall real sobre cómo escriben los usuarios es **sin medir** hasta que el eje de ayuda corra contra el runtime real (ver «Evaluación»).
+
+### Recuperación: sólo vectores, con permisos antes de ordenar
+
+`ConsultasDeAyuda` corre **una** sentencia sobre la generación activa del índice, filtrando por modelo y dimensión:
+
+1. El predicado de permisos va en el `WHERE`, **antes** de ordenar: un artículo oculto nunca compite por una posición. Aplica la misma regla de cualquiera-de que el Centro de ayuda a los permisos del módulo y a los del artículo (lista vacía = todos), con los códigos que devuelve `IConsultasIdentity.ObtenerCodigosDePermisosAsync`; nada de lo que manda el cliente interviene.
+2. Mejor fragmento por artículo (`DISTINCT ON`), puntaje = similitud coseno.
+3. Sólo los artículos con puntaje igual o mayor al **piso** de la calibración, los tres mejores, con un `statement_timeout` local a la transacción (2 s).
+
+No hay búsqueda de texto completo ni fusión de rankings: con una fusión ingenua el spike arregló las etiquetas exactas pero redujo a la mitad las paráfrasis (hit@1 de 12/15 a 6/15). Referencia del spike (43 preguntas con artículo esperado, bge-m3, **muestra chica y escrita por el mismo agente que la midió**): el artículo correcto salió primero en 35/43 y entre los tres primeros en 42/43; paráfrasis 12/15 en el primer puesto; etiquetas exactas 6/10 en el primero y 9/10 entre los tres (el vector es el peor método para etiquetas, y por eso se lista de a tres).
+
+Como el filtro precede al ranking, el resultado es función sólo de los artículos visibles. Si el mejor candidato está oculto lo reemplazan otros visibles (con el actor típico del spike, 17 ítems tenían oculto el artículo esperado y en 7 el sustituto superaba 0,531), y una pregunta cuyo único candidato está oculto toma el mismo camino de código que una fuera del corpus: la respuesta es idéntica campo por campo salvo los ids de hilo.
+
+### El piso es bajo, y la consecuencia es honesta
+
+El piso de `calibracion-ayuda.json` **no separa** lo respondible de lo que no está en el corpus: en el spike, las preguntas fuera del corpus puntuaron 0,473–0,583 de mejor artículo y las correctas 0,499–0,784, y ningún umbral dio cero errores sin descartar muchas respondibles (el óptimo respondió 3 de 10 fuera de corpus; el de cero errores se abstuvo en 11 de 43 respondibles). Por eso el piso sólo quita lo muy lejano: `piso = mínimo del mejor puntaje de los positivos cuyo artículo esperado entra entre los tres − 0,03`, calculado con `--calibrar-ayuda` sobre el subconjunto de calibración. Como ilustración, esa regla sobre el conjunto completo del spike daría cerca de 0,39; **el piso real todavía no existe** (ver «Cuándo se omite»).
+
+Consecuencia: **una pregunta de procedimiento fuera del corpus normalmente recibe una lista, no «No encontré…»**. Lo que protege a quien pregunta cuando el primer candidato está mal son los otros dos candidatos, el texto literal del primero (se ve de un vistazo si sirve) y el botón «Ninguno me sirve», que además deja la señal para el panel de calidad.
+
+### La respuesta
+
+- **Lista** (1 a 3 artículos): `respondida`, cero llamadas, token de retroalimentación. El texto es un marco fijo más el texto **literal** del primer artículo según el tipo de su mejor fragmento (títulos de los pasos, un paso, una pregunta frecuente con su respuesta, o la sección «después»), con el enlace profundo a su ancla (`paso-N`, `preguntas-frecuentes`, ninguna para `articulo` y `despues`). Los otros candidatos viajan sólo en `ayuda.articulos` y el cliente los lista una vez, como enlaces: el texto no los repite. Nunca hay texto redactado por un modelo, puntajes, vectores, candidatos no listados ni códigos de permiso.
+- **Sin artículo** (ninguno alcanza el piso): `no_contestable`, el texto fijo «No encontré un artículo de ayuda sobre eso», sin token, con un enlace a la portada del Centro de ayuda, y **sin caer al carril SQL**. Es el mismo texto siempre y no nombra áreas, términos ni permisos.
+- **«Ninguno me sirve»**: el mismo texto y enlace, sin modelo ni cupo. Registra la causa `ayuda_descartada` y la pregunta original en la fila analítica **sólo** si el hilo guarda la lista a la que se refiere; sin ella la respuesta es idéntica y no deja causa, para que la señal no se pueda falsificar.
+- **Ofertas**: el cliente ofrece «Ninguno me sirve» y un «Más detalle» por artículo exactamente cuando `ayuda.resultado` es `articulos`; sin cupo restante se oculta «Más detalle». No hay campos booleanos de oferta. Un turno restaurado del historial no ofrece ninguna acción.
+
+### «Más detalle»
+
+Una llamada al modelo, sobre **un** artículo, con cupo como cualquier turno con modelo:
+
+- Se sirve sólo para un artículo que **este hilo** listó (el hilo guarda la última lista servida), con los permisos releídos de identidad en ese momento. Un artículo nunca listado, un hilo vencido y una visibilidad perdida dan **la misma** respuesta, sin llamada: el texto fijo de «sin artículo» con el enlace al Centro y `resultado = detalle_no_disponible`. Ninguna redacción distinta le diría a quien pide que el artículo existe.
+- La llamada usa la cadena de proveedor del turno (techo, breaker, compuerta, medidor), temperatura 0, sin razonamiento y salida acotada a `TopeDeTokensDelDetalle` (400). El prompt es `InstruccionesDelDetalle` (el texto de la corrida C del spike, byte a byte; un test fija su SHA-256) y el mensaje lleva la pregunta **original** de la lista y el artículo como texto plano determinista (`RenderizadorDeArticulo`). Sin modelo disponible el turno es `servicio_degradado` con cero llamadas y la lista anterior no se toca.
+- La respuesta muestra el texto literal del mejor fragmento del artículo, después la prosa bajo el rótulo «Redactado por el modelo» y la ficha del artículo. Una salida que contiene la frase de abstención (detectada normalizada, sin depender de la cadena exacta) se reemplaza por la oración fija «Este artículo no responde esa pregunta.», **sin prosa**, cobrada, sin token. Una salida cortada en el tope o vacía termina igual, con las causas `generacion_cortada` o `respuesta_ininteligible`.
+- **La fidelidad es una garantía medida, no absoluta.** El prompt le pide al modelo nombrar sólo controles, campos y pantallas que el artículo nombra; en el spike (corrida C, 26 casos que además sirvieron para escribir el prompt, un único juez LLM, Qwen3-8B en la 3070) con el artículo correcto 16 casos dieron 10 fieles, 5 fieles con omisiones, 1 con error y 0 abstenciones indebidas; con el artículo equivocado 8 casos dieron 6 abstenciones correctas, 1 fiel con omisiones y 1 que inventa. Varias respuestas correctas quedaron como una lista de títulos de pasos. La medición sobre preguntas nuevas, puntuada por una persona, es la hoja del eje de ayuda (**pendiente**).
+- **La abstención por artículo equivocado no es determinista**: en el servidor local de desarrollo, con temperatura 0, el mismo caso de artículo equivocado se abstuvo en una corrida y no en dos corridas idénticas. No hay que leer «temperatura 0» como «misma salida».
+
+### El índice
+
+- **Fuente única.** `Recursos/centro-de-ayuda.json` es un snapshot **generado** desde los artículos TypeScript (`corpusDeAyuda.test.ts` con `ACTUALIZAR_AYUDA=1`); ninguna edición a mano vale. Un test de deriva falla nombrando cada artículo desactualizado, agregado o quitado, y el filtro de rutas del CI incluye el snapshot. Las imágenes no se exportan.
+- **Fragmentos.** Regla v1: uno del artículo (resumen, introducción y títulos de los pasos), uno por paso, uno por pregunta frecuente y uno de «después». Se embebe `título\npalabras clave\ncuerpo`. Con el corpus actual son 313 fragmentos (32 / 171 / 78 / 32) de 57 a 298 tokens.
+- **Tablas.** `asistente.ayuda_indice` (una fila: generación activa, modelo, revisión, dimensión, prefijo de pasaje, huella del corpus, regla) y `asistente.ayuda_fragmento` (columna `vector` sin dimensión fija: toda consulta filtra por modelo y dimensión y se une a la generación activa). Detalle en [data-model.md](../data-model.md).
+- **Indexador.** `IndexadorDeAyuda` es un `BackgroundService` registrado siempre; el arranque del Host no lo espera. Si lo guardado coincide con lo esperado (modelo, revisión, dimensión, prefijo, huella del corpus, regla, cantidad de fragmentos) queda listo **sin una sola llamada de embeddings**; si no, toma un advisory lock, embebe el corpus por lotes y en una transacción inserta la generación nueva, repunta `ayuda_indice` y borra las demás. Una falla deja la generación anterior. Reintenta a los 10 s, 30 s, 60 s y después cada 5 min, sin fin. Cambiar el modelo, su revisión, el prefijo, el snapshot o la regla re-embebe **todo** el corpus. Construirlo llevó unos 100 s en la CPU del spike (i5-9400F); en los hosts reales, **sin medir**.
+- **Estado.** `EstadoDelIndiceDeAyuda` (singleton, lo lee cada turno) informa si el carril está disponible y por qué no: `Iniciando`, `SinRuntime`, `RuntimeInalcanzable`, `ModeloDistinto`, `RevisionDistinta`, `DimensionDistinta`, `SinEsquema`, `Construyendo`, `Base`, `SinCalibracion` y `RecursoInvalido`.
+
+### Cuándo se omite
+
+«Omitida» significa que el turno sigue exactamente como si el carril no existiera (sin error visible, con una línea de log con el motivo, nunca con la pregunta). No hay bandera: lo único que lo apaga es una condición que falta.
+
+| Condición                                                                                  | Efecto                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No hay una entrada en `calibracion-ayuda.json`** para el modelo, la dimensión y la regla | El carril está **inactivo en todos los ambientes**. El archivo se entrega como lista vacía hasta que se commitee la primera calibración (motivo `SinCalibracion`). El índice se construye igual                                                                                                                |
+| Extensión `vector` sin instalar                                                            | La migración 013 no falla: omite las dos tablas, aplica igual el `CHECK` de causas y registra que quedó sin extensión. Motivo `SinEsquema`; los datos y el resto del asistente funcionan. Cuando un administrador instala la extensión, la siguiente corrida de migraciones crea las tablas sin pasos manuales |
+| Runtime de embeddings ausente, caído o con timeout (1000 ms)                               | En el arranque, el Host levanta igual y el indexador reintenta. Por turno, un timeout o un error HTTP omite el carril, y tres fallos seguidos abren un breaker de 30 s                                                                                                                                         |
+| Runtime con otro modelo, otra revisión o vectores de otra dimensión                        | Índice no disponible hasta que coincidan                                                                                                                                                                                                                                                                       |
+| Índice parcial, en construcción o de otro modelo                                           | No disponible; nunca se calcula una similitud sobre un índice parcial                                                                                                                                                                                                                                          |
+| Recurso embebido mal formado                                                               | `RecursoInvalido`; `--validar-recursos` lo detecta antes del deploy                                                                                                                                                                                                                                            |
+| Falla de la consulta de recuperación                                                       | Omitida; con la visibilidad de «Más detalle» falla cerrado (no se sirve nada)                                                                                                                                                                                                                                  |
+
+### Evaluación
+
+El eje de ayuda (`--ayuda`, `--calibrar-ayuda`, `--detalle-ayuda`) está implementado y sus pruebas corren con un generador de embeddings falso; el eje, la calibración y la hoja de fidelidad contra el runtime real son a pedido y **todavía no se corrieron**, así que **no hay piso calibrado ni línea de base de ayuda**, y las metas numéricas son una decisión pendiente del dueño. Ver [backend/eval/README.md](../../../backend/eval/README.md#el-eje-de-ayuda-centro-de-ayuda) y [lineas-de-base](../../../backend/eval/lineas-de-base/README.md#la-línea-de-base-del-eje-de-ayuda).
+
+Lo que sí protege hoy el código, con tests: que ninguna pregunta del catálogo de ejemplos SQL ni de los datasets de capacidad, robustez y diálogo sea capturada por la puerta; que un artículo oculto no se liste en ninguna posición y que la respuesta equivalga a la calculada borrando las filas ocultas; que la lista, el «sin artículo» y la salida no llamen al modelo ni cambien el consumo; y el contenido del prompt de «Más detalle» (su hash).
+
+### Costo en el modelo local
+
+Sólo «Más detalle» toca el modelo, y su costo se mide en [modelo-local.md §9](../modelo-local.md#9-el-índice-de-ayuda-y-más-detalle). Los embeddings **no se cargan nunca en el Ollama compartido**.
 
 ## El carril determinista: retirado
 
@@ -1514,8 +1623,16 @@ viven en el manifiesto de privilegios y en las policies RLS.
   caliente»). Los SDK (`Anthropic`, `Microsoft.Extensions.AI.OpenAI`) se nombran en
   dos archivos, fijados por un test de arquitectura, así que sumar una empresa es una
   entrada del catálogo y, si no habla OpenAI, un constructor de pedido en
-  `ClientesDeChat.cs`. **El asistente no accede a ninguna otra fuente externa**:
-  opera exclusivamente sobre la base del propio sistema.
+  `ClientesDeChat.cs`.
+- **Runtime de embeddings**: un contenedor de CPU por host, `arsdocendi-embeddings`
+  (Text Embeddings Inference con `BAAI/bge-m3`), en la red interna y sin puerto
+  publicado, detrás de `IGeneradorDeEmbeddings`. Es de lo único que depende el carril
+  de ayuda fuera de la base y, si falta, el carril se omite (ver «El carril de ayuda»).
+  Nunca corre en el Ollama compartido.
+- **Fuentes de datos**: **el asistente no accede a ninguna otra fuente externa**: opera
+  sobre la base del propio sistema. El contenido del Centro de ayuda no se lee en
+  tiempo de ejecución desde ningún lado: viaja como un snapshot embebido en el
+  ensamblado.
 
 ## Specs activas
 
@@ -1535,6 +1652,7 @@ viven en el manifiesto de privilegios y en las policies RLS.
 - `openspec/changes/archive/2026-10-26-asistente-registro-de-la-decision-sombra/` — la decisión al registro operativo y la tabla dorada del corpus (retirado)
 - `openspec/changes/archive/2026-10-26-asistente-feedback-export-seguimiento/` — el token de retroalimentación, la exportación CSV y las sugerencias de seguimiento
 - `openspec/changes/archive/2026-10-26-asistente-historial-conversaciones/` — el historial propio, reanudar, «volver a consultar» y el acceso de soporte auditado
+- `openspec/changes/asistente-centro-de-ayuda/` — el carril de ayuda: puerta léxica, índice vectorial de los artículos del Centro de ayuda, lista de hasta tres, «Ninguno me sirve» y «Más detalle»
 - `openspec/changes/archive/2026-10-26-asistente-rediseno-v3/` — un solo montaje, el rail, archivar, borrado diferido con deshacer, editar y reenviar la última pregunta, menciones «@materia»/«#docente» y el fin de las sugerencias fuera de la bienvenida
 
 ## Evaluación
@@ -1550,6 +1668,11 @@ está **fuera**, con un guard adentro que falla si vuelve a entrar. El CI corre 
 tests de la solución sin filtro, y el síntoma de olvidarlo sería una factura, no un
 test rojo.
 
+El carril de ayuda tiene su propio eje (`--ayuda`, `--calibrar-ayuda`,
+`--detalle-ayuda`), con dataset, sello y línea de base propios; no toca los sellos de los
+ejes del carril SQL. Todavía no tiene calibración ni línea de base (ver «El carril de
+ayuda» y [`backend/eval/README.md`](../../../backend/eval/README.md#el-eje-de-ayuda-centro-de-ayuda)).
+
 Hoy no se puede correr, pero por la otra mitad: el adaptador real existe
 (`ProveedorAnthropic`, `Asistente__Proveedor=anthropic`) y lo que falta es una clave
 y presupuesto aprobado. Sigue registrado como TD-008, y la corrida en sí la bloquea
@@ -1564,7 +1687,9 @@ y presupuesto aprobado. Sigue registrado como TD-008, y la corrida en sí la blo
   que las policies RLS viven en el de `designaciones`.
 - **Similitud léxica y no embeddings** — con decenas de ejemplos, un vector store
   es un servicio, un modelo y una llamada de red más por turno para elegir entre
-  pocas opciones.
+  pocas opciones. Vale para el selector de ejemplos del carril SQL; el carril de
+  ayuda, con 32 artículos que sí se buscan por significado, usa embeddings
+  (ver «El carril de ayuda»).
 - **La fecha de referencia es un parámetro del turno** — hace el eval determinista
   y permite prohibir el reloj entero en el validador sin romper ningún caso.
 - **El límite pide una fila de más** — sin la fila sonda, «devolvió N» y «se
@@ -1583,6 +1708,18 @@ y presupuesto aprobado. Sigue registrado como TD-008, y la corrida en sí la blo
   identificador estable y pseudónimo de una persona es exactamente el canal que
   TD-022 y la clasificación `identificador` quieren cerrado; el marcador `$refN`
   es la frontera (design.md D11).
+- **Los datos ganan en la puerta de ayuda** — con un piso que no separa lo
+  respondible de lo ajeno al corpus, la puerta léxica es la única barrera entre una
+  pregunta de datos y una lista de artículos; ante la duda gana el carril SQL, que se
+  abstiene si hace falta (asistente-centro-de-ayuda, D7).
+- **Piso bajo y lista de tres, no un umbral que separa** — el spike no encontró ningún
+  corte coseno que separe respondibles de fuera de corpus con bge-m3; la lista, el
+  texto literal y «Ninguno me sirve» cargan con esa incertidumbre (D7).
+- **Los embeddings no se cargan en el Ollama compartido** — un modelo más en un
+  servicio de un solo slot descargaría el de chat; corren en CPU en su propio
+  contenedor (D2).
+- **Sin bandera para el carril de ayuda ni para «Más detalle»** — la disponibilidad
+  sale de lo que hay (runtime, índice, calibración), no de una opción de despliegue.
 - **Manifiesto de sensibilidad sin cambios** — la búsqueda de menciones sólo lee
   columnas ya `publica`; devolver el `id` al dueño de la sesión es una pregunta
   distinta de la que ese manifiesto gobierna (design.md D10, tarea 7.7).

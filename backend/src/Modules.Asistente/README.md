@@ -1224,8 +1224,11 @@ teléfono de todo el padrón.
 
 ## Índice de ayuda y runtime de embeddings
 
-Copia buscable de los artículos del Centro de ayuda (change `asistente-centro-de-ayuda`). Esta
-sección documenta la infraestructura: el carril que la consulta llega en una unidad posterior.
+Copia buscable de los artículos del Centro de ayuda (change `asistente-centro-de-ayuda`): el
+snapshot, el índice, el runtime de embeddings, el carril de ayuda que lo consulta y «Más detalle». La
+explicación de por qué es así (la puerta, el piso bajo, lo medido y lo que no) está en
+[`docs/architecture/domains/asistente.md`](../../../docs/architecture/domains/asistente.md#el-carril-de-ayuda);
+acá va lo que hace falta para tocar el código.
 
 ```
 centro-de-ayuda.json (embebido, generado desde TypeScript)
@@ -1283,7 +1286,7 @@ con la lista vacía el carril queda no disponible. Toda consulta de similitud ti
 `SqlDelIndiceDeAyuda.FragmentosActivos` (generación activa, mismo modelo y dimensión): la columna no tiene
 dimensión fija y mezclar dimensiones hace fallar la consulta.
 
-**Carril de ayuda** (`PuertaDeAyuda`, `CarrilDeAyuda`, `ConsultasDeAyuda`; commit 6 del change). La capa conversacional lo
+**Carril de ayuda** (`PuertaDeAyuda`, `CarrilDeAyuda`, `ConsultasDeAyuda`). La capa conversacional lo
 intenta justo después del social: la puerta léxica decide (marcador de procedimiento y ningún veto; los datos
 ganan), el carril embebe la pregunta (`IGeneradorDeEmbeddings`, 1000 ms, breaker), lee los códigos de permisos
 del actor de `IConsultasIdentity` y `ConsultasDeAyuda` corre **una** sentencia: generación activa, mismo modelo y
@@ -1298,8 +1301,7 @@ fragmento; los otros candidatos viajan sólo en `ayuda.articulos` y el cliente l
 «Ninguno me sirve», que registra la causa `ayuda_descartada` sólo si el hilo la tiene. Los logs llevan resultado,
 tipo del mejor fragmento, puntaje redondeado y milisegundos; nunca la pregunta ni nada de un artículo oculto.
 
-**«Más detalle»** (`CarrilDeDetalle`, `InstruccionesDelDetalle`, `RenderizadorDeArticulo`, `DetectorDeAbstencionDelDetalle`; commit 7 del
-change; sin flag). `CapaConversacional` lo resuelve en la rama de acciones de ayuda, después de decidir si hay modelo: sin
+**«Más detalle»** (`CarrilDeDetalle`, `InstruccionesDelDetalle`, `RenderizadorDeArticulo`, `DetectorDeAbstencionDelDetalle`; sin flag). `CapaConversacional` lo resuelve en la rama de acciones de ayuda, después de decidir si hay modelo: sin
 modelo (cupo, tope, mantenimiento, breaker) el turno es `servicio_degradado` con cero llamadas y la lista del hilo queda
 intacta. Con modelo, `CarrilDeDetalle` sirve el artículo sólo si `UltimaListaDeAyuda` lo contiene y
 `IConsultasDeAyuda.EsVisibleAsync` (el mismo `PredicadoDePermisos` de la búsqueda, con los permisos que identidad tiene
@@ -1315,6 +1317,11 @@ original y el artículo como texto plano determinista, temperatura 0, esfuerzo m
 artículo ni la salida del modelo. El detalle no pasa por el enmascarador: el texto del artículo es contenido público del Centro de
 ayuda y la pregunta viaja como en la generación y la redacción.
 
+**Inactivo hasta que haya una calibración.** `calibracion-ayuda.json` se entrega como lista vacía y el carril exige una entrada para el
+modelo, la dimensión y la regla de fragmentos: mientras no se commitee la primera (la produce `--calibrar-ayuda` contra el runtime
+real), el carril está omitido en todos los ambientes con el motivo `SinCalibracion`, aunque el índice ya esté construido. No hay ninguna
+bandera que lo prenda o lo apague.
+
 **Qué no rompe el arranque:** runtime caído o ausente, extensión `vector` sin instalar (tablas ausentes),
 calibración sin entrada y un recurso embebido mal formado dejan el índice "no disponible" con su motivo y un
 log estructurado; ninguno lanza. `--validar-recursos` parsea el snapshot y la calibración y falla con el
@@ -1323,7 +1330,9 @@ motivo si alguno está mal formado.
 ## Evaluación
 
 La métrica primaria del proyecto —corrección con abstención— se mide con el
-evaluador de [`backend/eval/`](../../eval/README.md).
+evaluador de [`backend/eval/`](../../eval/README.md). El carril de ayuda tiene su propio eje
+(`--ayuda`, `--calibrar-ayuda`, `--detalle-ayuda`; ver «El eje de ayuda» en ese README), con su dataset,
+su sello y su línea de base, que no toca los sellos de los ejes del carril SQL.
 
 Está partido en dos por **qué cuesta dinero**: `ArsDocendi.Evaluacion.Nucleo` está
 en la solución y tiene tests en el CI; el ejecutable, que es lo único que
@@ -1340,7 +1349,9 @@ mediría cuán bien el sistema reproduce ejemplos que ya vio.
 la auditoría de administración y el modo mantenimiento sin SQL directo (ver
 [Modules.Asistente.Contracts/README.md](../Modules.Asistente.Contracts/README.md)).
 No referencia ningún otro módulo ni `Contracts` ajeno: esas aristas llegan con el
-carril determinista de API.
+carril determinista de API. El carril de ayuda no agregó ninguna: lee identidad por
+`IConsultasIdentity` (`ArsDocendi.Shared`) y el contenido del Centro de ayuda por un snapshot
+embebido, no por el frontend ni por otro módulo.
 
 Paquetes: `Anthropic` para el proveedor cloud y `Npgsql` para las conexiones de
 migración y de solo lectura. No declara EF Core ni MediatR: el módulo no tiene
