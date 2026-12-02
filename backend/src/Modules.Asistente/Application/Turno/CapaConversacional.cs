@@ -24,6 +24,7 @@ public sealed class CapaConversacional(
     ICandadoDelTurno candadoDelTurno,
     IResolutorDeVinculos vinculos,
     IProveedorDeFichas fichas,
+    CarrilDeAyuda carrilDeAyuda,
     ContadorDeLlamadasDelTurno contador,
     IOptions<OpcionesAsistente> opciones,
     TimeProvider reloj,
@@ -37,7 +38,8 @@ public sealed class CapaConversacional(
         CancellationToken ct,
         string? claveDelCliente = null,
         string? reemplaza = null,
-        IReadOnlyList<(TipoDeMencion Tipo, ResultadoDeMencion Entidad)>? mencionesNuevas = null)
+        IReadOnlyList<(TipoDeMencion Tipo, ResultadoDeMencion Entidad)>? mencionesNuevas = null,
+        AccionDeAyuda? accionDeAyuda = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(mensaje);
 
@@ -111,7 +113,8 @@ public sealed class CapaConversacional(
         {
             var turno = await ResolverAsync(
                 actor, conversacion, mensaje, claveDelCliente,
-                inicioDeSegmentoAntes, aclaracionAntes, valores, presupuesto.Token, mencionesNuevas);
+                inicioDeSegmentoAntes, aclaracionAntes, valores, presupuesto.Token, mencionesNuevas,
+                accionDeAyuda);
 
             if (turno.ClaveDeRetroalimentacion is { } token)
             {
@@ -238,7 +241,9 @@ public sealed class CapaConversacional(
                 (int)Math.Clamp((ahora - arranco).TotalMilliseconds, 0, int.MaxValue),
                 contador.HuboReintento,
                 turno.Truncado,
-                mensaje,
+                // «Ninguno me sirve» stores the question of the list it dismissed, not the button
+                // label, so the quality panel shows what the help lane failed to answer.
+                turno.Ayuda?.PreguntaParaElRegistro ?? mensaje,
                 turno.Categoria,
                 proveedor.Nombre,
                 turno.MotivoDeRechazo,
@@ -356,7 +361,8 @@ public sealed class CapaConversacional(
         Aclaracion? aclaracionAntes,
         OpcionesAsistente valores,
         CancellationToken ct,
-        IReadOnlyList<(TipoDeMencion Tipo, ResultadoDeMencion Entidad)>? mencionesNuevas = null)
+        IReadOnlyList<(TipoDeMencion Tipo, ResultadoDeMencion Entidad)>? mencionesNuevas = null,
+        AccionDeAyuda? accionDeAyuda = null)
     {
         // EL VEREDICTO SOBRE EL MODELO, resuelto una sola vez y ANTES del pipeline.
         var motivo = await disponibilidad.ConsultarAsync(actor, ct);
@@ -386,6 +392,18 @@ public sealed class CapaConversacional(
                 conversacion, PoliticaDeAbstencion.TextoSinAcceso, CausaDelTurno.AccesoRevocado);
         }
 
+        // LAS ACCIONES DE AYUDA (asistente-centro-de-ayuda, D7/D8) corren antes del carril social y no
+        // necesitan proveedor: «Ninguno me sirve» responde con el texto fijo y el enlace al Centro de
+        // ayuda, sin llamada al modelo y sin cupo. «Más detalle» todavía no se sirve: responde lo
+        // mismo que un pedido que no se puede atender, y su generación la agrega el cambio siguiente.
+        if (accionDeAyuda is { } accion)
+        {
+            return accion.Accion == TipoDeAccionDeAyuda.NingunoMeSirve
+                ? FabricasDelResultado.AyudaDescartada(
+                    conversacion, conversacion.ConsumirListaDeAyuda()?.Pregunta)
+                : FabricasDelResultado.AyudaDetalleNoDisponible(conversacion);
+        }
+
         var hayModelo = motivo == MotivoSinModelo.Ninguno;
 
         if (!hayModelo)
@@ -411,6 +429,16 @@ public sealed class CapaConversacional(
             if (intencion != IntencionSocial.Ninguna)
             {
                 return FabricasDelResultado.SinDatos(conversacion, EnrutadorSocial.Responder(intencion));
+            }
+
+            // 1b — CARRIL DE AYUDA. Justo después del social y antes del pivote y del reescritor, sobre
+            // el mensaje crudo. No pasa por `conversacion.Agregar`: un turno de ayuda no entra al
+            // segmento SQL. Corre sin modelo, así que sobrevive a un breaker abierto, a la cuota
+            // agotada y al mantenimiento; sólo `SinAcceso` lo cortó arriba.
+            var deAyuda = await IntentarAyudaAsync(actor, conversacion, mensaje, mencionesNuevas, ct);
+            if (deAyuda is not null)
+            {
+                return deAyuda;
             }
         }
 
@@ -543,6 +571,47 @@ public sealed class CapaConversacional(
                 ? interpretada
                 : resultado.PreguntaInterpretada,
         };
+    }
+
+    /// <summary>
+    /// The help lane: the gate decides if the message is a how-to question; the lane lists articles,
+    /// or misses with the fixed text. Returns null when the turn must continue as if the lane did
+    /// not exist (not captured, or the lane could not run).
+    /// </summary>
+    private async Task<ResultadoDelTurno?> IntentarAyudaAsync(
+        Guid actor,
+        HiloConversacional conversacion,
+        string mensaje,
+        IReadOnlyList<(TipoDeMencion Tipo, ResultadoDeMencion Entidad)>? mencionesNuevas,
+        CancellationToken ct)
+    {
+        var texto = new TextoDeLaPregunta(mensaje);
+        if (PuertaDeAyuda.Evaluar(texto, mencionesNuevas is { Count: > 0 }) != DecisionDeAyuda.Capturar)
+        {
+            return null;
+        }
+
+        // Data wins: a person or subject the catalog knows keeps the question in the SQL lane. The
+        // catalog is cached and the SQL lane would load it anyway.
+        if (PuertaDeAyuda.NombraUnaEntidad(texto, await indice.ObtenerAsync(ct)))
+        {
+            return null;
+        }
+
+        var resultado = await carrilDeAyuda.ResolverAsync(actor, mensaje, ct);
+
+        switch (resultado.Desenlace)
+        {
+            case DesenlaceDelCarrilDeAyuda.Lista:
+                conversacion.RegistrarListaDeAyuda(new ListaDeAyudaServida(mensaje, resultado.Articulos));
+                return FabricasDelResultado.AyudaConLista(conversacion, resultado.Texto, resultado.Articulos);
+
+            case DesenlaceDelCarrilDeAyuda.SinArticulo:
+                return FabricasDelResultado.AyudaSinArticulo(conversacion);
+
+            default:
+                return null;
+        }
     }
 
     /// <summary>Resuelve la respuesta del usuario a un menú abierto.</summary>

@@ -1,6 +1,6 @@
 namespace Modules.Asistente.Application;
 
-/// <summary>Los cuatro resultados de turno que la capa arma sin pasar por el carril.</summary>
+/// <summary>Los resultados de turno que la capa arma sin pasar por el carril SQL.</summary>
 internal static class FabricasDelResultado
 {
     public static ResultadoDelTurno NecesitaAclaracion(
@@ -74,4 +74,74 @@ internal static class FabricasDelResultado
             // too, even though it never touched the model or the database — a greeting or a "what
             // can you do?" answer is still an answer to rate.
             ClaveDeRetroalimentacion: Guid.NewGuid());
+
+    /// <summary>The category of a turn the help lane answered with a list (or ended with the exit).</summary>
+    internal const string CategoriaDeAyuda = "ayuda";
+
+    /// <summary>The category of a help question that no visible article reached the floor for.</summary>
+    internal const string CategoriaDeAyudaSinArticulo = "ayuda_sin_articulo";
+
+    /// <summary>The category of a «Más detalle» request.</summary>
+    internal const string CategoriaDeAyudaDetalle = "ayuda_detalle";
+
+    /// <summary>
+    /// A help turn that lists one to three articles: zero model calls and, like the social lane, a
+    /// feedback token (a list is still an answer to rate).
+    /// </summary>
+    public static ResultadoDelTurno AyudaConLista(
+        HiloConversacional conversacion, string texto, IReadOnlyList<ArticuloDeAyudaServido> articulos) =>
+        new(EstadoDelTurno.Respondida,
+            texto,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            CategoriaDeAyuda,
+            LlamadasAlModelo: 0,
+            conversacion.Id,
+            ClaveDeRetroalimentacion: Guid.NewGuid(),
+            Ayuda: new AyudaDelTurno(ResultadoDeAyuda.Articulos, articulos));
+
+    /// <summary>
+    /// The help miss: the fixed text and the Help Center link, no token and no cause. Hidden and
+    /// absent articles produce exactly this.
+    /// </summary>
+    public static ResultadoDelTurno AyudaSinArticulo(HiloConversacional conversacion) =>
+        TextoFijoDeAyuda(conversacion, CategoriaDeAyudaSinArticulo, ResultadoDeAyuda.SinArticulo);
+
+    /// <summary>
+    /// «Ninguno me sirve»: the same text and link. When the thread held the list it refers to, the
+    /// turn carries the cause and the analytic row stores that list's question.
+    /// </summary>
+    public static ResultadoDelTurno AyudaDescartada(HiloConversacional conversacion, string? preguntaDeLaLista) =>
+        TextoFijoDeAyuda(conversacion, CategoriaDeAyuda, ResultadoDeAyuda.Descartada, preguntaDeLaLista)
+        with
+        {
+            Causa = preguntaDeLaLista is null ? null : CausaDelTurno.AyudaDescartada,
+        };
+
+    /// <summary>A «Más detalle» request that cannot be served: the same text and link.</summary>
+    public static ResultadoDelTurno AyudaDetalleNoDisponible(HiloConversacional conversacion) =>
+        TextoFijoDeAyuda(conversacion, CategoriaDeAyudaDetalle, ResultadoDeAyuda.DetalleNoDisponible);
+
+    private static ResultadoDelTurno TextoFijoDeAyuda(
+        HiloConversacional conversacion,
+        string categoria,
+        ResultadoDeAyuda resultado,
+        string? preguntaParaElRegistro = null) =>
+        new(EstadoDelTurno.NoContestable,
+            PoliticaDeAbstencion.TextoSinArticuloDeAyuda,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            categoria,
+            LlamadasAlModelo: 0,
+            conversacion.Id,
+            Ayuda: new AyudaDelTurno(
+                resultado, [], EnlaceAlCentro: true, PreguntaParaElRegistro: preguntaParaElRegistro));
 }

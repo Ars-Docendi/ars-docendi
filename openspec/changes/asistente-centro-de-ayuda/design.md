@@ -79,7 +79,7 @@ Revised after two throwaway spikes (retrieval: `ars-docendi-spikes/ayuda-vectori
 **Indexer:** `IndexadorDeAyuda` is a `BackgroundService` registered unconditionally.
 
 - **Startup never waits for it.** `ExecuteAsync` yields immediately and works in the background; host start, migrations and health do not depend on the runtime.
-- **Each attempt:** load the snapshot, compute `huella_corpus` (SHA-256), build fragments (`ReglaDeFragmentos` v1, D6); read the runtime's info route and compare its `model_id` with `ModeloDeEmbeddings`; read `asistente.ayuda_indice`. If model, dimension, corpus fingerprint and chunk rule match, mark ready. Otherwise take `pg_try_advisory_lock`, embed in batches of `TamanoDeLoteDeIndexacion`, check every dimension, and in one transaction insert the new generation, repoint `ayuda_indice` and delete other generations. A process that loses the lock polls `ayuda_indice` until the winner commits.
+- **Each attempt:** load the snapshot, compute `huella_corpus` (SHA-256), build fragments (`ReglaDeFragmentos` v1, D6); read the runtime's info route and compare its `model_id` with `ModeloDeEmbeddings`; read `asistente.ayuda_indice`. If model, model revision, dimension, passage prefix, corpus fingerprint and chunk rule match, mark ready. Otherwise take `pg_try_advisory_lock`, embed in batches of `TamanoDeLoteDeIndexacion`, check every dimension, and in one transaction insert the new generation, repoint `ayuda_indice` and delete other generations. A process that loses the lock polls `ayuda_indice` until the winner commits.
 - **Retry policy:** unreachable runtime, model or dimension mismatch, or a database failure is logged and retried after 10 s, 30 s, 60 s, then every 5 minutes, forever. The previous generation (if any) stays; the lane stays skipped until ready.
 - **Readiness** lives in a singleton `EstadoDelIndiceDeAyuda` read per turn. Building the full corpus took ≈100 s with bge-m3 on the spike CPU (to measure on each host).
 
@@ -98,8 +98,10 @@ CREATE TABLE IF NOT EXISTS asistente.ayuda_indice (
   generacion uuid NOT NULL,
   modelo text NOT NULL,
   dimension integer NOT NULL CHECK (dimension > 0),
-  huella_corpus text NOT NULL,
+  huella_corpus text NOT NULL,          -- corpus only (SHA-256 of the snapshot)
   regla_de_fragmentos integer NOT NULL,
+  revision_del_modelo text NOT NULL,    -- what the vectors mean, besides modelo and dimension
+  prefijo_de_pasaje text NOT NULL,
   construido_en timestamptz NOT NULL DEFAULT now()
 );
 
@@ -164,6 +166,22 @@ ALTER TABLE asistente.registro_analitico ADD CONSTRAINT registro_analitico_causa
 **Why the gate is now the only barrier:** data questions scored 0.401–0.661 top-1 with bge-m3 (median 0.460). At the old best threshold (0.531) 1/8 would pass by score alone; at a floor near the bottom of the answerable distribution essentially all would. **The gate was not implemented or validated in the spike: it is the top remaining risk**, and the eval must contain data negatives (D10) on top of the test that no question of the four existing datasets is captured (D11).
 
 **Lane outcomes:** `Lista` (1–3 candidates), `SinArticulo` (floor miss, never falls through), `Omitida` (runtime down or timed out, breaker open, index not ready or built for another model, no calibration entry): the turn continues exactly as it would without the lane.
+
+**Gate measurement (apply, task 7.4, 2026-12-02).** `PuertaDeAyuda` over the spike's 61 questions, plus every question of `ejemplos-sql.json` (32) and the capacidad (62), robustez (23), compuestas (39), dialogo (11) and social (20) datasets (187 data-lane questions in total).
+
+| Spike type       | Questions | Captured      | Missed / vetoed |
+| ---------------- | --------- | ------------- | --------------- |
+| directa          | 10        | 10            | 0               |
+| parafrasis       | 15        | 15            | 0               |
+| etiqueta         | 10        | 10            | 0               |
+| problema         | 8         | 6             | 2               |
+| sin_articulo     | 10        | 9             | 1               |
+| **how-to total** | **53**    | **50 (94 %)** | **3**           |
+| datos            | 8         | 0             | 8 vetoed        |
+
+Data-lane questions of the other sources: 187 of 187 not captured (0 wrongly captured). Missed how-to questions, verbatim: «ya paso por decanato y mi pedido sigue figurando en proceso, esta trabado?» (a status symptom with no procedural word: `trabado` is also how a data question says «pedidos trabados», so it is not a marker), «desactive el periodo sin querer, se perdieron los pedidos?» (same shape), «como imprimo el listado de alumnos de mi comision» (vetoed by `listado`: data wins).
+
+**These figures are optimistic.** The markers were designed after reading the 61 questions, so the set is not a blind test. History: the first version captured 49/53 how-to and wrongly captured 1 data question («¿Qué reservas de aula se rechazaron y por qué motivo?», because `por qué` counted after «y»); two principled changes followed (a quoted interface label counts as a marker; `por qué` counts only at the start of a clause). A second set of 30 how-to phrasings written by the implementer, not drawn from any dataset, scored 16/30 and, after widening the classes (interrogative «cómo» anywhere, «manera de», «qué pasa si», explanations, symptoms of the interface, «a quién le pido», «sesión», «opción»), 27/30; it is therefore also tuned, not held out. The data side was never tuned: the only edits made because of it are the `por qué` fix above and an external-system veto (`Guaraní`, because «¿Cómo me inscribo a una materia en Guaraní?» is a capacidad-dataset refusal probe). Real recall on user phrasing is unknown until the help axis of the evaluation (D10) runs. Phrasing that states a symptom without a procedural word is the known blind spot; those questions fall to the SQL lane, which abstains.
 
 **Floor, not separator.** Spike: out-of-corpus top-1 0.473–0.583 overlaps correct answers 0.499–0.784; the best threshold still answered 3/10 out-of-corpus questions; the zero-error threshold abstained on 11/43 answerable ones; a 2-fold check did not hold zero errors. So the floor only removes very far matches and the list carries the uncertainty.
 

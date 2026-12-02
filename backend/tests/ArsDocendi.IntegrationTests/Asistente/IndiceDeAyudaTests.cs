@@ -149,6 +149,29 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_change_of_model_revision_or_passage_prefix_re_embeds_although_model_and_corpus_are_the_same()
+    {
+        var primero = new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a");
+        var construido = await IndexarAsync(primero, Opciones("modelo-a", revision: "r1"));
+
+        // Both are stored in their own columns, apart from the corpus fingerprint.
+        Assert.Equal(1, await ContarAsync(
+            "SELECT count(*) FROM asistente.ayuda_indice WHERE revision_del_modelo = 'r1' AND prefijo_de_pasaje = ''"));
+
+        var otraRevision = new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a");
+        var conRevision = await IndexarAsync(otraRevision, Opciones("modelo-a", revision: "r2"));
+        Assert.NotEqual(construido.Generacion, conRevision.Generacion);
+        Assert.True(otraRevision.LotesDePasajes > 0);
+
+        var otroPrefijo = new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a");
+        var opciones = Opciones("modelo-a", revision: "r2");
+        opciones.Ayuda.PrefijoDePasaje = "passage: ";
+        var conPrefijo = await IndexarAsync(otroPrefijo, opciones);
+        Assert.NotEqual(conRevision.Generacion, conPrefijo.Generacion);
+        Assert.True(otroPrefijo.LotesDePasajes > 0);
+    }
+
+    [Fact]
     public async Task The_text_sent_to_the_generator_contains_title_keywords_and_body()
     {
         var generador = new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a");
@@ -345,6 +368,7 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
             Options.Create(opciones),
             new CadenaDuena(Cadena),
             estado,
+            new FuentesDeAyuda(RecursosDeAyuda.LeerSnapshot, RecursosDeAyuda.LeerCalibracion),
             reloj,
             NullLogger<IndexadorDeAyuda>.Instance);
 

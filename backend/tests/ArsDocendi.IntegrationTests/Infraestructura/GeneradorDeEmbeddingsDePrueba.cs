@@ -28,6 +28,9 @@ internal sealed class GeneradorDeEmbeddingsDePrueba(
     /// <summary>Makes every call fail as if the runtime were down.</summary>
     public bool Caido { get; set; }
 
+    /// <summary>Makes every question embedding fail with this reason (the passage path is unaffected).</summary>
+    public MotivoDeFalloDeEmbeddings? FalloDeLaConsulta { get; set; }
+
     /// <summary>The model identifier the fake runtime reports.</summary>
     public string Modelo { get; set; } = modelo;
 
@@ -76,6 +79,11 @@ internal sealed class GeneradorDeEmbeddingsDePrueba(
         {
             _consultasHechas++;
             _consultas.Add(texto);
+        }
+
+        if (FalloDeLaConsulta is { } motivo)
+        {
+            throw new FalloDeEmbeddingsException(motivo, $"Falla simulada de la consulta ({motivo}).");
         }
 
         return Task.FromResult(Elegir(texto));

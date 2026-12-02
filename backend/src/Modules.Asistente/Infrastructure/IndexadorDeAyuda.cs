@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Security.Cryptography;
-using System.Text;
 using ArsDocendi.Shared.Persistencia;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -29,6 +27,7 @@ internal sealed class IndexadorDeAyuda(
     IOptions<OpcionesAsistente> opciones,
     CadenaDuena cadena,
     EstadoDelIndiceDeAyuda estado,
+    FuentesDeAyuda fuentes,
     TimeProvider reloj,
     ILogger<IndexadorDeAyuda> log) : BackgroundService
 {
@@ -135,7 +134,7 @@ internal sealed class IndexadorDeAyuda(
         RecursosCargados recursos;
         try
         {
-            recursos = _recursos ??= RecursosCargados.Cargar();
+            recursos = _recursos ??= new RecursosCargados(fuentes.Snapshot, fuentes.Fragmentos, fuentes.Calibracion);
         }
         catch (InvalidOperationException excepcion)
         {
@@ -156,7 +155,7 @@ internal sealed class IndexadorDeAyuda(
         }
 
         var cronometro = Stopwatch.StartNew();
-        var esperada = HuellaDeEntradas(recursos.Snapshot.Huella, valores);
+        var esperada = recursos.Snapshot.Huella;
 
         // Not pooled: the build lock is a session lock and must die with this connection.
         var cadenaDedicada = new NpgsqlConnectionStringBuilder(cadena.Valor) { Pooling = false };
@@ -208,7 +207,8 @@ internal sealed class IndexadorDeAyuda(
                 Publicar(
                     new IndicePersistido(
                         generacion, valores.ModeloDeEmbeddings, valores.DimensionDeEmbeddings, esperada,
-                        ReglaDeFragmentos.Version, recursos.Fragmentos.Count),
+                        ReglaDeFragmentos.Version, valores.RevisionDelModelo, valores.PrefijoDePasaje,
+                        recursos.Fragmentos.Count),
                     recursos,
                     calibracion);
                 log.LogInformation(
@@ -363,14 +363,17 @@ internal sealed class IndexadorDeAyuda(
         await using (var apuntar = new NpgsqlCommand(
             """
             INSERT INTO asistente.ayuda_indice
-                (unica, generacion, modelo, dimension, huella_corpus, regla_de_fragmentos, construido_en)
-            VALUES (true, @generacion, @modelo, @dimension, @huella, @regla, now())
+                (unica, generacion, modelo, dimension, huella_corpus, regla_de_fragmentos,
+                 revision_del_modelo, prefijo_de_pasaje, construido_en)
+            VALUES (true, @generacion, @modelo, @dimension, @huella, @regla, @revision, @prefijo, now())
             ON CONFLICT (unica) DO UPDATE SET
                 generacion = EXCLUDED.generacion,
                 modelo = EXCLUDED.modelo,
                 dimension = EXCLUDED.dimension,
                 huella_corpus = EXCLUDED.huella_corpus,
                 regla_de_fragmentos = EXCLUDED.regla_de_fragmentos,
+                revision_del_modelo = EXCLUDED.revision_del_modelo,
+                prefijo_de_pasaje = EXCLUDED.prefijo_de_pasaje,
                 construido_en = EXCLUDED.construido_en
             """,
             conexion,
@@ -381,6 +384,8 @@ internal sealed class IndexadorDeAyuda(
             apuntar.Parameters.AddWithValue("dimension", valores.DimensionDeEmbeddings);
             apuntar.Parameters.AddWithValue("huella", huella);
             apuntar.Parameters.AddWithValue("regla", ReglaDeFragmentos.Version);
+            apuntar.Parameters.AddWithValue("revision", valores.RevisionDelModelo);
+            apuntar.Parameters.AddWithValue("prefijo", valores.PrefijoDePasaje);
             await apuntar.ExecuteNonQueryAsync(ct);
         }
 
@@ -407,10 +412,13 @@ internal sealed class IndexadorDeAyuda(
         int dimension;
         string huella;
         int regla;
+        string revision;
+        string prefijo;
 
         await using (var puntero = new NpgsqlCommand(
             """
-            SELECT generacion, modelo, dimension, huella_corpus, regla_de_fragmentos
+            SELECT generacion, modelo, dimension, huella_corpus, regla_de_fragmentos,
+                   revision_del_modelo, prefijo_de_pasaje
               FROM asistente.ayuda_indice
              WHERE unica
             """,
@@ -427,6 +435,8 @@ internal sealed class IndexadorDeAyuda(
             dimension = lector.GetInt32(2);
             huella = lector.GetString(3);
             regla = lector.GetInt32(4);
+            revision = lector.GetString(5);
+            prefijo = lector.GetString(6);
         }
 
         await using var contar = new NpgsqlCommand(
@@ -437,7 +447,7 @@ internal sealed class IndexadorDeAyuda(
         contar.Parameters.AddWithValue("dimension", valores.DimensionDeEmbeddings);
         var fragmentos = Convert.ToInt32(await contar.ExecuteScalarAsync(ct), System.Globalization.CultureInfo.InvariantCulture);
 
-        return new IndicePersistido(generacion, modelo, dimension, huella, regla, fragmentos);
+        return new IndicePersistido(generacion, modelo, dimension, huella, regla, revision, prefijo, fragmentos);
     }
 
     private static bool Coincide(
@@ -447,6 +457,8 @@ internal sealed class IndexadorDeAyuda(
         && persistido.Dimension == valores.DimensionDeEmbeddings
         && string.Equals(persistido.Huella, huellaEsperada, StringComparison.Ordinal)
         && persistido.Regla == ReglaDeFragmentos.Version
+        && string.Equals(persistido.Revision, valores.RevisionDelModelo, StringComparison.Ordinal)
+        && string.Equals(persistido.Prefijo, valores.PrefijoDePasaje, StringComparison.Ordinal)
         && persistido.Fragmentos == fragmentosEsperados;
 
     private static async Task<bool> TomarCandadoAsync(NpgsqlConnection conexion, CancellationToken ct)
@@ -474,19 +486,6 @@ internal sealed class IndexadorDeAyuda(
                 "runtime_inalcanzable",
                 $"El runtime de embeddings no está disponible ({falla.Motivo}).",
                 falla);
-
-    /// <summary>
-    /// The value stored in <c>ayuda_indice.huella_corpus</c>: the corpus fingerprint plus a short
-    /// hash of the inputs that change what a vector means but have no column of their own (the model
-    /// revision and the passage prefix), so changing either re-embeds the corpus.
-    /// </summary>
-    internal static string HuellaDeEntradas(string huellaDelCorpus, OpcionesDeAyuda valores)
-    {
-        var extra = Convert.ToHexStringLower(
-            SHA256.HashData(Encoding.UTF8.GetBytes(valores.RevisionDelModelo + "\n" + valores.PrefijoDePasaje)));
-
-        return $"{huellaDelCorpus}:{extra[..16]}";
-    }
 
     private void Publicar(MotivoDeIndisponibilidad motivo) =>
         estado.Publicar(new InstantaneaDelIndiceDeAyuda(
@@ -526,18 +525,11 @@ internal sealed class IndexadorDeAyuda(
     }
 
     private sealed record IndicePersistido(
-        Guid Generacion, string Modelo, int Dimension, string Huella, int Regla, int Fragmentos);
+        Guid Generacion, string Modelo, int Dimension, string Huella, int Regla, string Revision, string Prefijo,
+        int Fragmentos);
 
     private sealed record RecursosCargados(
-        SnapshotDeAyuda Snapshot, IReadOnlyList<FragmentoDeAyuda> Fragmentos, CalibracionDeAyuda Calibracion)
-    {
-        public static RecursosCargados Cargar()
-        {
-            var snapshot = RecursosDeAyuda.LeerSnapshot();
-            return new RecursosCargados(
-                snapshot, ReglaDeFragmentos.Construir(snapshot), RecursosDeAyuda.LeerCalibracion());
-        }
-    }
+        SnapshotDeAyuda Snapshot, IReadOnlyList<FragmentoDeAyuda> Fragmentos, CalibracionDeAyuda Calibracion);
 
     /// <summary>A failed attempt, with the state to publish and the category to log.</summary>
     private sealed class FalloDelIntento(

@@ -347,7 +347,19 @@ public static class ModuleExtensions
             GeneradorDeEmbeddingsHttp.Cliente, cliente => cliente.Timeout = Timeout.InfiniteTimeSpan);
         services.AddSingleton<IGeneradorDeEmbeddings, GeneradorDeEmbeddingsHttp>();
         services.AddSingleton<EstadoDelIndiceDeAyuda>();
+        services.AddSingleton(new FuentesDeAyuda(RecursosDeAyuda.LeerSnapshot, RecursosDeAyuda.LeerCalibracion));
         services.AddHostedService<IndexadorDeAyuda>();
+
+        // The help lane itself: scoped because it reads the actor's permissions from identity, which is.
+        // The retrieval query opens the owner connection per call and holds no state.
+        services.AddScoped<IConsultasDeAyuda, ConsultasDeAyuda>();
+        services.AddScoped(sp => new CarrilDeAyuda(
+            sp.GetRequiredService<EstadoDelIndiceDeAyuda>(),
+            sp.GetRequiredService<IGeneradorDeEmbeddings>(),
+            sp.GetRequiredService<IConsultasDeAyuda>(),
+            sp.GetRequiredService<FuentesDeAyuda>(),
+            sp.GetRequiredService<ArsDocendi.Shared.Identity.IConsultasIdentity>(),
+            sp.GetRequiredService<ILogger<CarrilDeAyuda>>()));
 
         // States at startup whether redaction masks sensible-valor. It reads the
         // options without validating them: see AnuncioDeLaRedaccion.

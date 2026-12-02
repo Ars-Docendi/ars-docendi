@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using ArsDocendi.Shared.Identity;
 using ArsDocendi.Shared.Persistencia;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -80,6 +81,7 @@ internal sealed class BancoDelAsistente
         DisponibilidadDelModuloFalsa? disponibilidadDelModuloFalsa = null,
         ConsultasIdentityFalsa? identidadFalsa = null,
         IAccesoAlAsistente? acceso = null,
+        CarrilDeAyuda? carrilDeAyuda = null,
         params string[] guion)
     {
         var valores = configuracion ?? new OpcionesAsistente();
@@ -187,12 +189,31 @@ internal sealed class BancoDelAsistente
                     candadoDelTurno,
                     losVinculos,
                     lasFichas,
+                    // Unless a test brings a lane that can run, the lane is the one a deployment without
+                    // an index has: the index state never leaves its initial value, so it is skipped.
+                    carrilDeAyuda ?? CarrilDeAyudaSinIndice(identidad),
                     contador,
                     opciones,
                     elReloj,
                     logCapa ?? NullLogger<CapaConversacional>.Instance);
             },
         };
+    }
+
+    /// <summary>A help lane whose index is not ready: every captured question skips it.</summary>
+    internal static CarrilDeAyuda CarrilDeAyudaSinIndice(IConsultasIdentity identidad) =>
+        new(
+            new EstadoDelIndiceDeAyuda(),
+            new GeneradorDeEmbeddingsDePrueba(),
+            new ConsultasDeAyudaQueNoSeUsan(),
+            new FuentesDeAyuda(RecursosDeAyuda.LeerSnapshot, RecursosDeAyuda.LeerCalibracion),
+            identidad,
+            NullLogger<CarrilDeAyuda>.Instance);
+
+    private sealed class ConsultasDeAyudaQueNoSeUsan : IConsultasDeAyuda
+    {
+        public Task<IReadOnlyList<CandidatoDeAyuda>> BuscarAsync(BusquedaDeAyuda busqueda, CancellationToken ct) =>
+            throw new InvalidOperationException("The help index is not ready: the lane must not query.");
     }
 
     /// <summary>

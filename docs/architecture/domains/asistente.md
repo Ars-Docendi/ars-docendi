@@ -564,7 +564,9 @@ una pregunta autocontenida, y la capa es quien la calcula.
 
 ```
 resolver hilo
-  └─ enrutador social/meta        ← se SALTEA si hay aclaración pendiente
+  └─ acción de ayuda («Ninguno me sirve», «Más detalle»)   ← antes del social, sin modelo
+       └─ enrutador social/meta   ← se SALTEA si hay aclaración pendiente
+            └─ carril de ayuda    ← también se saltea con aclaración; sin modelo, sin cupo
        └─ reconocedor de aclaración
             └─ detector de cambio de tema
                  └─ reescritor    ← única llamada al modelo de la capa; solo con historial
@@ -574,6 +576,15 @@ resolver hilo
 
 Cada posición tiene un motivo:
 
+- **El carril de ayuda va justo después del social y antes del pivote y del reescritor**
+  (asistente-centro-de-ayuda, D7). Una puerta léxica (`PuertaDeAyuda`) toma sólo la pregunta con un
+  marcador de procedimiento y sin ningún veto: **los datos ganan** (palabras de datos, dígitos,
+  menciones, entidades del catálogo). Es la única barrera entre una pregunta de datos y una lista
+  de artículos, porque el piso de similitud es demasiado bajo para separarlas. Una lista o un
+  «no encontré un artículo de ayuda sobre eso» no pasan al carril SQL ni entran al segmento
+  (`conversacion.Agregar` no se llama), no llaman al modelo y no consumen cupo, así que corren con
+  el proveedor caído, la cuota agotada o en mantenimiento; sólo `SinAcceso` los corta. Si el índice no
+  está disponible el carril se omite y el turno sigue como si no existiera.
 - **El enrutador social se saltea con un menú abierto.** Si no, un «gracias» le
   robaría la respuesta a la aclaración y el menú quedaría colgado.
 - **El reconocedor corre antes del reescritor** y le entrega la etiqueta canónica.

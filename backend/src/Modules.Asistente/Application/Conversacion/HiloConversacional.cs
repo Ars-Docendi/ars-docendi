@@ -72,6 +72,23 @@ public sealed class HiloConversacional(Guid id, Guid actor)
     /// </summary>
     internal IdentidadDelUltimoRegistrado? UltimoRegistrado { get; private set; }
 
+    /// <summary>
+    /// The help list this thread served last, which «Ninguno me sirve» and «Más detalle» refer to.
+    /// It lives and dies with the thread: after the thread expires nothing can be anchored to it.
+    /// </summary>
+    internal ListaDeAyudaServida? UltimaListaDeAyuda { get; private set; }
+
+    /// <summary>Records the help list just served, replacing the previous one.</summary>
+    internal void RegistrarListaDeAyuda(ListaDeAyudaServida lista) => UltimaListaDeAyuda = lista;
+
+    /// <summary>Takes the served list and forgets it, so one list can be dismissed only once.</summary>
+    internal ListaDeAyudaServida? ConsumirListaDeAyuda()
+    {
+        var lista = UltimaListaDeAyuda;
+        UltimaListaDeAyuda = null;
+        return lista;
+    }
+
     /// <summary>Agrega un turno resuelto por el carril SQL y renueva la vigencia.</summary>
     public void Agregar(
         string pregunta,

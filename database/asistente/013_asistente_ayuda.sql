@@ -30,6 +30,8 @@ BEGIN
         dimension           integer     NOT NULL CHECK (dimension > 0),
         huella_corpus       text        NOT NULL,
         regla_de_fragmentos integer     NOT NULL,
+        revision_del_modelo text        NOT NULL,
+        prefijo_de_pasaje   text        NOT NULL,
         construido_en       timestamptz NOT NULL DEFAULT now()
     );
 
@@ -50,7 +52,7 @@ BEGIN
     );
 
     COMMENT ON TABLE asistente.ayuda_indice IS
-        'Single-row pointer to the active generation of the Help Center index, with the model, dimension, corpus fingerprint and chunk rule it was built from.';
+        'Single-row pointer to the active generation of the Help Center index, with the model, its revision, dimension, passage prefix, corpus fingerprint and chunk rule it was built from.';
     COMMENT ON TABLE asistente.ayuda_fragmento IS
         'Embedded Help Center fragments, one generation at a time. Queries must filter by model and dimension and join the active generation: the column is dimensionless.';
 END

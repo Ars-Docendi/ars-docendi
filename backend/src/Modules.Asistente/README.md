@@ -1267,8 +1267,8 @@ advisory lock de sesión (`asistente:ayuda:indexador`, conexión propia sin pool
 lotes y, recién entonces, en **una transacción** inserta la generación nueva, repunta `ayuda_indice` y borra
 las demás. Una falla en cualquier punto deja intacta la generación anterior. Un proceso que pierde el lock
 mira cada 5 s hasta que el ganador confirma. Reintentos tras una falla: 10 s, 30 s, 60 s y luego cada 5 min,
-sin fin. `huella_corpus` guarda la huella del snapshot más un hash corto de la revisión y el prefijo de
-pasaje, para que cambiar cualquiera de los dos re-embeba aunque no tengan columna propia.
+sin fin. `huella_corpus` guarda sólo la huella del snapshot; la revisión del modelo y el prefijo de pasaje tienen
+columna propia (`revision_del_modelo`, `prefijo_de_pasaje`), así que cambiar cualquiera de los dos re-embebe.
 
 **Estado.** `EstadoDelIndiceDeAyuda.Actual` devuelve una `InstantaneaDelIndiceDeAyuda`: `IndiceListo`,
 generación, modelo, dimensión, huella del corpus, regla, cantidad de fragmentos, la entrada de calibración
@@ -1278,6 +1278,21 @@ exige índice listo **y** una entrada en `calibracion-ayuda.json` para el modelo
 con la lista vacía el carril queda no disponible. Toda consulta de similitud tiene que leer de
 `SqlDelIndiceDeAyuda.FragmentosActivos` (generación activa, mismo modelo y dimensión): la columna no tiene
 dimensión fija y mezclar dimensiones hace fallar la consulta.
+
+**Carril de ayuda** (`PuertaDeAyuda`, `CarrilDeAyuda`, `ConsultasDeAyuda`; commit 6 del change). La capa conversacional lo
+intenta justo después del social: la puerta léxica decide (marcador de procedimiento y ningún veto; los datos
+ganan), el carril embebe la pregunta (`IGeneradorDeEmbeddings`, 1000 ms, breaker), lee los códigos de permisos
+del actor de `IConsultasIdentity` y `ConsultasDeAyuda` corre **una** sentencia: generación activa, mismo modelo y
+dimensión, predicado de permisos del módulo y del artículo **antes** de ordenar, mejor fragmento por artículo,
+piso de `calibracion-ayuda.json` y los tres mejores, con `statement_timeout` local a la transacción. Sin índice
+listo o sin entrada de calibración, con el runtime caído, con timeout, con el breaker de embeddings abierto o
+con una falla de la consulta el carril se **omite** y el turno sigue por el carril SQL. Todo lo demás termina
+ahí: una lista (`respondida`, token de retroalimentación) o el texto fijo «No encontré un artículo de ayuda sobre
+eso» (`no_contestable`, sin token); en los dos casos cero llamadas al modelo y sin cupo. El texto de la lista se
+copia del snapshot (`TextoDeAyuda`): un marco fijo, el texto literal del primer artículo según el tipo de su mejor
+fragmento y los títulos de los otros. El hilo guarda la última lista servida (`UltimaListaDeAyuda`) para
+«Ninguno me sirve», que registra la causa `ayuda_descartada` sólo si el hilo la tiene. Los logs llevan resultado,
+tipo del mejor fragmento, puntaje redondeado y milisegundos; nunca la pregunta ni nada de un artículo oculto.
 
 **Qué no rompe el arranque:** runtime caído o ausente, extensión `vector` sin instalar (tablas ausentes),
 calibración sin entrada y un recurso embebido mal formado dejan el índice "no disponible" con su motivo y un
