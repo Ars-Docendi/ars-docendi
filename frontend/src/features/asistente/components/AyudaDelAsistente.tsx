@@ -4,6 +4,10 @@ import { helpIcon } from "../../../app/shell/icons";
 import { useAccesoAlAsistente } from "../hooks/useAccesoAlAsistente";
 import { useDescartarAlClicAfuera } from "../../../shared/hooks/useDescartarAlClicAfuera";
 
+/** The help sentence. The backend says the same in `RedaccionDeCapacidades`. */
+const FRASE_DE_AYUDA =
+  "También podés preguntarme cómo se hace algo en el sistema: te respondo con los artículos del Centro de ayuda.";
+
 /** Qué es el asistente, hasta dónde llega y qué no hace, detrás de un «?». */
 export function AyudaDelAsistente() {
   const { capacidades } = useAccesoAlAsistente();
@@ -34,6 +38,9 @@ export function AyudaDelAsistente() {
           <p className="adoc-asistente-inicio-alcance">
             {capacidades.alcance} Conozco {areasDeDatos(capacidades.tablas)} del sistema.
           </p>
+          {/* Unconditional: help answers need no flag, and an unavailable help lane falls back
+              to the data pipeline like any other transient outage (asistente-centro-de-ayuda, D8). */}
+          <p className="adoc-asistente-inicio-alcance">{FRASE_DE_AYUDA}</p>
 
           {capacidades.noPuede.length > 0 && (
             // Sin límites no queda ni el rótulo.

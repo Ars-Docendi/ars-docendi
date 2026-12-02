@@ -6,16 +6,21 @@ import { FichaDelElemento } from "./FichaDelElemento";
 import { Opciones } from "./Opciones";
 import { ProcedenciaDeLosDatos } from "./ProcedenciaDeLosDatos";
 import { Razonamiento } from "./Razonamiento";
+import { RespuestaDeAyuda } from "./RespuestaDeAyuda";
 import { TablaDeResultado } from "./TablaDeResultado";
 import { TextoConVinculos } from "./TextoConVinculos";
 import { tipoConFicha } from "../utils/destinos";
-import type { EstadoDelTurno, RespuestaDelAsistente } from "../types";
+import type { AccionDeAyuda, EstadoDelTurno, RespuestaDelAsistente } from "../types";
 
 interface CuerpoDeLaRespuestaProps {
   respuesta: RespuestaDelAsistente;
   /** La pregunta del turno, para el título de la tabla ampliada. */
   pregunta: string;
   onElegir: (pregunta: string) => void;
+  /** The «Ninguno me sirve» / «Más detalle» button of a help list: its action and its label. */
+  onAyuda?: (accion: AccionDeAyuda, etiqueta: string) => void;
+  /** Cupo agotado, tope o mantenimiento: sin modelo no se ofrece «Más detalle». */
+  bloqueado?: boolean;
   enVuelo: boolean;
   /** Modo debug: ver `Mensaje`. */
   debug: boolean;
@@ -32,6 +37,8 @@ export function CuerpoDeLaRespuesta({
   respuesta,
   pregunta,
   onElegir,
+  onAyuda,
+  bloqueado = false,
   enVuelo,
   debug,
   editando,
@@ -75,12 +82,23 @@ export function CuerpoDeLaRespuesta({
         </p>
       )}
 
-      <MarcoDelEstado estado={respuesta.estado}>
-        <TextoConVinculos
-          texto={respuesta.respuesta}
-          vinculos={principal ? [] : (respuesta.vinculosDelTexto ?? [])}
+      {respuesta.ayuda ? (
+        // A help turn draws its own text, card and links (asistente-centro-de-ayuda, D8).
+        <RespuestaDeAyuda
+          respuesta={respuesta}
+          ayuda={respuesta.ayuda}
+          onAyuda={onAyuda}
+          bloqueado={bloqueado}
+          enVuelo={enVuelo}
         />
-      </MarcoDelEstado>
+      ) : (
+        <MarcoDelEstado estado={respuesta.estado}>
+          <TextoConVinculos
+            texto={respuesta.respuesta}
+            vinculos={principal ? [] : (respuesta.vinculosDelTexto ?? [])}
+          />
+        </MarcoDelEstado>
+      )}
 
       {principal && <FichaDelElemento principal={principal} />}
 

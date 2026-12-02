@@ -599,6 +599,10 @@ otro caso, el genérico.
 esa misma presentación. Las dos superficies contestan «¿qué podés hacer?», y que se
 contradijeran sería el defecto más visible de las dos.
 
+También dice, siempre y sin flag, que las preguntas de «cómo se hace algo» se responden con
+artículos del Centro de ayuda (`RedaccionDeCapacidades.FraseDeAyuda`); el «?» del frontend dice
+lo mismo.
+
 ## Proveedor del modelo
 
 `IProveedorDeModelo` (en `Application/`) es la interfaz propia detrás de la cual

@@ -50,6 +50,43 @@ export interface PrincipalDeLaRespuesta {
   datos: Record<string, string>;
 }
 
+/**
+ * What a help turn resolved to. The offers («Ninguno me sirve», «Más detalle») are DERIVED from it:
+ * they exist exactly when it is `articulos` (asistente-centro-de-ayuda, D8).
+ */
+export type ResultadoDeAyuda =
+  | "articulos"
+  | "sin_articulo"
+  | "descartada"
+  | "detalle"
+  | "detalle_sin_respuesta"
+  | "detalle_no_disponible";
+
+/** A Help Center article a help answer points to. `id` is `"<modulo>/<articulo>"`. */
+export interface ArticuloDeAyuda {
+  id: string;
+  titulo: string;
+  /** The title of the article's Help Center module. */
+  modulo: string;
+  /** The element id of the best fragment (`paso-3`, `preguntas-frecuentes`), or `null`. */
+  ancla: string | null;
+}
+
+/** The help part of a response. `null`/absent on every turn that is not a help turn. */
+export interface AyudaDelTurno {
+  resultado: ResultadoDeAyuda;
+  /** Up to three, best first; the first is the one `respuesta` quotes. */
+  articulos: ArticuloDeAyuda[];
+  /** The article text, verbatim. Only on `detalle` and `detalle_sin_respuesta`. */
+  textoDelArticulo: string | null;
+  /** Whether to offer a link to the Help Center home. Never a link to an article. */
+  enlaceAlCentro: boolean;
+}
+
+/** The button of a help list, as it travels in the request. */
+export type AccionDeAyuda =
+  { accion: "ninguno_me_sirve" } | { accion: "mas_detalle"; articulo: string };
+
 export interface RespuestaDelAsistente {
   estado: EstadoDelTurno;
   respuesta: string;
@@ -84,6 +121,8 @@ export interface RespuestaDelAsistente {
    * El id de `GET /historial` en el que quedó este turno (design.md D13 de asistente-rediseno-v3).
    */
   conversacion?: string | null;
+  /** Present only on a help turn (asistente-centro-de-ayuda). */
+  ayuda?: AyudaDelTurno | null;
 }
 
 export interface AreaCubierta {
@@ -332,6 +371,11 @@ export interface TurnoDeLaConversacion {
    * (asistente-optimizaciones-modelo-local, D9).
    */
   redaccionParcial?: string;
+  /**
+   * The help button this turn was sent with, if any: a retry must send it again, and a turn born
+   * from a button cannot be edited or repeated as a plain question.
+   */
+  ayuda?: AccionDeAyuda;
   /** Mensaje comprensible cuando el pedido falló por transporte. */
   error?: string;
   /** El usuario dejó de esperarlo: el request se soltó de este lado. No es un error. */

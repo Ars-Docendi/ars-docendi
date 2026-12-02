@@ -12,6 +12,13 @@ internal static class RedaccionDeCapacidades
     /// <summary>Cuántas áreas se nombran antes de resumir el resto.</summary>
     private const int AreasQueSeNombran = 6;
 
+    /// <summary>
+    /// Sentence about how-to questions, unconditional: the help lane needs no flag. The frontend's
+    /// «?» control says the same (AyudaDelAsistente.tsx).
+    /// </summary>
+    internal const string FraseDeAyuda =
+        "También podés preguntarme cómo se hace algo en el sistema: te respondo con los artículos del Centro de ayuda.";
+
     /// <summary>Redacta el catálogo.</summary>
     public static string Texto(CapacidadesDelActor capacidades)
     {
@@ -57,6 +64,9 @@ internal static class RedaccionDeCapacidades
                 texto.AppendLine(CultureInfo.InvariantCulture, $"- {ejemplo}");
             }
         }
+
+        texto.AppendLine();
+        texto.AppendLine(FraseDeAyuda);
 
         texto.AppendLine();
         texto.AppendLine("Lo que no hago:");

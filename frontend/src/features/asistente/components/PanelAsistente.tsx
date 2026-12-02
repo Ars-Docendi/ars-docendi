@@ -16,7 +16,7 @@ import { useDisponibilidadDelModelo } from "../hooks/useDisponibilidadDelModelo"
 import { usePreferenciaDelRail } from "../hooks/usePreferenciaDelRail";
 import type { Asistente } from "../hooks/useAsistente";
 import type { HistorialAsistente } from "../hooks/useHistorialAsistente";
-import type { MencionEnPregunta } from "../types";
+import type { AccionDeAyuda, MencionEnPregunta } from "../types";
 import { developmentAuthEnabled } from "../../../shared/auth/developmentAuth";
 import { obtenerSesionDesarrollo } from "../../../shared/auth/dev/session";
 import { usePantallaTelefono } from "../../../shared/ui/usePantallaTelefono";
@@ -105,12 +105,15 @@ export function PanelAsistente({
   // se queda donde está con «Ir al final» a mano.
   const { hilo, anclado, irAlFinal, onScroll } = useAnclaAlFinal(turnos);
 
-  async function enviar(mensaje: string, menciones?: MencionEnPregunta[]) {
+  async function enviar(mensaje: string, menciones?: MencionEnPregunta[], ayuda?: AccionDeAyuda) {
     // Mientras hay un turno en vuelo no se envía nada —ni por Enter, ni por el botón, ni por un
     // chip—, pero se puede seguir escribiendo: el borrador no se toca.
-    if (enVuelo || bloqueado) return;
+    // «Ninguno me sirve» is the one exception to the block: it costs no model call and the backend
+    // serves it under quota, cap and maintenance, so refusing it here would leave a dead button.
+    const esSalidaDeAyuda = ayuda?.accion === "ninguno_me_sirve";
+    if (enVuelo || (bloqueado && !esSalidaDeAyuda)) return;
     setBorrador("");
-    await preguntar(mensaje, menciones);
+    await preguntar(mensaje, menciones, ayuda);
   }
 
   // SIN ACCESO NO HAY FORMULARIO. Con 403 el campo y el botón quedaban activos y el rechazo recién
@@ -196,6 +199,9 @@ export function PanelAsistente({
                   <Conversacion
                     turnos={turnos}
                     onElegir={enviar}
+                    // The button of a help list goes through the same send path: its label is
+                    // the message and the action rides in the request.
+                    onAyuda={(accion, etiqueta) => void enviar(etiqueta, undefined, accion)}
                     onReintentar={(id) => void reintentar(id)}
                     onReejecutar={(id) => void asistente.reejecutar(id)}
                     onEditarYReenviar={(texto) => void reenviarUltima(texto)}

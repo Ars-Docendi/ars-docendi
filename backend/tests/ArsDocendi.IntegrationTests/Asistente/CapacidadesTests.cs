@@ -271,6 +271,22 @@ public sealed class CapacidadesTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task La_meta_pregunta_dice_que_las_preguntas_de_como_se_hace_se_responden_con_articulos()
+    {
+        // asistente-capacidades: the answer says the actor can ask how-to questions and get help
+        // articles, with no flag and still at zero model calls.
+        await SembrarAsync();
+        var banco = Banco();
+
+        var turno = await banco.Capa().ResponderAsync(
+            Secretaria, null, "¿qué podés hacer?", TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, banco.Proveedor.Llamadas);
+        Assert.Contains(RedaccionDeCapacidades.FraseDeAyuda, turno.Respuesta, StringComparison.Ordinal);
+        Assert.Contains("artículos del Centro de ayuda", turno.Respuesta, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Con_el_corte_al_proveedor_abierto_la_meta_pregunta_sigue_respondiendo()
     {
         await SembrarAsync();
