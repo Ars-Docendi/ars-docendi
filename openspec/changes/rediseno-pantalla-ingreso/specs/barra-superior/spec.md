@@ -24,3 +24,9 @@ La barra superior del shell SHALL mostrar únicamente la marca del sistema y el 
 - **GIVEN** un usuario autenticado en cualquier pantalla
 - **WHEN** hace clic en la marca de la barra superior
 - **THEN** ve el isotipo de Ars Docendi y el sistema lo lleva a Mi portal
+
+#### Scenario: La ayuda se alcanza desde la sidebar
+
+- **GIVEN** un usuario autenticado
+- **WHEN** se renderiza el shell
+- **THEN** el acceso a la ayuda es el ítem "Centro de ayuda" de la sidebar y la barra superior no contiene un botón equivalente

@@ -23,3 +23,9 @@ The shell top bar SHALL show only elements with implemented behavior: the system
 - **GIVEN** un usuario autenticado
 - **WHEN** abre el menú de usuario desde la barra superior
 - **THEN** el sistema SHALL mostrar la opción "Cerrar sesión"
+
+#### Scenario: La ayuda se alcanza desde la sidebar
+
+- **GIVEN** un usuario autenticado
+- **WHEN** se renderiza el shell
+- **THEN** el acceso a la ayuda es el ítem "Centro de ayuda" de la sidebar y la barra superior no contiene un botón equivalente

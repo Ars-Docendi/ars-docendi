@@ -1,7 +1,7 @@
 ---
 status: draft # draft | review | approved
 owner: ""
-feature: "openspec/changes/centro-de-ayuda/specs/"
+feature: "openspec/specs/centro-de-ayuda/"
 last_updated: 2026-10-21
 ---
 
@@ -79,7 +79,7 @@ Hasta 900 px la sidebar de documentación se oculta (ver _Teléfono_); no se agr
 ## Referencias
 
 - [`docs/product/design-principles.md`](../design-principles.md)
-- Change OpenSpec: [`openspec/changes/centro-de-ayuda/`](../../../openspec/changes/centro-de-ayuda/)
+- Change OpenSpec: [`openspec/changes/archive/2026-12-01-centro-de-ayuda/`](../../../openspec/changes/archive/2026-12-01-centro-de-ayuda/)
 
 ## Open questions de diseño
 
