@@ -1317,10 +1317,11 @@ original y el artículo como texto plano determinista, temperatura 0, esfuerzo m
 artículo ni la salida del modelo. El detalle no pasa por el enmascarador: el texto del artículo es contenido público del Centro de
 ayuda y la pregunta viaja como en la generación y la redacción.
 
-**Inactivo hasta que haya una calibración.** `calibracion-ayuda.json` se entrega como lista vacía y el carril exige una entrada para el
-modelo, la dimensión y la regla de fragmentos: mientras no se commitee la primera (la produce `--calibrar-ayuda` contra el runtime
-real), el carril está omitido en todos los ambientes con el motivo `SinCalibracion`, aunque el índice ya esté construido. No hay ninguna
-bandera que lo prenda o lo apague.
+**Activo sólo con una calibración que coincida.** El carril exige en `calibracion-ayuda.json` una entrada para el modelo, la
+dimensión y la regla de fragmentos. El archivo trae la de `BAAI/bge-m3` (piso 0,469, producida por `--calibrar-ayuda` el 2026-12-02
+contra el runtime real): con ese modelo configurado y el servicio de embeddings levantado, el carril corre. Con otro modelo, otra
+dimensión u otra regla queda omitido con el motivo `SinCalibracion`, aunque el índice ya esté construido. No hay ninguna bandera que
+lo prenda o lo apague.
 
 **Qué no rompe el arranque:** runtime caído o ausente, extensión `vector` sin instalar (tablas ausentes),
 calibración sin entrada y un recurso embebido mal formado dejan el índice "no disponible" con su motivo y un

@@ -182,7 +182,7 @@ detalle» se mantiene fiel a su artículo.
 | `datasets/ayuda-detalle-exclusiones.json`                  | Las 26 preguntas con que se escribió el prompt del detalle. No pueden estar arriba |
 | `lineas-de-base/ayuda.json`                                | La línea de base (ítems, sello y **objetivos numéricos**). Todavía no existe       |
 | `lineas-de-base/ayuda-detalle-puntaje.csv`                 | La hoja de fidelidad puntuada por una persona. Todavía no existe                   |
-| `../src/Modules.Asistente/Recursos/calibracion-ayuda.json` | El piso del carril, por modelo. Hoy es una lista vacía                             |
+| `../src/Modules.Asistente/Recursos/calibracion-ayuda.json` | El piso del carril, por modelo. Hoy trae `BAAI/bge-m3`                             |
 
 ### Las clases del dataset
 

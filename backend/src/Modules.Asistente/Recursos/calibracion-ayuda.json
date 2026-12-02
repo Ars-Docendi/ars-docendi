@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "modelo": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "dimension": 1024,
+    "reglaDeFragmentos": 1,
+    "piso": 0.469,
+    "margen": 0.03,
+    "regla": "minimo del puntaje del primer artículo entre 37 positivos de calibración con el esperado entre los tres candidatos (0.4994), menos el margen 0.03",
+    "huellaCorpus": "f9a62bcfee05ab9423a3d5afb2ebb49f2319b22ffdb9807403ccb4cd0225b95f",
+    "huellaDataset": "5b396d095ed2444d42ff0eba41b12612a131f0cf569234c2f24a11df5fa0cb8a",
+    "calibradoEn": "2026-12-02"
+  }
+]

@@ -334,7 +334,7 @@ public sealed class IndiceDeAyudaTests(PostgresFixture postgres)
     [Fact]
     public async Task A_ready_index_without_a_calibration_entry_leaves_the_lane_unavailable_with_that_reason()
     {
-        // The file ships as an empty list: nothing matches any model, so the lane never runs on its own.
+        // The file only carries the entry of the real model: nothing matches this test model, so the lane does not run.
         var estado = await IndexarAsync(new GeneradorDeEmbeddingsDePrueba(Dimension, "modelo-a"), Opciones("modelo-a"));
 
         Assert.True(estado.IndiceListo);

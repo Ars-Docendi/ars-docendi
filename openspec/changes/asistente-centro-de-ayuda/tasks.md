@@ -51,7 +51,7 @@ Chain strategy: size-exception
 
 - Can proceed before any prerequisite in group 1: commits 1 to 8 in full, the code, datasets and tests of commit 9, and commit 10. Tests use the fake embeddings generator and a test calibration entry, so they need no runtime beyond Docker.
 - Blocked until the prerequisites: committing the real `calibracion-ayuda.json`, the baseline and the scoring sheet (tasks 10.15 to 10.17), the production image swap, and the merge itself.
-- Until 10.15 lands, `calibracion-ayuda.json` is an empty list (task 6.8), so the lane is skipped in every environment. Nothing is live before the artefacts exist.
+- 10.15 landed on 2026-12-02 by owner decision: `calibracion-ayuda.json` carries the bge-m3 floor, so the lane runs wherever the embeddings service is deployed and is skipped where it is not.
 - Commit 3 needs the commit 1 image locally. Commit 6 needs commits 3, 4 and 5. Commit 9 needs commit 6 and 7. Commit 8 needs the contract of commit 6 and 7.
 
 ## 1. Before the PR can merge
@@ -198,7 +198,7 @@ Docs in this commit: `backend/eval/README.md`, `backend/eval/lineas-de-base/READ
 - [x] 10.12 Recompute the seals of the four existing axes against the committed baselines and confirm equal hashes; if the prefix hash needs a provider, state that the on-demand run of 1.10 is the evidence. Spec: asistente-gate-de-regresion «Adding the help axis leaves the SQL-axis seals and baselines valid». (Dataset and fixture hashes of the four baselines are recomputed by a test and equal. The prefix hash is the schema block read from a database: the block text and hash are identical before and after this change, and the help tables never appear in it, but the prefix stored in the four baselines does not match a database migrated today, from a schema change that predates this change. Until those baselines are regenerated with a live run, their gate refuses to compare with or without the help lane; the run of 1.10 will show that message.)
 - [x] 10.13 Docs: the help axis, floor rule, scoring sheet, human reviewer and the spike reference figures (hit@1 35/43, hit@3 42/43, paraphrase hit@1 12/15, label hit@1 6/10 and hit@3 9/10, data by score alone 1/8, run-C detail figures) in `backend/eval/README.md` and `backend/eval/lineas-de-base/README.md`.
 - [x] 10.14 Verify the code side: `dotnet test backend/ArsDocendi.slnx --filter Evaluacion`, `pnpm format:check`. (Done: the full backend suite is 2663 tests, 2661 passed, 1 skipped (the committed-sheet check, until 10.17) and 1 failed, the known unrelated telemetry test. `pnpm format:check` fails only on untracked files outside this change, `research_notes/` and `reports/`.)
-- [ ] 10.15 Blocked by 1.5, 1.7 and 10.1: commit the calibration entry produced in 1.8 into `backend/src/Modules.Asistente/Recursos/calibracion-ayuda.json`, replacing the empty list.
+- [x] 10.15 Commit the calibration entry into `backend/src/Modules.Asistente/Recursos/calibracion-ayuda.json`, replacing the empty list. (Owner decision, 2026-12-02: floor 0.469 from a live `--calibrar-ayuda` run on the development PC with the pinned bge-m3 revision; committed ahead of 1.5, 1.7 and 10.1.)
 - [ ] 10.16 Blocked by 1.8: commit `backend/eval/lineas-de-base/ayuda.json` with the targets of 10.1.
 - [ ] 10.17 Blocked by 1.9: commit the fully scored `backend/eval/lineas-de-base/ayuda-detalle-puntaje.csv` and record the owner's acceptance of the counts.
 
