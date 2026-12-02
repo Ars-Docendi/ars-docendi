@@ -41,10 +41,85 @@ internal sealed class ConsultasDeAyuda(CadenaDuena cadena) : IConsultasDeAyuda
          LIMIT @tope
         """;
 
-    public async Task<IReadOnlyList<CandidatoDeAyuda>> BuscarAsync(BusquedaDeAyuda busqueda, CancellationToken ct)
+    /// <summary>
+    /// Visibility of one article under the same predicate as <see cref="Sql"/>, read from the active
+    /// generation. The embedding never enters into it, so it works with the runtime down.
+    /// </summary>
+    internal static readonly string SqlDeVisibilidad =
+        $"""
+        SELECT EXISTS (
+                SELECT 1
+                  FROM {SqlDelIndiceDeAyuda.FragmentosActivos}
+                 WHERE f.modulo_slug = @modulo
+                   AND f.articulo_slug = @articulo
+                   AND {SqlDelIndiceDeAyuda.PredicadoDePermisos})
+        """;
+
+    public Task<IReadOnlyList<CandidatoDeAyuda>> BuscarAsync(BusquedaDeAyuda busqueda, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(busqueda);
 
+        return EjecutarAsync<IReadOnlyList<CandidatoDeAyuda>>(
+            Sql,
+            comando =>
+            {
+                comando.Parameters.Add(new NpgsqlParameter<float[]>("consulta", busqueda.Consulta));
+                comando.Parameters.AddWithValue("modelo", busqueda.Modelo);
+                comando.Parameters.AddWithValue("dimension", busqueda.Dimension);
+                AgregarPermisos(comando, busqueda.Permisos);
+                comando.Parameters.AddWithValue("piso", busqueda.Piso);
+                comando.Parameters.AddWithValue("tope", busqueda.Tope);
+            },
+            async lector =>
+            {
+                var candidatos = new List<CandidatoDeAyuda>(busqueda.Tope);
+                while (await lector.ReadAsync(ct))
+                {
+                    candidatos.Add(new CandidatoDeAyuda(
+                        lector.GetString(0),
+                        lector.GetString(1),
+                        lector.GetString(2),
+                        TipoDeFragmentoDeBase(lector.GetString(3)),
+                        lector.GetDouble(4)));
+                }
+
+                return candidatos;
+            },
+            ct);
+    }
+
+    public Task<bool> EsVisibleAsync(
+        string moduloSlug, string articuloSlug, IReadOnlyList<string> permisos, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(moduloSlug);
+        ArgumentException.ThrowIfNullOrWhiteSpace(articuloSlug);
+        ArgumentNullException.ThrowIfNull(permisos);
+
+        return EjecutarAsync(
+            SqlDeVisibilidad,
+            comando =>
+            {
+                comando.Parameters.AddWithValue("modulo", moduloSlug);
+                comando.Parameters.AddWithValue("articulo", articuloSlug);
+                AgregarPermisos(comando, permisos);
+            },
+            async lector => await lector.ReadAsync(ct) && lector.GetBoolean(0),
+            ct);
+    }
+
+    private static void AgregarPermisos(NpgsqlCommand comando, IReadOnlyList<string> permisos) =>
+        comando.Parameters.Add(new NpgsqlParameter("permisos", NpgsqlDbType.Array | NpgsqlDbType.Text)
+        {
+            Value = permisos.ToArray(),
+        });
+
+    /// <summary>One statement in its own transaction with the transaction-local timeout.</summary>
+    private async Task<T> EjecutarAsync<T>(
+        string sql,
+        Action<NpgsqlCommand> parametros,
+        Func<NpgsqlDataReader, Task<T>> leer,
+        CancellationToken ct)
+    {
         try
         {
             await using var conexion = new NpgsqlConnection(cadena.Valor);
@@ -58,33 +133,17 @@ internal sealed class ConsultasDeAyuda(CadenaDuena cadena) : IConsultasDeAyuda
                 await limite.ExecuteNonQueryAsync(ct);
             }
 
-            await using var comando = new NpgsqlCommand(Sql, conexion, transaccion);
-            comando.Parameters.Add(new NpgsqlParameter<float[]>("consulta", busqueda.Consulta));
-            comando.Parameters.AddWithValue("modelo", busqueda.Modelo);
-            comando.Parameters.AddWithValue("dimension", busqueda.Dimension);
-            comando.Parameters.Add(new NpgsqlParameter("permisos", NpgsqlDbType.Array | NpgsqlDbType.Text)
-            {
-                Value = busqueda.Permisos.ToArray(),
-            });
-            comando.Parameters.AddWithValue("piso", busqueda.Piso);
-            comando.Parameters.AddWithValue("tope", busqueda.Tope);
+            await using var comando = new NpgsqlCommand(sql, conexion, transaccion);
+            parametros(comando);
 
-            var candidatos = new List<CandidatoDeAyuda>(busqueda.Tope);
+            T resultado;
             await using (var lector = await comando.ExecuteReaderAsync(ct))
             {
-                while (await lector.ReadAsync(ct))
-                {
-                    candidatos.Add(new CandidatoDeAyuda(
-                        lector.GetString(0),
-                        lector.GetString(1),
-                        lector.GetString(2),
-                        TipoDeFragmentoDeBase(lector.GetString(3)),
-                        lector.GetDouble(4)));
-                }
+                resultado = await leer(lector);
             }
 
             await transaccion.CommitAsync(ct);
-            return candidatos;
+            return resultado;
         }
         catch (Exception excepcion) when (excepcion is NpgsqlException or InvalidOperationException or TimeoutException)
         {

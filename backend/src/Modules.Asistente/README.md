@@ -1243,7 +1243,7 @@ centro-de-ayuda.json (embebido, generado desde TypeScript)
 | `PrefijoDePasaje`          | vacío                                       | `passage: ` para modelos e5.                                             |
 | `TimeoutDeEmbeddingMs`     | `1000`                                      | Sólo la consulta por turno. Los lotes de indexación esperan hasta 120 s. |
 | `TamanoDeLoteDeIndexacion` | `16`                                        | Pasajes por pedido al indexar.                                           |
-| `TopeDeTokensDelDetalle`   | `400`                                       | Tope de salida de «Más detalle» (lo consume una unidad posterior).       |
+| `TopeDeTokensDelDetalle`   | `400`                                       | Tope de salida de la llamada de «Más detalle».                           |
 
 En variables de entorno: `Asistente__Ayuda__UrlDeEmbeddings`, etc. Una URL no vacía tiene que ser
 `http(s)` absoluta; vacía es válida a propósito, porque el Host tiene que arrancar sin runtime.
@@ -1293,6 +1293,23 @@ copia del snapshot (`TextoDeAyuda`): un marco fijo, el texto literal del primer 
 fragmento y los títulos de los otros. El hilo guarda la última lista servida (`UltimaListaDeAyuda`) para
 «Ninguno me sirve», que registra la causa `ayuda_descartada` sólo si el hilo la tiene. Los logs llevan resultado,
 tipo del mejor fragmento, puntaje redondeado y milisegundos; nunca la pregunta ni nada de un artículo oculto.
+
+**«Más detalle»** (`CarrilDeDetalle`, `InstruccionesDelDetalle`, `RenderizadorDeArticulo`, `DetectorDeAbstencionDelDetalle`; commit 7 del
+change; sin flag). `CapaConversacional` lo resuelve en la rama de acciones de ayuda, después de decidir si hay modelo: sin
+modelo (cupo, tope, mantenimiento, breaker) el turno es `servicio_degradado` con cero llamadas y la lista del hilo queda
+intacta. Con modelo, `CarrilDeDetalle` sirve el artículo sólo si `UltimaListaDeAyuda` lo contiene y
+`IConsultasDeAyuda.EsVisibleAsync` (el mismo `PredicadoDePermisos` de la búsqueda, con los permisos que identidad tiene
+ahora) lo confirma; un artículo nunca listado, un hilo vencido, una visibilidad perdida y una falla de esa consulta
+terminan en **la misma** respuesta sin llamada (`detalle_no_disponible`, texto fijo del carril de ayuda). Después hace
+**una** llamada por el `IProveedorDeModelo` del turno (misma cadena: techo, breaker, compuerta, medidor): prefijo estable
+`InstruccionesDelDetalle` (el texto de la corrida C del spike, byte a byte; un test fija su SHA-256), mensaje con la pregunta
+original y el artículo como texto plano determinista, temperatura 0, esfuerzo mínimo y salida acotada a
+`Ayuda:TopeDeTokensDelDetalle`. La salida que contiene la frase de abstención, normalizada, se reemplaza por la oración fija
+«Este artículo no responde esa pregunta.»; una salida cortada en el tope o vacía se trata igual, con la causa
+`generacion_cortada` o `respuesta_ininteligible`. El registro usa el carril de siempre para un turno con llamadas y la categoría
+`ayuda_detalle` lo separa. Los logs llevan sólo el desenlace y los milisegundos: nunca la pregunta, el texto del
+artículo ni la salida del modelo. El detalle no pasa por el enmascarador: el texto del artículo es contenido público del Centro de
+ayuda y la pregunta viaja como en la generación y la redacción.
 
 **Qué no rompe el arranque:** runtime caído o ausente, extensión `vector` sin instalar (tablas ausentes),
 calibración sin entrada y un recurso embebido mal formado dejan el índice "no disponible" con su motivo y un

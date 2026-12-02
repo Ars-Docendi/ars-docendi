@@ -369,7 +369,7 @@ Que una fila esté en `filas[]` **no implica** que traiga vínculo. Las filas la
 
 **Ayuda del sistema** (asistente-centro-de-ayuda, design.md D7/D8). Una pregunta de procedimiento («¿cómo cargo mi CV?») la toma el carril de ayuda, que corre después del carril social y antes del carril SQL, sin llamar al modelo. Una pregunta que pide datos, que mezcla datos y procedimiento, que trae una mención o que nombra una persona o materia del catálogo **no** se toma y la resuelve el carril SQL. Si el índice de ayuda no está disponible (sin runtime de embeddings, sin extensión `vector`, índice de otro modelo, sin calibración), el carril se omite y el turno sigue exactamente como sin él.
 
-_Pedido._ `ayuda?: { accion, articulo? }` es el botón de una lista de ayuda. `accion` es `mas_detalle` (con `articulo` = `"<modulo>/<articulo>"`, en minúsculas) o `ninguno_me_sirve` (sin `articulo`). `mensaje` sigue siendo obligatorio: el cliente manda la etiqueta del botón, que es lo que muestra el historial. Es `400` una acción desconocida, un `mas_detalle` sin artículo o con un id mal formado, un `ninguno_me_sirve` con artículo, y cualquier `ayuda` junto con `reemplaza` o `referencias`; ninguno cobra cupo ni escribe historial. Mientras «Más detalle» no esté implementado (change siguiente), un `mas_detalle` responde `detalle_no_disponible`.
+_Pedido._ `ayuda?: { accion, articulo? }` es el botón de una lista de ayuda. `accion` es `mas_detalle` (con `articulo` = `"<modulo>/<articulo>"`, en minúsculas) o `ninguno_me_sirve` (sin `articulo`). `mensaje` sigue siendo obligatorio: el cliente manda la etiqueta del botón, que es lo que muestra el historial. Es `400` una acción desconocida, un `mas_detalle` sin artículo o con un id mal formado, un `ninguno_me_sirve` con artículo, y cualquier `ayuda` junto con `reemplaza` o `referencias`; ninguno cobra cupo ni escribe historial. «Más detalle» se sirve (sin flag) sólo para un artículo que **este hilo** listó, y sólo si el actor lo sigue pudiendo ver ahora; ver «Más detalle» más abajo.
 
 _Respuesta._ Todo turno de ayuda trae `ayuda`; en cualquier otro turno es `null`.
 
@@ -408,7 +408,69 @@ _Respuesta._ Todo turno de ayuda trae `ayuda`; en cualquier otro turno es `null`
 - **Sin artículo:** `estado: "no_contestable"`, `respuesta` exactamente «No encontré un artículo de ayuda sobre eso», `articulos: []`, `enlaceAlCentro: true`, sin token, `metricas.categoria: "ayuda_sin_articulo"`, cero llamadas, sin cupo, y **sin pasar al carril SQL**. Un artículo oculto al actor y un artículo inexistente dan exactamente la misma respuesta, campo por campo, salvo los ids de hilo.
 - **«Ninguno me sirve»:** mismo texto y enlace, `resultado: "descartada"`, `metricas.categoria: "ayuda"`, cero llamadas y sin cupo. Si el hilo guarda la lista a la que se refiere, el turno registra la causa `ayuda_descartada` (familia `senal`, estado esperado `no_contestable`) y su fila analítica guarda la pregunta original en vez de la etiqueta del botón; sin esa lista (hilo vencido o ya descartada) la respuesta es la misma y no se registra causa, para que la señal no se pueda falsificar.
 - **Las ofertas se derivan, no se agregan campos:** el cliente ofrece «Ninguno me sirve» y un «Más detalle» por artículo **exactamente** cuando `ayuda.resultado == "articulos"`; «Más detalle» se oculta además cuando `cupoRestante` es `0` (cuesta una llamada al modelo). No existen campos booleanos de oferta.
-- `POST /consultas/flujo` devuelve el mismo cuerpo en el evento `resultado`; la lista no emite fragmentos `redaccion`.
+- **«Más detalle»** (`ayuda: { accion: "mas_detalle", articulo }`): **una** llamada al modelo por la misma cadena de proveedor que el resto del turno (techo, breaker, compuerta, medidor), temperatura 0, sin razonamiento y con salida acotada a `TopeDeTokensDelDetalle` (400). El contexto es sólo el artículo elegido, renderizado como texto plano, y la pregunta **original** de la lista (no la etiqueta del botón). La lista del hilo no se consume: se puede pedir el detalle de otro artículo de la misma lista.
+  - **`detalle`:** `estado: "respondida"`, `respuesta` es la prosa del modelo, `ayuda.articulos` trae sólo el artículo elegido, `ayuda.textoDelArticulo` el texto literal de su mejor fragmento y `claveDeRetroalimentacion` un token; `metricas.categoria: "ayuda_detalle"`, `llamadasAlModelo: 1`, consume cupo. Para distinguir la prosa del texto del artículo el cliente se guía por `resultado`: en `detalle`, `respuesta` es prosa del modelo (el cliente la rotula «Redactado por el modelo») y `textoDelArticulo` es el texto literal.
+  - **`detalle_sin_respuesta`:** el modelo se abstuvo, o su salida se cortó en el tope (causa `generacion_cortada`) o vino vacía (causa `respuesta_ininteligible`). `estado: "no_contestable"`, `respuesta` exactamente «Este artículo no responde esa pregunta.» (nunca el texto del modelo, sea la frase fija, una variante o una frase previa), `textoDelArticulo` con el literal, sin token y **sin prosa del modelo**. La llamada se hizo: `llamadasAlModelo: 1` y consume cupo.
+  - **`detalle_no_disponible`:** el artículo nunca se listó en este hilo, el hilo venció o el actor perdió la visibilidad (los permisos se vuelven a leer de identidad en el momento del pedido). `estado: "no_contestable"`, `respuesta` exactamente «No encontré un artículo de ayuda sobre eso», `articulos: []`, `textoDelArticulo: null`, `enlaceAlCentro: true`, sin token, cero llamadas y sin cupo. Los tres casos son idénticos campo por campo, salvo los ids de hilo: ninguna redacción distinta le diría a quien pide que el artículo existe.
+  - **Sin modelo** (cupo agotado, tope organizacional, mantenimiento, breaker abierto): `estado: "servicio_degradado"` con la causa de siempre, cero llamadas, **sin** `ayuda`; la lista ya mostrada no se toca. Un fallo del proveedor en la llamada también es `servicio_degradado`, con la causa de `CarrilSql` (`timeout_proveedor`, `proveedor_no_disponible`, `proveedor_saturado`, `techo_de_llamadas`, o la del status HTTP) y cobra la llamada.
+
+```json
+{
+  "estado": "respondida",
+  "respuesta": "Para subir tu CV seguí el Paso 1 y el Paso 2 de «Subir tu CV»: …",
+  "ayuda": {
+    "resultado": "detalle",
+    "articulos": [
+      {
+        "id": "mi-portal/subir-tu-cv",
+        "titulo": "Subir tu CV",
+        "modulo": "Mi portal",
+        "ancla": "paso-1"
+      }
+    ],
+    "textoDelArticulo": "1. Abrí la sección de CV\nCuando entrás a Mi portal …",
+    "enlaceAlCentro": false
+  },
+  "metricas": { "llamadasAlModelo": 1, "categoria": "ayuda_detalle" }
+}
+```
+
+```json
+{
+  "estado": "no_contestable",
+  "respuesta": "Este artículo no responde esa pregunta.",
+  "ayuda": {
+    "resultado": "detalle_sin_respuesta",
+    "articulos": [
+      {
+        "id": "mi-portal/subir-tu-cv",
+        "titulo": "Subir tu CV",
+        "modulo": "Mi portal",
+        "ancla": "paso-1"
+      }
+    ],
+    "textoDelArticulo": "1. Abrí la sección de CV\nCuando entrás a Mi portal …",
+    "enlaceAlCentro": false
+  },
+  "metricas": { "llamadasAlModelo": 1, "categoria": "ayuda_detalle" }
+}
+```
+
+```json
+{
+  "estado": "no_contestable",
+  "respuesta": "No encontré un artículo de ayuda sobre eso",
+  "ayuda": {
+    "resultado": "detalle_no_disponible",
+    "articulos": [],
+    "textoDelArticulo": null,
+    "enlaceAlCentro": true
+  },
+  "metricas": { "llamadasAlModelo": 0, "categoria": "ayuda_detalle" }
+}
+```
+
+- `POST /consultas/flujo` devuelve el mismo cuerpo en el evento `resultado`; la lista no emite fragmentos `redaccion`, y la prosa de «Más detalle» tampoco se emite por fragmentos.
 - Un turno restaurado del historial no trae `ayuda`: el historial no persiste el cuerpo, y no se ofrece ninguna acción sobre turnos restaurados.
 
 #### `POST /api/asistente/consultas/flujo`

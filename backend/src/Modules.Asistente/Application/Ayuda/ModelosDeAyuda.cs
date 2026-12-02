@@ -85,4 +85,12 @@ internal interface IConsultasDeAyuda
     /// first, at most <see cref="BusquedaDeAyuda.Tope"/>. Throws <see cref="FalloDeBusquedaDeAyudaException"/>.
     /// </summary>
     Task<IReadOnlyList<CandidatoDeAyuda>> BuscarAsync(BusquedaDeAyuda busqueda, CancellationToken ct);
+
+    /// <summary>
+    /// Whether the article has at least one fragment in the active generation that these permissions
+    /// may see: the same predicate the retrieval query applies, so the two cannot disagree. Throws
+    /// <see cref="FalloDeBusquedaDeAyudaException"/>.
+    /// </summary>
+    Task<bool> EsVisibleAsync(
+        string moduloSlug, string articuloSlug, IReadOnlyList<string> permisos, CancellationToken ct);
 }

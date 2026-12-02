@@ -393,6 +393,6 @@ public sealed class OpcionesDeAyuda
     /// <summary>Passages sent to the runtime per request while the indexer builds a generation.</summary>
     public int TamanoDeLoteDeIndexacion { get; set; } = 16;
 
-    /// <summary>Output-token ceiling of the «Más detalle» call (used by a later work unit).</summary>
+    /// <summary>Output-token ceiling of the «Más detalle» call (the detail lane reads it).</summary>
     public int TopeDeTokensDelDetalle { get; set; } = 400;
 }

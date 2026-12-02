@@ -82,6 +82,7 @@ internal sealed class BancoDelAsistente
         ConsultasIdentityFalsa? identidadFalsa = null,
         IAccesoAlAsistente? acceso = null,
         CarrilDeAyuda? carrilDeAyuda = null,
+        Func<IProveedorDeModelo, CarrilDeDetalle>? carrilDeDetalle = null,
         params string[] guion)
     {
         var valores = configuracion ?? new OpcionesAsistente();
@@ -192,6 +193,9 @@ internal sealed class BancoDelAsistente
                     // Unless a test brings a lane that can run, the lane is the one a deployment without
                     // an index has: the index state never leaves its initial value, so it is skipped.
                     carrilDeAyuda ?? CarrilDeAyudaSinIndice(identidad),
+                    // The detail lane takes the same chain as every other call of the turn, so the
+                    // test bank builds it per turn; without one it has no index to read.
+                    carrilDeDetalle?.Invoke(conTecho) ?? CarrilDeDetalleSinIndice(conTecho, identidad),
                     contador,
                     opciones,
                     elReloj,
@@ -210,8 +214,22 @@ internal sealed class BancoDelAsistente
             identidad,
             NullLogger<CarrilDeAyuda>.Instance);
 
+    /// <summary>A detail lane with no index behind it: a test that asks for detail brings its own.</summary>
+    internal static CarrilDeDetalle CarrilDeDetalleSinIndice(IProveedorDeModelo conTecho, IConsultasIdentity identidad) =>
+        new(
+            conTecho,
+            new ConsultasDeAyudaQueNoSeUsan(),
+            new FuentesDeAyuda(RecursosDeAyuda.LeerSnapshot, RecursosDeAyuda.LeerCalibracion),
+            identidad,
+            Options.Create(new OpcionesAsistente()),
+            NullLogger<CarrilDeDetalle>.Instance);
+
     private sealed class ConsultasDeAyudaQueNoSeUsan : IConsultasDeAyuda
     {
+        public Task<bool> EsVisibleAsync(
+            string moduloSlug, string articuloSlug, IReadOnlyList<string> permisos, CancellationToken ct) =>
+            throw new InvalidOperationException("The help index is not ready: the lane must not query.");
+
         public Task<IReadOnlyList<CandidatoDeAyuda>> BuscarAsync(BusquedaDeAyuda busqueda, CancellationToken ct) =>
             throw new InvalidOperationException("The help index is not ready: the lane must not query.");
     }

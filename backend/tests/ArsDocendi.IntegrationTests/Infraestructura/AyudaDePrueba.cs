@@ -141,6 +141,17 @@ internal sealed class AyudaDePrueba
             identidad,
             NullLogger<CarrilDeAyuda>.Instance);
 
+    /// <summary>The «Más detalle» lane over the same index and corpus, for a bank that builds it per turn.</summary>
+    public Func<IProveedorDeModelo, CarrilDeDetalle> Detalle(
+        string cadena, ArsDocendi.Shared.Identity.IConsultasIdentity identidad) =>
+        conTecho => new CarrilDeDetalle(
+            conTecho,
+            new ConsultasDeAyuda(new CadenaDuena(cadena)),
+            Fuentes,
+            identidad,
+            Options.Create(new OpcionesAsistente()),
+            NullLogger<CarrilDeDetalle>.Instance);
+
     private static float[] Normalizar(float[] v)
     {
         var norma = (float)Math.Sqrt(v.Sum(x => x * x));

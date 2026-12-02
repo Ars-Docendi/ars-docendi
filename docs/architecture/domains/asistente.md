@@ -564,7 +564,7 @@ una pregunta autocontenida, y la capa es quien la calcula.
 
 ```
 resolver hilo
-  └─ acción de ayuda («Ninguno me sirve», «Más detalle»)   ← antes del social, sin modelo
+  └─ acción de ayuda («Ninguno me sirve» sin modelo; «Más detalle»: una llamada)   ← antes del social
        └─ enrutador social/meta   ← se SALTEA si hay aclaración pendiente
             └─ carril de ayuda    ← también se saltea con aclaración; sin modelo, sin cupo
        └─ reconocedor de aclaración

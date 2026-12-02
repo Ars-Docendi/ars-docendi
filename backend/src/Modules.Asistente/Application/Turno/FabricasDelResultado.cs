@@ -41,9 +41,9 @@ internal static class FabricasDelResultado
     /// <summary>Categoría con que el registro analítico marca un turno caído.</summary>
     internal const string CategoriaDelFallo = "fallo";
 
-    /// <summary>Un turno que termina sin modelo: cero llamadas al proveedor.</summary>
+    /// <summary>Un turno que termina sin modelo: cero llamadas al proveedor, salvo el que se cayó en la llamada.</summary>
     public static ResultadoDelTurno Degradado(
-        HiloConversacional conversacion, string texto, CausaDelTurno? causa) =>
+        HiloConversacional conversacion, string texto, CausaDelTurno? causa, int llamadas = 0) =>
         new(EstadoDelTurno.ServicioDegradado,
             texto,
             Razonamiento: string.Empty,
@@ -53,7 +53,7 @@ internal static class FabricasDelResultado
             Truncado: false,
             [],
             GeneracionDeSql.CategoriaNoContestable,
-            LlamadasAlModelo: 0,
+            llamadas,
             conversacion.Id,
             Causa: causa);
 
@@ -125,6 +125,54 @@ internal static class FabricasDelResultado
     /// <summary>A «Más detalle» request that cannot be served: the same text and link.</summary>
     public static ResultadoDelTurno AyudaDetalleNoDisponible(HiloConversacional conversacion) =>
         TextoFijoDeAyuda(conversacion, CategoriaDeAyudaDetalle, ResultadoDeAyuda.DetalleNoDisponible);
+
+    /// <summary>
+    /// A model-written detail of the chosen article: the prose is the answer, the article's verbatim
+    /// text travels apart so the client can show it and label the prose. One call, a feedback token.
+    /// </summary>
+    public static ResultadoDelTurno AyudaDetalle(
+        HiloConversacional conversacion,
+        string prosa,
+        ArticuloDeAyudaServido articulo,
+        string textoDelArticulo,
+        int llamadas) =>
+        new(EstadoDelTurno.Respondida,
+            prosa,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            CategoriaDeAyudaDetalle,
+            llamadas,
+            conversacion.Id,
+            ClaveDeRetroalimentacion: Guid.NewGuid(),
+            Ayuda: new AyudaDelTurno(ResultadoDeAyuda.Detalle, [articulo], textoDelArticulo));
+
+    /// <summary>
+    /// The chosen article does not answer (or the output could not be used): only the fixed sentence,
+    /// no prose and no token, but the call was made so the turn is charged. The verbatim text stays.
+    /// </summary>
+    public static ResultadoDelTurno AyudaDetalleSinRespuesta(
+        HiloConversacional conversacion,
+        ArticuloDeAyudaServido articulo,
+        string textoDelArticulo,
+        int llamadas,
+        CausaDelTurno? causa) =>
+        new(EstadoDelTurno.NoContestable,
+            PoliticaDeAbstencion.TextoDetalleSinRespuesta,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            CategoriaDeAyudaDetalle,
+            llamadas,
+            conversacion.Id,
+            Causa: causa,
+            Ayuda: new AyudaDelTurno(ResultadoDeAyuda.DetalleSinRespuesta, [articulo], textoDelArticulo));
 
     private static ResultadoDelTurno TextoFijoDeAyuda(
         HiloConversacional conversacion,

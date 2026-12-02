@@ -361,6 +361,16 @@ public static class ModuleExtensions
             sp.GetRequiredService<ArsDocendi.Shared.Identity.IConsultasIdentity>(),
             sp.GetRequiredService<ILogger<CarrilDeAyuda>>()));
 
+        // «Más detalle»: the same provider chain as every other call of the turn (the unkeyed, scoped
+        // port), so the ceiling, the breaker, the gate and the meter apply. Scoped like the lane above.
+        services.AddScoped(sp => new CarrilDeDetalle(
+            sp.GetRequiredService<IProveedorDeModelo>(),
+            sp.GetRequiredService<IConsultasDeAyuda>(),
+            sp.GetRequiredService<FuentesDeAyuda>(),
+            sp.GetRequiredService<ArsDocendi.Shared.Identity.IConsultasIdentity>(),
+            sp.GetRequiredService<IOptions<OpcionesAsistente>>(),
+            sp.GetRequiredService<ILogger<CarrilDeDetalle>>()));
+
         // States at startup whether redaction masks sensible-valor. It reads the
         // options without validating them: see AnuncioDeLaRedaccion.
         services.AddHostedService(sp => new AnuncioDeLaRedaccion(

@@ -25,6 +25,7 @@ public sealed class CapaConversacional(
     IResolutorDeVinculos vinculos,
     IProveedorDeFichas fichas,
     CarrilDeAyuda carrilDeAyuda,
+    CarrilDeDetalle carrilDeDetalle,
     ContadorDeLlamadasDelTurno contador,
     IOptions<OpcionesAsistente> opciones,
     TimeProvider reloj,
@@ -392,16 +393,15 @@ public sealed class CapaConversacional(
                 conversacion, PoliticaDeAbstencion.TextoSinAcceso, CausaDelTurno.AccesoRevocado);
         }
 
-        // LAS ACCIONES DE AYUDA (asistente-centro-de-ayuda, D7/D8) corren antes del carril social y no
-        // necesitan proveedor: «Ninguno me sirve» responde con el texto fijo y el enlace al Centro de
-        // ayuda, sin llamada al modelo y sin cupo. «Más detalle» todavía no se sirve: responde lo
-        // mismo que un pedido que no se puede atender, y su generación la agrega el cambio siguiente.
+        // LAS ACCIONES DE AYUDA (asistente-centro-de-ayuda, D7/D8/D9) corren antes del carril social.
+        // «Ninguno me sirve» no necesita proveedor: responde con el texto fijo y el enlace al Centro de
+        // ayuda, sin llamada al modelo y sin cupo. «Más detalle» sí lo necesita, y lo resuelve más abajo.
         if (accionDeAyuda is { } accion)
         {
             return accion.Accion == TipoDeAccionDeAyuda.NingunoMeSirve
                 ? FabricasDelResultado.AyudaDescartada(
                     conversacion, conversacion.ConsumirListaDeAyuda()?.Pregunta)
-                : FabricasDelResultado.AyudaDetalleNoDisponible(conversacion);
+                : await ResolverDetalleAsync(actor, conversacion, accion, motivo, ct);
         }
 
         var hayModelo = motivo == MotivoSinModelo.Ninguno;
@@ -570,6 +570,47 @@ public sealed class CapaConversacional(
             PreguntaInterpretada = pivote
                 ? interpretada
                 : resultado.PreguntaInterpretada,
+        };
+    }
+
+    /// <summary>
+    /// «Más detalle»: one model call grounded on the article the user chose. Without a model the turn
+    /// is degraded service with zero calls, and the list the thread holds is left alone. The call goes
+    /// through the same provider chain as every other (ceiling, breaker, gate, meter), and the turn is
+    /// charged by the quota in <see cref="ResponderAsync"/> exactly when the call was made.
+    /// </summary>
+    private async Task<ResultadoDelTurno> ResolverDetalleAsync(
+        Guid actor,
+        HiloConversacional conversacion,
+        AccionDeAyuda accion,
+        MotivoSinModelo motivo,
+        CancellationToken ct)
+    {
+        if (motivo != MotivoSinModelo.Ninguno)
+        {
+            log.LogInformation("El detalle de ayuda corre sin modelo disponible ({Motivo}).", motivo);
+            return FabricasDelResultado.Degradado(
+                conversacion,
+                await TextoSinModeloAsync(actor, motivo, ct),
+                CausasDelTurno.DeMotivoSinModelo(motivo));
+        }
+
+        // The list is read, not consumed: a second article of the same list can be detailed next.
+        var resultado = await carrilDeDetalle.ResolverAsync(
+            actor, conversacion.UltimaListaDeAyuda, accion.Articulo ?? string.Empty, ct);
+
+        return resultado.Desenlace switch
+        {
+            DesenlaceDelCarrilDeDetalle.Detalle => FabricasDelResultado.AyudaDetalle(
+                conversacion, resultado.Prosa!, resultado.Articulo!, resultado.TextoDelArticulo!, contador.Llamadas),
+            DesenlaceDelCarrilDeDetalle.SinRespuesta => FabricasDelResultado.AyudaDetalleSinRespuesta(
+                conversacion, resultado.Articulo!, resultado.TextoDelArticulo!, contador.Llamadas, resultado.Causa),
+            DesenlaceDelCarrilDeDetalle.Degradado => FabricasDelResultado.Degradado(
+                conversacion,
+                resultado.TextoDeLaDegradacion ?? PoliticaDeAbstencion.TextoServicioDegradado,
+                resultado.Causa,
+                contador.Llamadas),
+            _ => FabricasDelResultado.AyudaDetalleNoDisponible(conversacion),
         };
     }
 
