@@ -100,16 +100,8 @@ internal static class EjeDeAyuda
 
         // The meter goes INSIDE the provider chain, and the recorder inside the meter's wrapper: both see
         // what the pipeline let through, not what the evaluator asked for.
-        MedidorDeConsumo? medidor = null;
-        GrabadorDeSalida? grabador = null;
-        servicios.AddAsistenteModule(
-            configuracion,
-            interno =>
-            {
-                medidor = new MedidorDeConsumo(interno);
-                grabador = new GrabadorDeSalida(medidor);
-                return grabador;
-            });
+        var medicion = new MedicionDelProveedor();
+        servicios.AddAsistenteModule(configuracion, medicion.Envolver);
 
         Decorar<IConsultasIdentity>(
             servicios,
@@ -137,6 +129,10 @@ internal static class EjeDeAyuda
             var opciones = servicio.GetRequiredService<IOptions<OpcionesAsistente>>().Value;
             var estado = servicio.GetRequiredService<EstadoDelIndiceDeAyuda>();
             var generador = servicio.GetRequiredService<IGeneradorDeEmbeddings>();
+
+            // The module builds the wrappers lazily, on the first resolution of the provider: Resolver forces
+            // it. Reading them without that finds them null in every mode that makes no model call first.
+            var (medidor, grabador) = medicion.Resolver(raizDeServicios);
 
             // The host is not running here, so the indexer is started by hand and waited for: without an
             // index (or with the runtime down) the lane is skipped and the axis would measure nothing.
@@ -171,12 +167,12 @@ internal static class EjeDeAyuda
                     dataset, snapshot, opciones, generador, servicio.GetRequiredService<IConsultasDeAyuda>(), reportes),
                 ModoDeAyuda.Detalle => await DetalleAsync(
                     argumentos, dataset, snapshot, opciones, servicio, actores, PorTurno<CarrilDeDetalle>,
-                    grabador ?? throw new InvalidOperationException("El módulo no aplicó el envoltorio del proveedor."),
+                    grabador,
                     datasets, reportes),
                 _ => await EjeAsync(
                     argumentos, dataset, snapshot, opciones, estado, servicio.GetRequiredService<IConsultasIdentity>(),
                     actores, PorTurno<CapaConversacional>,
-                    medidor ?? throw new InvalidOperationException("El módulo no aplicó el envoltorio del proveedor."),
+                    medidor,
                     reportes, lineasDeBase),
             };
         }
