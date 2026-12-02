@@ -4,7 +4,8 @@ namespace Modules.Asistente.Application;
 
 /// <summary>
 /// The user-visible text of a help list: a fixed frame around the first candidate's verbatim text
-/// and the titles of the others (design D6). No model writes any of it.
+/// (design D6). No model writes any of it. The other candidates are not in the text: they travel in
+/// <c>ayuda.articulos</c> and the client lists them once, as links.
 /// </summary>
 internal static class TextoDeAyuda
 {
@@ -61,7 +62,7 @@ internal static class TextoDeAyuda
         };
     }
 
-    /// <summary>The answer text: the frame, the first candidate's literal text and the others' titles.</summary>
+    /// <summary>The answer text: the frame and the first candidate's literal text.</summary>
     public static string Respuesta(string literalDelPrimero, IReadOnlyList<ArticuloDeAyudaServido> articulos)
     {
         ArgumentNullException.ThrowIfNull(literalDelPrimero);
@@ -74,15 +75,6 @@ internal static class TextoDeAyuda
 
         var primero = articulos[0];
         texto.Append($"\n\n«{primero.Titulo}» — {primero.Modulo}\n{literalDelPrimero}");
-
-        if (articulos.Count > 1)
-        {
-            texto.Append("\n\nTambién podrían servirte:");
-            foreach (var otro in articulos.Skip(1))
-            {
-                texto.Append($"\n- «{otro.Titulo}» — {otro.Modulo}");
-            }
-        }
 
         return texto.ToString();
     }

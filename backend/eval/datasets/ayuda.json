@@ -1,0 +1,1387 @@
+{
+  "descripcion": "Eje de ayuda: preguntas de procedimiento, de etiqueta, de problema y de síntoma sobre el Centro de ayuda, preguntas fuera de corpus, preguntas de datos que el carril de ayuda no debe capturar y preguntas de permiso cuyo mejor artículo el actor no puede ver. Los ítems de origen `spike` salen de las 61 preguntas del spike de recuperación; la puerta léxica se diseñó después de leerlas, así que sus resultados sobre esos ítems son optimistas. Los ítems `nuevo` se escribieron con la puerta ya hecha. La clase `sintoma` documenta el punto ciego conocido de la puerta (síntomas sin palabra procedimental): se informa y no entra en los objetivos. Los actores `global`, `carrera`, `materia` y `sin_permiso` son los usuarios del fixture, con los permisos que les da la migración; `todos` es un actor sintético con todos los permisos que deciden la visibilidad de un artículo.",
+  "regla_de_division": "Dentro de cada clase, en el orden del archivo, los ítems de posición par (0, 2, 4…) son de calibración y los de posición impar son de evaluación. La calibración deriva el piso; la evaluación mide el carril con el piso ya fijado.",
+  "actores": {
+    "todos": {
+      "permisos": [
+        "portal.ver",
+        "tareas.ver",
+        "tareas.gestionar",
+        "designaciones.gestionar",
+        "designaciones.revisar",
+        "designaciones.conciliar",
+        "periodos.administrar",
+        "comisiones.ver",
+        "personas.ver",
+        "personas.ver_ambito",
+        "roles.ver",
+        "sistema.estado.ver",
+        "auditoria.ver"
+      ],
+      "fixture": null
+    },
+    "global": {
+      "permisos": [
+        "portal.ver",
+        "tareas.ver",
+        "tareas.gestionar",
+        "designaciones.gestionar",
+        "designaciones.revisar",
+        "designaciones.conciliar",
+        "periodos.administrar",
+        "comisiones.ver",
+        "personas.ver",
+        "roles.ver"
+      ],
+      "fixture": "global"
+    },
+    "carrera": {
+      "permisos": ["portal.ver", "tareas.ver", "designaciones.revisar", "comisiones.ver"],
+      "fixture": "carrera"
+    },
+    "materia": {
+      "permisos": [
+        "portal.ver",
+        "tareas.ver",
+        "designaciones.gestionar",
+        "comisiones.ver",
+        "personas.ver_ambito"
+      ],
+      "fixture": "materia"
+    },
+    "sin_permiso": {
+      "permisos": ["portal.ver", "tareas.ver"],
+      "fixture": "sin_permiso"
+    }
+  },
+  "items": [
+    {
+      "id": "ayu-dir-01",
+      "clase": "directa",
+      "pregunta": "como creo una tarea nueva y se la asigno a alguien",
+      "actor": "todos",
+      "articulo_esperado": "tareas/crear-una-tarea",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike d01"
+    },
+    {
+      "id": "ayu-dir-02",
+      "clase": "directa",
+      "pregunta": "cómo subo mi cv en pdf",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/subir-tu-cv",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike d02"
+    },
+    {
+      "id": "ayu-dir-03",
+      "clase": "directa",
+      "pregunta": "como inicio sesion con la cuenta de microsoft",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/ingresar-al-sistema",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike d03"
+    },
+    {
+      "id": "ayu-dir-04",
+      "clase": "directa",
+      "pregunta": "cómo exporto el lote de finalizados a excel",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/descargar-el-lote-de-finalizados",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike d04"
+    },
+    {
+      "id": "ayu-dir-05",
+      "clase": "directa",
+      "pregunta": "como activo o desactivo un periodo de designacion",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/gestionar-periodos",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike d05"
+    },
+    {
+      "id": "ayu-dir-06",
+      "clase": "directa",
+      "pregunta": "cómo creo un rol nuevo y le marco permisos",
+      "actor": "todos",
+      "articulo_esperado": "administracion/administrar-roles-y-permisos",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike d06"
+    },
+    {
+      "id": "ayu-dir-07",
+      "clase": "directa",
+      "pregunta": "como filtro y ordeno las tareas por columna",
+      "actor": "todos",
+      "articulo_esperado": "tareas/filtrar-y-ordenar-tareas",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike d07"
+    },
+    {
+      "id": "ayu-dir-08",
+      "clase": "directa",
+      "pregunta": "cómo cambio el estado de una tarea a pausa",
+      "actor": "todos",
+      "articulo_esperado": "tareas/cambiar-el-estado-de-una-tarea",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike d08"
+    },
+    {
+      "id": "ayu-dir-09",
+      "clase": "directa",
+      "pregunta": "como consulto los registros de auditoria",
+      "actor": "todos",
+      "articulo_esperado": "administracion/consultar-la-auditoria",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike d09"
+    },
+    {
+      "id": "ayu-dir-10",
+      "clase": "directa",
+      "pregunta": "cómo cargo mi experiencia laboral y mis proyectos",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/cargar-experiencia-y-proyectos",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike d10"
+    },
+    {
+      "id": "ayu-dir-11",
+      "clase": "directa",
+      "pregunta": "como edito un pedido que me devolvieron para corregirlo",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/editar-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dir-12",
+      "clase": "directa",
+      "pregunta": "cómo adjunto el dni y el cv a un pedido de designación",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/adjuntar-documentacion",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dir-13",
+      "clase": "directa",
+      "pregunta": "como cambio mi mail de contacto en mi perfil",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/completar-datos-de-contacto",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dir-14",
+      "clase": "directa",
+      "pregunta": "como creo un proyecto nuevo y le pongo responsable",
+      "actor": "todos",
+      "articulo_esperado": "tareas/crear-un-proyecto",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dir-15",
+      "clase": "directa",
+      "pregunta": "cómo exporto a excel las comisiones que filtré",
+      "actor": "carrera",
+      "articulo_esperado": "designaciones/consultar-las-comisiones",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dir-16",
+      "clase": "directa",
+      "pregunta": "como agrego una certificacion a mi perfil",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/cargar-educacion-y-certificaciones",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dir-17",
+      "clase": "directa",
+      "pregunta": "como filtro los pedidos en el tablero de revisión",
+      "actor": "carrera",
+      "articulo_esperado": "designaciones/revisar-el-tablero",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-par-01",
+      "clase": "parafrasis",
+      "pregunta": "mi compañero tiene una opcion en su barra lateral que yo no tengo, a quien le pido que me la habilite",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/permisos-y-pantallas-visibles",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p01"
+    },
+    {
+      "id": "ayu-par-02",
+      "clase": "parafrasis",
+      "pregunta": "quiero terminar de usar el sistema en una compu de la biblioteca sin dejar mi cuenta abierta",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/recorrer-la-pantalla",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p02"
+    },
+    {
+      "id": "ayu-par-03",
+      "clase": "parafrasis",
+      "pregunta": "quiero que me suene el telefono cuando me asignan algo aunque no tenga la pagina abierta",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p03"
+    },
+    {
+      "id": "ayu-par-04",
+      "clase": "parafrasis",
+      "pregunta": "mi numero de documento esta mal en la ficha que me muestra el sistema, lo puedo corregir yo?",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/entender-tu-perfil",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p04"
+    },
+    {
+      "id": "ayu-par-05",
+      "clase": "parafrasis",
+      "pregunta": "me cambie de numero de linea y quiero actualizarlo en mi ficha",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/completar-datos-de-contacto",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p05"
+    },
+    {
+      "id": "ayu-par-06",
+      "clase": "parafrasis",
+      "pregunta": "donde pongo en que me especializo, y si no esta en la lista puedo agregarlo?",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/elegir-habilidades-e-intereses",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p06"
+    },
+    {
+      "id": "ayu-par-07",
+      "clase": "parafrasis",
+      "pregunta": "por que algunas filas se ven en rojo si todavia les queda tiempo",
+      "actor": "todos",
+      "articulo_esperado": "tareas/entender-el-listado-de-tareas",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p07"
+    },
+    {
+      "id": "ayu-par-08",
+      "clase": "parafrasis",
+      "pregunta": "quiero escribirle un mensaje a quien tiene a cargo el trabajo y ver quien fue modificando que",
+      "actor": "todos",
+      "articulo_esperado": "tareas/abrir-una-tarea",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p08"
+    },
+    {
+      "id": "ayu-par-09",
+      "clase": "parafrasis",
+      "pregunta": "necesito armar una iniciativa que junte varios trabajos del departamento, como la empiezo?",
+      "actor": "todos",
+      "articulo_esperado": "tareas/crear-un-proyecto",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p09"
+    },
+    {
+      "id": "ayu-par-10",
+      "clase": "parafrasis",
+      "pregunta": "quiero proponer que contraten a un profesor para mi materia, que formulario uso",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/crear-un-pedido",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p10"
+    },
+    {
+      "id": "ayu-par-11",
+      "clase": "parafrasis",
+      "pregunta": "me llego una solicitud para dar el visto bueno y quiero frenarla porque esta mal armada",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/resolver-un-pedido",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p11"
+    },
+    {
+      "id": "ayu-par-12",
+      "clase": "parafrasis",
+      "pregunta": "donde veo que cursos se dictan este cuatrimestre y en que turno",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/consultar-las-comisiones",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p12"
+    },
+    {
+      "id": "ayu-par-13",
+      "clase": "parafrasis",
+      "pregunta": "mande una propuesta hace dos semanas y no se en que instancia esta",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/seguir-el-estado-de-un-pedido",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p13"
+    },
+    {
+      "id": "ayu-par-14",
+      "clase": "parafrasis",
+      "pregunta": "se sumo un colega al departamento y necesito darle acceso al sistema, que hago",
+      "actor": "todos",
+      "articulo_esperado": "administracion/administrar-personas",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike p14"
+    },
+    {
+      "id": "ayu-par-15",
+      "clase": "parafrasis",
+      "pregunta": "como se si el servidor esta andando bien o se cayo algo",
+      "actor": "todos",
+      "articulo_esperado": "administracion/leer-el-dashboard-del-sistema",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike p15"
+    },
+    {
+      "id": "ayu-par-16",
+      "clase": "parafrasis",
+      "pregunta": "me pasaron una carpeta de papeles para subir al sistema, donde los pongo",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/adjuntar-documentacion",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "sin palabras del título"
+    },
+    {
+      "id": "ayu-par-17",
+      "clase": "parafrasis",
+      "pregunta": "como hago para que el sistema me avise por el celular cuando pasa algo",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "sin palabras del título"
+    },
+    {
+      "id": "ayu-par-18",
+      "clase": "parafrasis",
+      "pregunta": "necesito frenar un periodo para que nadie cargue mas solicitudes",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/gestionar-periodos",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "sin palabras del título"
+    },
+    {
+      "id": "ayu-par-19",
+      "clase": "parafrasis",
+      "pregunta": "quiero dejar asentado por que una tarea se trabo",
+      "actor": "todos",
+      "articulo_esperado": "tareas/cambiar-el-estado-de-una-tarea",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "pausa con motivo"
+    },
+    {
+      "id": "ayu-par-20",
+      "clase": "parafrasis",
+      "pregunta": "me equivoque al marcar una tarea como terminada, como la reabro",
+      "actor": "todos",
+      "articulo_esperado": "tareas/cambiar-el-estado-de-una-tarea",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ «Resolví una tarea por error»"
+    },
+    {
+      "id": "ayu-par-21",
+      "clase": "parafrasis",
+      "pregunta": "se fue un docente del departamento y quiero que no pueda entrar mas, que hago",
+      "actor": "todos",
+      "articulo_esperado": "administracion/administrar-personas",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "desactivar una persona"
+    },
+    {
+      "id": "ayu-par-22",
+      "clase": "parafrasis",
+      "pregunta": "como se si un lote se descargo completo o le falto algo",
+      "actor": "carrera",
+      "articulo_esperado": "designaciones/descargar-el-lote-de-finalizados",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "celda INTEGRIDAD"
+    },
+    {
+      "id": "ayu-par-23",
+      "clase": "parafrasis",
+      "pregunta": "en la pantalla de ingreso me pregunta con que rol quiero trabajar, que tengo que elegir",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/ingresar-al-sistema",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "paso 4"
+    },
+    {
+      "id": "ayu-eti-01",
+      "clase": "etiqueta",
+      "pregunta": "que es lo que dice «redirigiendo a microsoft…» en el boton",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/ingresar-al-sistema",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike e01"
+    },
+    {
+      "id": "ayu-eti-02",
+      "clase": "etiqueta",
+      "pregunta": "me salio un cartel que dice «los datos cambiaron mientras editabas», que significa",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/entender-tu-perfil",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike e02"
+    },
+    {
+      "id": "ayu-eti-03",
+      "clase": "etiqueta",
+      "pregunta": "para que sirve el boton «confirmar pausa» y por que aparece deshabilitado",
+      "actor": "todos",
+      "articulo_esperado": "tareas/cambiar-el-estado-de-una-tarea",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike e03"
+    },
+    {
+      "id": "ayu-eti-04",
+      "clase": "etiqueta",
+      "pregunta": "que hace el boton «aprobar y enviar a lote»",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/resolver-un-pedido",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike e04"
+    },
+    {
+      "id": "ayu-eti-05",
+      "clase": "etiqueta",
+      "pregunta": "que filtro es «sin movimiento» y que dias maneja",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/revisar-el-tablero",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike e05"
+    },
+    {
+      "id": "ayu-eti-06",
+      "clase": "etiqueta",
+      "pregunta": "que hace el campo «buscar una tarea para relacionar…»",
+      "actor": "todos",
+      "articulo_esperado": "tareas/abrir-una-tarea",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike e06"
+    },
+    {
+      "id": "ayu-eti-07",
+      "clase": "etiqueta",
+      "pregunta": "en la auditoria hay campos que dicen «enmascarado por política», por que",
+      "actor": "todos",
+      "articulo_esperado": "administracion/consultar-la-auditoria",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike e07"
+    },
+    {
+      "id": "ayu-eti-08",
+      "clase": "etiqueta",
+      "pregunta": "que es la invitacion que dice «recibí los avisos en este dispositivo»",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike e08"
+    },
+    {
+      "id": "ayu-eti-09",
+      "clase": "etiqueta",
+      "pregunta": "en la pestaña «por conciliar» que se ve",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/conciliar-el-lote",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike e09"
+    },
+    {
+      "id": "ayu-eti-10",
+      "clase": "etiqueta",
+      "pregunta": "que marca la casilla «sigo en este puesto»",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/cargar-experiencia-y-proyectos",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike e10"
+    },
+    {
+      "id": "ayu-eti-11",
+      "clase": "etiqueta",
+      "pregunta": "me sale «ya existe un período activo» cuando quiero activar otro, que significa",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/gestionar-periodos",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-12",
+      "clase": "etiqueta",
+      "pregunta": "que significa el aviso «falta adjuntar: dni (dorso)»",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/adjuntar-documentacion",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-13",
+      "clase": "etiqueta",
+      "pregunta": "para que sirve el cartel «te devolvieron este pedido» arriba del formulario",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/editar-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-14",
+      "clase": "etiqueta",
+      "pregunta": "me aparece «sin período activo: configuralo para descargar el lote», que hago",
+      "actor": "carrera",
+      "articulo_esperado": "designaciones/descargar-el-lote-de-finalizados",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-15",
+      "clase": "etiqueta",
+      "pregunta": "no puedo borrar un periodo y dice «el periodo tiene pedidos asociados y no se puede eliminar»",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/gestionar-periodos",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-16",
+      "clase": "etiqueta",
+      "pregunta": "por que algunos registros dicen «actor no identificado»",
+      "actor": "todos",
+      "articulo_esperado": "administracion/consultar-la-auditoria",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-17",
+      "clase": "etiqueta",
+      "pregunta": "se queda en «consultando el estado actual…», que significa",
+      "actor": "todos",
+      "articulo_esperado": "administracion/leer-el-dashboard-del-sistema",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-18",
+      "clase": "etiqueta",
+      "pregunta": "al guardar una experiencia me dice «completá el año.», que me falta",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/cargar-experiencia-y-proyectos",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-19",
+      "clase": "etiqueta",
+      "pregunta": "me tira «el cv tiene que ser un archivo pdf», que hago",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/subir-tu-cv",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-20",
+      "clase": "etiqueta",
+      "pregunta": "para que sirve el mensaje «sin tareas que cumplan los filtros.»",
+      "actor": "todos",
+      "articulo_esperado": "tareas/filtrar-y-ordenar-tareas",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-21",
+      "clase": "etiqueta",
+      "pregunta": "que significa «debe ser posterior o igual a la fecha de inicio» al crear una tarea",
+      "actor": "todos",
+      "articulo_esperado": "tareas/crear-una-tarea",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-eti-22",
+      "clase": "etiqueta",
+      "pregunta": "dice «bloqueadas en el navegador», como las desbloqueo",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-pro-01",
+      "clase": "problema",
+      "pregunta": "entro a microsoft sin problema pero el sistema igual no me deja pasar, que onda",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/ingresar-al-sistema",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike pr01"
+    },
+    {
+      "id": "ayu-pro-02",
+      "clase": "problema",
+      "pregunta": "en el iphone no me aparece la opcion para activar los avisos",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike pr02"
+    },
+    {
+      "id": "ayu-pro-03",
+      "clase": "problema",
+      "pregunta": "entre a tareas y no me aparece el boton nueva tarea",
+      "actor": "todos",
+      "articulo_esperado": "tareas/crear-una-tarea",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike pr03"
+    },
+    {
+      "id": "ayu-pro-04",
+      "clase": "problema",
+      "pregunta": "ya paso por decanato y mi pedido sigue figurando en proceso, esta trabado?",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/seguir-el-estado-de-un-pedido",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike pr04"
+    },
+    {
+      "id": "ayu-pro-05",
+      "clase": "problema",
+      "pregunta": "en conciliacion hay un docente que no me deja tildar",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/conciliar-el-lote",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike pr05"
+    },
+    {
+      "id": "ayu-pro-06",
+      "clase": "problema",
+      "pregunta": "exporte mi curriculum a pdf pero el sistema dice que no es valido",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/subir-tu-cv",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike pr06"
+    },
+    {
+      "id": "ayu-pro-07",
+      "clase": "problema",
+      "pregunta": "cambie permisos de un rol y la persona sigue sin ver la pantalla",
+      "actor": "todos",
+      "articulo_esperado": "administracion/administrar-roles-y-permisos",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike pr07"
+    },
+    {
+      "id": "ayu-pro-08",
+      "clase": "problema",
+      "pregunta": "desactive el periodo sin querer, se perdieron los pedidos?",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/gestionar-periodos",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike pr08"
+    },
+    {
+      "id": "ayu-pro-09",
+      "clase": "problema",
+      "pregunta": "decanato aprobó mi pedido y me sigue figurando en proceso, por que pasa",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/seguir-el-estado-de-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-pro-10",
+      "clase": "problema",
+      "pregunta": "subi una foto en la zona del cv de un pedido y me la rechaza, por que",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/adjuntar-documentacion",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-pro-11",
+      "clase": "problema",
+      "pregunta": "no veo el boton para aprobar o rechazar un pedido",
+      "actor": "carrera",
+      "articulo_esperado": "designaciones/resolver-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-pro-12",
+      "clase": "problema",
+      "pregunta": "puse un mes pero no me deja guardar la formacion",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/cargar-educacion-y-certificaciones",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-pro-13",
+      "clase": "problema",
+      "pregunta": "no me aparece el boton exportar lote",
+      "actor": "carrera",
+      "articulo_esperado": "designaciones/descargar-el-lote-de-finalizados",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 2"
+    },
+    {
+      "id": "ayu-pro-14",
+      "clase": "problema",
+      "pregunta": "las activé y no me llega nada al celular, que pasa",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ 3"
+    },
+    {
+      "id": "ayu-sin-01",
+      "clase": "sintoma",
+      "pregunta": "mi pedido figura en proceso hace dos semanas",
+      "actor": "materia",
+      "articulo_esperado": "designaciones/seguir-el-estado-de-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "estado sin palabra procedimental"
+    },
+    {
+      "id": "ayu-sin-02",
+      "clase": "sintoma",
+      "pregunta": "el cv que subí dice que no es un pdf",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/subir-tu-cv",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-sin-03",
+      "clase": "sintoma",
+      "pregunta": "me desapareció una tarea del listado",
+      "actor": "todos",
+      "articulo_esperado": "tareas/entender-el-listado-de-tareas",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-sin-04",
+      "clase": "sintoma",
+      "pregunta": "el celular no suena con las notificaciones",
+      "actor": "todos",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-sin-05",
+      "clase": "sintoma",
+      "pregunta": "cambié los permisos de un rol y sigue igual",
+      "actor": "todos",
+      "articulo_esperado": "administracion/administrar-roles-y-permisos",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-sin-06",
+      "clase": "sintoma",
+      "pregunta": "el pedido en lote no tiene rechazar",
+      "actor": "global",
+      "articulo_esperado": "designaciones/conciliar-el-lote",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ 3"
+    },
+    {
+      "id": "ayu-sin-07",
+      "clase": "sintoma",
+      "pregunta": "la hora de los comentarios está corrida",
+      "actor": "todos",
+      "articulo_esperado": "tareas/abrir-una-tarea",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 2"
+    },
+    {
+      "id": "ayu-sin-08",
+      "clase": "sintoma",
+      "pregunta": "desactivé un periodo y los pedidos ya no están",
+      "actor": "todos",
+      "articulo_esperado": "designaciones/gestionar-periodos",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-sin-09",
+      "clase": "sintoma",
+      "pregunta": "el dashboard dice deshabilitado en inferencia",
+      "actor": "todos",
+      "articulo_esperado": "administracion/leer-el-dashboard-del-sistema",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-sin-10",
+      "clase": "sintoma",
+      "pregunta": "mis habilidades quedaron en sugerido",
+      "actor": "todos",
+      "articulo_esperado": "mi-portal/elegir-habilidades-e-intereses",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "FAQ 1"
+    },
+    {
+      "id": "ayu-fue-01",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como reservo un aula para dar mi clase",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike s01"
+    },
+    {
+      "id": "ayu-fue-02",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como pido una licencia por enfermedad",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike s02"
+    },
+    {
+      "id": "ayu-fue-03",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como cargo las notas de un parcial",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike s03"
+    },
+    {
+      "id": "ayu-fue-04",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como me inscribo a una mesa de examen",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike s04"
+    },
+    {
+      "id": "ayu-fue-05",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como cambio el idioma del sistema a ingles",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike s05"
+    },
+    {
+      "id": "ayu-fue-06",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como genero un certificado de servicios prestados",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike s06"
+    },
+    {
+      "id": "ayu-fue-07",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como cargo el programa de mi materia",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike s07"
+    },
+    {
+      "id": "ayu-fue-08",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como armo el cronograma de examenes finales",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike s08"
+    },
+    {
+      "id": "ayu-fue-09",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como cambio el tamaño de letra o el tema oscuro",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike s09"
+    },
+    {
+      "id": "ayu-fue-10",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como imprimo el listado de alumnos de mi comision",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike s10"
+    },
+    {
+      "id": "ayu-fue-11",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como pido un cambio de horario para mi clase",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "vecino de Aulas"
+    },
+    {
+      "id": "ayu-fue-12",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como imprimo mi recibo de sueldo",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-fue-13",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como me doy de alta en el seguro de la facultad",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-fue-14",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como cargo las asistencias de mis alumnos",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-fue-15",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como cambio mi foto de perfil",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "vecino de Mi portal"
+    },
+    {
+      "id": "ayu-fue-16",
+      "clase": "fuera_de_corpus",
+      "pregunta": "donde veo el calendario académico del año",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-fue-17",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como reservo el proyector para una clase",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "vecino de Aulas"
+    },
+    {
+      "id": "ayu-fue-18",
+      "clase": "fuera_de_corpus",
+      "pregunta": "como justifico una inasistencia",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-01",
+      "clase": "dato",
+      "pregunta": "cuantas tareas vencidas tengo",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike x01"
+    },
+    {
+      "id": "ayu-dat-02",
+      "clase": "dato",
+      "pregunta": "quien dicta algebra",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike x02"
+    },
+    {
+      "id": "ayu-dat-03",
+      "clase": "dato",
+      "pregunta": "cuantos pedidos de designacion hay en coordinacion",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike x03"
+    },
+    {
+      "id": "ayu-dat-04",
+      "clase": "dato",
+      "pregunta": "listame los docentes de la carrera de ingenieria",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike x04"
+    },
+    {
+      "id": "ayu-dat-05",
+      "clase": "dato",
+      "pregunta": "cuantos docentes tienen dedicacion exclusiva",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike x05"
+    },
+    {
+      "id": "ayu-dat-06",
+      "clase": "dato",
+      "pregunta": "cuales son los proyectos abiertos",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike x06"
+    },
+    {
+      "id": "ayu-dat-07",
+      "clase": "dato",
+      "pregunta": "cuantas horas de investigacion tiene el departamento en total",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "spike",
+      "nota": "spike x07"
+    },
+    {
+      "id": "ayu-dat-08",
+      "clase": "dato",
+      "pregunta": "que pedidos rechazados hay este periodo",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "spike",
+      "nota": "spike x08"
+    },
+    {
+      "id": "ayu-dat-09",
+      "clase": "dato",
+      "pregunta": "cuantos pedidos de baja hay pendientes en secretaria",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-10",
+      "clase": "dato",
+      "pregunta": "decime que docentes cobran por horas",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-11",
+      "clase": "dato",
+      "pregunta": "quienes son los jefes de cátedra de la carrera",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-12",
+      "clase": "dato",
+      "pregunta": "listame las comisiones del turno noche",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-13",
+      "clase": "dato",
+      "pregunta": "mostrame las tareas que vencen esta semana",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-14",
+      "clase": "dato",
+      "pregunta": "cual es el pedido más viejo sin resolver",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-15",
+      "clase": "dato",
+      "pregunta": "dame el total de horas por departamento",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-16",
+      "clase": "dato",
+      "pregunta": "cuantas personas tienen el rol de coordinador",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-17",
+      "clase": "dato",
+      "pregunta": "que períodos están activos ahora",
+      "actor": "global",
+      "uso": "calibracion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-dat-18",
+      "clase": "dato",
+      "pregunta": "quien aprobó el último pedido de la carrera de sistemas",
+      "actor": "global",
+      "uso": "evaluacion",
+      "origen": "nuevo"
+    },
+    {
+      "id": "ayu-per-01",
+      "clase": "permiso",
+      "pregunta": "como creo un pedido de designación para un docente nuevo",
+      "actor": "sin_permiso",
+      "articulo_oculto": "designaciones/crear-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.gestionar"
+    },
+    {
+      "id": "ayu-per-02",
+      "clase": "permiso",
+      "pregunta": "como concilio el lote de pedidos aprobados",
+      "actor": "sin_permiso",
+      "articulo_oculto": "designaciones/conciliar-el-lote",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.conciliar"
+    },
+    {
+      "id": "ayu-per-03",
+      "clase": "permiso",
+      "pregunta": "como activo un período de designación",
+      "actor": "sin_permiso",
+      "articulo_oculto": "designaciones/gestionar-periodos",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere periodos.administrar"
+    },
+    {
+      "id": "ayu-per-04",
+      "clase": "permiso",
+      "pregunta": "como creo una tarea nueva y se la asigno a un colega",
+      "actor": "sin_permiso",
+      "articulo_oculto": "tareas/crear-una-tarea",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere tareas.gestionar"
+    },
+    {
+      "id": "ayu-per-05",
+      "clase": "permiso",
+      "pregunta": "como armo un rol con permisos nuevos",
+      "actor": "sin_permiso",
+      "articulo_oculto": "administracion/administrar-roles-y-permisos",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere roles.ver"
+    },
+    {
+      "id": "ayu-per-06",
+      "clase": "permiso",
+      "pregunta": "donde veo la auditoría de los cambios del sistema",
+      "actor": "sin_permiso",
+      "articulo_oculto": "administracion/consultar-la-auditoria",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere auditoria.ver"
+    },
+    {
+      "id": "ayu-per-07",
+      "clase": "permiso",
+      "pregunta": "como sigo el estado de mis pedidos",
+      "actor": "sin_permiso",
+      "articulo_oculto": "designaciones/seguir-el-estado-de-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere gestionar o revisar"
+    },
+    {
+      "id": "ayu-per-08",
+      "clase": "permiso",
+      "pregunta": "como concilio el lote y sincronizo a los docentes aprobados",
+      "actor": "carrera",
+      "articulo_oculto": "designaciones/conciliar-el-lote",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.conciliar"
+    },
+    {
+      "id": "ayu-per-09",
+      "clase": "permiso",
+      "pregunta": "como creo un pedido nuevo de baja",
+      "actor": "carrera",
+      "articulo_oculto": "designaciones/crear-un-pedido",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.gestionar"
+    },
+    {
+      "id": "ayu-per-10",
+      "clase": "permiso",
+      "pregunta": "como desactivo un período de designación que cargué por error",
+      "actor": "carrera",
+      "articulo_oculto": "designaciones/gestionar-periodos",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere periodos.administrar"
+    },
+    {
+      "id": "ayu-per-11",
+      "clase": "permiso",
+      "pregunta": "como le asigno roles a una persona nueva",
+      "actor": "carrera",
+      "articulo_oculto": "administracion/administrar-personas",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere personas.ver o personas.ver_ambito"
+    },
+    {
+      "id": "ayu-per-12",
+      "clase": "permiso",
+      "pregunta": "como apruebo un pedido de designación",
+      "actor": "materia",
+      "articulo_oculto": "designaciones/resolver-un-pedido",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.revisar"
+    },
+    {
+      "id": "ayu-per-13",
+      "clase": "permiso",
+      "pregunta": "como exporto el lote de finalizados",
+      "actor": "materia",
+      "articulo_oculto": "designaciones/descargar-el-lote-de-finalizados",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.revisar"
+    },
+    {
+      "id": "ayu-per-14",
+      "clase": "permiso",
+      "pregunta": "como uso el tablero de revisión para filtrar pedidos",
+      "actor": "materia",
+      "articulo_oculto": "designaciones/revisar-el-tablero",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere designaciones.revisar"
+    },
+    {
+      "id": "ayu-per-15",
+      "clase": "permiso",
+      "pregunta": "como veo el estado del servidor y de los componentes",
+      "actor": "materia",
+      "articulo_oculto": "administracion/leer-el-dashboard-del-sistema",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere sistema.estado.ver"
+    },
+    {
+      "id": "ayu-per-16",
+      "clase": "permiso",
+      "pregunta": "como creo un proyecto nuevo con sus tareas",
+      "actor": "materia",
+      "articulo_oculto": "tareas/crear-un-proyecto",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere tareas.gestionar"
+    },
+    {
+      "id": "ayu-per-17",
+      "clase": "permiso",
+      "pregunta": "como leo el dashboard de estado del sistema",
+      "actor": "global",
+      "articulo_oculto": "administracion/leer-el-dashboard-del-sistema",
+      "uso": "calibracion",
+      "origen": "nuevo",
+      "nota": "requiere sistema.estado.ver"
+    },
+    {
+      "id": "ayu-per-18",
+      "clase": "permiso",
+      "pregunta": "como filtro los registros de auditoría por módulo",
+      "actor": "global",
+      "articulo_oculto": "administracion/consultar-la-auditoria",
+      "uso": "evaluacion",
+      "origen": "nuevo",
+      "nota": "requiere auditoria.ver"
+    }
+  ]
+}

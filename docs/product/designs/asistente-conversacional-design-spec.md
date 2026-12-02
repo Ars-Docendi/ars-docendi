@@ -592,7 +592,7 @@ nuevo ni colores propios. La respuesta trae `ayuda.resultado` y **las ofertas se
 cliente no lee ningún booleano.
 
 - **Lista** (`articulos`): el texto que armó el servidor (frase de encuadre, texto literal del
-  primer artículo, títulos de los otros); debajo, el primer artículo como **ficha** de la misma
+  primer artículo; los otros dos no se repiten en el texto); debajo, el primer artículo como **ficha** de la misma
   familia que la del pedido (`adoc-asistente-ficha*`: ícono de documento, eyebrow «ARTÍCULO DE
   AYUDA», título, dato «Módulo» y «Abrir artículo →» con aspecto de botón primario, un enlace con
   `data-vinculo-del-asistente`: cierra el asistente, navega y deja «Volver a la conversación»);

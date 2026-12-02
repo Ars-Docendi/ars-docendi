@@ -1294,7 +1294,7 @@ con una falla de la consulta el carril se **omite** y el turno sigue por el carr
 ahí: una lista (`respondida`, token de retroalimentación) o el texto fijo «No encontré un artículo de ayuda sobre
 eso» (`no_contestable`, sin token); en los dos casos cero llamadas al modelo y sin cupo. El texto de la lista se
 copia del snapshot (`TextoDeAyuda`): un marco fijo, el texto literal del primer artículo según el tipo de su mejor
-fragmento y los títulos de los otros. El hilo guarda la última lista servida (`UltimaListaDeAyuda`) para
+fragmento; los otros candidatos viajan sólo en `ayuda.articulos` y el cliente los lista una vez, como enlaces. El hilo guarda la última lista servida (`UltimaListaDeAyuda`) para
 «Ninguno me sirve», que registra la causa `ayuda_descartada` sólo si el hilo la tiene. Los logs llevan resultado,
 tipo del mejor fragmento, puntaje redondeado y milisegundos; nunca la pregunta ni nada de un artículo oculto.
 

@@ -376,7 +376,7 @@ _Respuesta._ Todo turno de ayuda trae `ayuda`; en cualquier otro turno es `null`
 ```json
 {
   "estado": "respondida",
-  "respuesta": "Encontré 2 artículos del Centro de ayuda que pueden servirte.\n\n«Subir tu CV» — Mi portal\n1. Abrí la sección de CV ...\n\nTambién podrían servirte:\n- «Completar datos de contacto» — Mi portal",
+  "respuesta": "Encontré 2 artículos del Centro de ayuda que pueden servirte.\n\n«Subir tu CV» — Mi portal\n1. Abrí la sección de CV ...",
   "ayuda": {
     "resultado": "articulos",
     "articulos": [
@@ -401,7 +401,7 @@ _Respuesta._ Todo turno de ayuda trae `ayuda`; en cualquier otro turno es `null`
 ```
 
 - `resultado`: `articulos` (una a tres), `sin_articulo` (ningún artículo visible llega al piso), `descartada` («Ninguno me sirve»), `detalle`, `detalle_sin_respuesta`, `detalle_no_disponible`. Los tres últimos son de «Más detalle».
-- `articulos[0..3]`: en orden de relevancia; `id` es `"<modulo>/<articulo>"`, `modulo` el título del módulo del Centro de ayuda, `ancla` la del mejor fragmento (`paso-N`, `preguntas-frecuentes` o `null`). El primero es el artículo cuyo texto cita `respuesta`, copiado tal cual del artículo (títulos de los pasos, o el paso, o la pregunta y su respuesta, o la sección «después»); los otros dos van sólo como título y módulo. **Nunca** viajan puntajes, vectores, candidatos no listados, la lista de permisos ni la consulta: lo que se lista es función sólo de los artículos que el actor puede ver, que se filtran en SQL **antes** de ordenar.
+- `articulos[0..3]`: en orden de relevancia; `id` es `"<modulo>/<articulo>"`, `modulo` el título del módulo del Centro de ayuda, `ancla` la del mejor fragmento (`paso-N`, `preguntas-frecuentes` o `null`). El primero es el artículo cuyo texto cita `respuesta`, copiado tal cual del artículo (títulos de los pasos, o el paso, o la pregunta y su respuesta, o la sección «después»); los otros dos van sólo como título y módulo en `articulos` y **no se repiten en `respuesta`**: el cliente los lista una sola vez, como enlaces. **Nunca** viajan puntajes, vectores, candidatos no listados, la lista de permisos ni la consulta: lo que se lista es función sólo de los artículos que el actor puede ver, que se filtran en SQL **antes** de ordenar.
 - `textoDelArticulo`: el texto literal, sólo en `detalle` y `detalle_sin_respuesta`. En una lista el texto literal va en `respuesta`.
 - `enlaceAlCentro`: `true` en `sin_articulo`, `descartada` y `detalle_no_disponible`; el cliente muestra un enlace a la portada del Centro de ayuda. No es el enlace de un artículo.
 - **Lista:** `estado: "respondida"`, `llamadasAlModelo: 0`, con `claveDeRetroalimentacion`, `metricas.categoria: "ayuda"`. No consume cupo.

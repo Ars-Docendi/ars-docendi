@@ -153,7 +153,7 @@ ALTER TABLE asistente.registro_analitico ADD CONSTRAINT registro_analitico_causa
 - **First candidate:** verbatim text of its best fragment, by type: `articulo` → the numbered step titles; `paso` → step title, body and note; `pregunta` → question and answer; `despues` → title, body and bullets. Deep link with the fragment's anchor (`paso-N`, `preguntas-frecuentes`, none for `articulo` and `despues`).
 - **Second and third:** title, module and deep link (anchor of their own best fragment), no text.
 - **Exit:** «Ninguno me sirve» (D8).
-- The text the user reads (`respuesta`) is a fixed frame plus the first candidate's verbatim text plus the titles of the others, so copying it is meaningful. Exact copy belongs to the `asistente-ayuda-del-sistema` spec.
+- The text the user reads (`respuesta`) is a fixed frame plus the first candidate's verbatim text, so copying it is meaningful. The titles of the other candidates travel only in `ayuda.articulos` and the client lists them once as links (repeating them in the text showed them twice). Exact copy belongs to the `asistente-ayuda-del-sistema` spec.
 
 **Exact UI labels:** title and keywords in the fragment text did **not** fix them for bge-m3 (hit@1 6/10, exact fragment 5/10; e5-small 8/10; FTS 9/10). FTS+RRF stays out: naive RRF (k=60) fixed labels (9/10) but halved paraphrase hit@1 (12 → 6 of 15) and lowered total hit@1 (35 → 33). **The list is the mitigation:** label hit@3 is 9/10. **Trigger for revisiting:** if a sealed run of the help axis misses the exact-label hit@3 target the owner sets, a separate change evaluates lexical retrieval; nothing in this change depends on it.
 

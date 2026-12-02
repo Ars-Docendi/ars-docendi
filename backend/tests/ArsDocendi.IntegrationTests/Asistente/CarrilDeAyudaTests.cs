@@ -33,6 +33,12 @@ public sealed class CarrilDeAyudaTests(PostgresFixture postgres)
             banco, "Ninguno me sirve", conLista.Hilo, new AccionDeAyuda(TipoDeAccionDeAyuda.NingunoMeSirve));
 
         Assert.Equal(ResultadoDeAyuda.Articulos, conLista.Ayuda!.Resultado);
+
+        // The first article's text is in the answer; the second is only in the list, so the client
+        // shows it once (a title repeated in the text rendered twice).
+        Assert.Contains("«Open article»", conLista.Respuesta, StringComparison.Ordinal);
+        Assert.Equal(2, conLista.Ayuda.Articulos.Count);
+        Assert.DoesNotContain("Another open article", conLista.Respuesta, StringComparison.Ordinal);
         Assert.Equal(ResultadoDeAyuda.SinArticulo, sinArticulo.Ayuda!.Resultado);
         Assert.Equal(ResultadoDeAyuda.Descartada, descartada.Ayuda!.Resultado);
 

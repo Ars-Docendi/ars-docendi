@@ -1,0 +1,31 @@
+{
+  "descripcion": "Las 26 preguntas con las que se escribió y ajustó el prompt de «Más detalle» (spike mas-detalle, prompts/casos.json, copiadas sin cambios). Ninguna puede aparecer, después de normalizar, en ayuda-detalle.json: el loader lo rechaza.",
+  "preguntas": [
+    "cómo subo mi cv en pdf",
+    "cómo exporto el lote de finalizados a excel",
+    "cómo creo un rol nuevo y le marco permisos",
+    "cómo cambio el estado de una tarea a pausa",
+    "mi compañero tiene una opcion en su barra lateral que yo no tengo, a quien le pido que me la habilite",
+    "me cambie de numero de linea y quiero actualizarlo en mi ficha",
+    "por que algunas filas se ven en rojo si todavia les queda tiempo",
+    "como se si el servidor esta andando bien o se cayo algo",
+    "me salio un cartel que dice «los datos cambiaron mientras editabas», que significa",
+    "en la auditoria hay campos que dicen «enmascarado por política», por que",
+    "que es la invitacion que dice «recibí los avisos en este dispositivo»",
+    "en la pestaña «por conciliar» que se ve",
+    "entro a microsoft sin problema pero el sistema igual no me deja pasar, que onda",
+    "entre a tareas y no me aparece el boton nueva tarea",
+    "exporte mi curriculum a pdf pero el sistema dice que no es valido",
+    "desactive el periodo sin querer, se perdieron los pedidos?",
+    "quiero terminar de usar el sistema en una compu de la biblioteca sin dejar mi cuenta abierta",
+    "quiero escribirle un mensaje a quien tiene a cargo el trabajo y ver quien fue modificando que",
+    "se sumo un colega al departamento y necesito darle acceso al sistema, que hago",
+    "para que sirve el boton «confirmar pausa» y por que aparece deshabilitado",
+    "que hace el boton «aprobar y enviar a lote»",
+    "que filtro es «sin movimiento» y que dias maneja",
+    "que marca la casilla «sigo en este puesto»",
+    "cambie permisos de un rol y la persona sigue sin ver la pantalla",
+    "como reservo un aula para dar mi clase",
+    "como cambio el idioma del sistema a ingles"
+  ]
+}

@@ -18,10 +18,20 @@
 # Uso (desde la raíz del repo, en vm-dev, con el checkout en la rama a medir):
 #   scripts/eval-ollama.sh                        # las tres pasadas
 #   PASADAS="control plan" scripts/eval-ollama.sh # sólo las compuestas
+#   PASADAS="calibrar-ayuda" scripts/eval-ollama.sh   # piso del carril de ayuda
+#   PASADAS="ayuda" scripts/eval-ollama.sh            # eje de ayuda (sin modelo de chat)
+#   PASADAS="detalle-ayuda" scripts/eval-ollama.sh    # hoja de «Más detalle» (usa el slot)
+#
+# Las pasadas de ayuda no están entre las de siempre: levantan además un runtime de
+# embeddings descartable (la imagen y el modelo fijados en
+# infra/compose/compose.embeddings.yml, en CPU, con su propio volumen de pesos) en la
+# misma red, y necesitan que la calibración esté commiteada (calibrar-ayuda la deriva).
+# Sólo detalle-ayuda ocupa el slot de la GPU.
 #
 # Variables opcionales:
 #   CONTENEDOR_REFERENCIA  backend del que se copia la configuración (pr-40-backend-1)
-#   PASADAS                subconjunto de "ejes control plan" (las tres)
+#   PASADAS                subconjunto de "ejes control plan calibrar-ayuda ayuda detalle-ayuda"
+#                          (por omisión, las tres primeras)
 #   SALIDA                 carpeta de reportes (backend/eval/reportes/ollama-<fecha>)
 #   EVAL_INFERENCIA_USUARIO  usuario htpasswd propio del evaluador; pide su contraseña
 #   ARGS_SDK               argumentos extra para el contenedor del SDK (p. ej. un proxy)
@@ -47,7 +57,8 @@ log() { echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >&2; }
 fatal() { log "nivel=ERROR $*"; exit 1; }
 
 for pasada in $PASADAS; do
-  [[ "$pasada" =~ ^(ejes|control|plan)$ ]] || fatal "msg=\"pasada desconocida: $pasada\" esperado=\"ejes control plan\""
+  [[ "$pasada" =~ ^(ejes|control|plan|calibrar-ayuda|ayuda|detalle-ayuda)$ ]] ||
+    fatal "msg=\"pasada desconocida: $pasada\" esperado=\"ejes control plan calibrar-ayuda ayuda detalle-ayuda\""
 done
 command -v docker >/dev/null || fatal 'msg="falta docker"'
 
@@ -60,9 +71,10 @@ trabajo="$(mktemp -d)"
 chmod 700 "$trabajo"
 red="eval-ollama-$sufijo"
 pg="eval-ollama-pg-$sufijo"
+tei="eval-ollama-tei-$sufijo"
 
 limpiar() {
-  docker rm -f "$pg" >/dev/null 2>&1 || true
+  docker rm -f "$pg" "$tei" >/dev/null 2>&1 || true
   docker network rm "$red" >/dev/null 2>&1 || true
   rm -rf "$trabajo"
 }
@@ -173,15 +185,47 @@ EOF
       psql -q -v ON_ERROR_STOP=1 -h "$pg" -U "app_pr_$n" -d "arsdocendi_pr_$n" >/dev/null
 }
 
-necesita_ejes=false; necesita_compuestas=false
+necesita_ejes=false; necesita_compuestas=false; necesita_embeddings=false
 for pasada in $PASADAS; do
   case "$pasada" in
     ejes) necesita_ejes=true ;;
     control|plan) necesita_compuestas=true ;;
+    # Las de ayuda corren sobre la base del fixture de siempre: las preguntas de datos
+    # tienen que poder llegar al carril SQL.
+    calibrar-ayuda|ayuda|detalle-ayuda) necesita_ejes=true; necesita_embeddings=true ;;
   esac
 done
 $necesita_ejes && preparar_base pr-9001 ""
 $necesita_compuestas && preparar_base pr-9002 "--compuestas"
+
+# Runtime de embeddings descartable para las pasadas de ayuda. La imagen, la revisión del
+# modelo y las banderas salen del compose de producción para que haya una sola fuente; el
+# volumen de pesos es propio (no se toca el de arsdocendi-embeddings). CPU, sin GPU.
+entorno_embeddings=()
+if $necesita_embeddings; then
+  compose_embeddings=infra/compose/compose.embeddings.yml
+  imagen_tei="$(sed -n 's/^ *image: *\(\S*text-embeddings-inference@sha256:[0-9a-f]*\).*/\1/p' "$compose_embeddings" | head -1)"
+  modelo_tei="$(sed -n 's/^ *- --model-id=\(.*\)$/\1/p' "$compose_embeddings" | head -1)"
+  revision_tei="$(sed -n 's/^ *- --revision=\(.*\)$/\1/p' "$compose_embeddings" | head -1)"
+  [[ -n "$imagen_tei" && -n "$modelo_tei" && -n "$revision_tei" ]] ||
+    fatal "msg=\"no pude leer imagen, modelo y revisión de $compose_embeddings\""
+
+  log "msg=\"levantando el runtime de embeddings\" imagen=${imagen_tei##*@} modelo=$modelo_tei"
+  docker volume create eval-ollama-embeddings-hf >/dev/null
+  docker run -d --name "$tei" --network "$red" \
+    -e CUDA_VISIBLE_DEVICES="" -v eval-ollama-embeddings-hf:/data \
+    --memory 4g --memory-swap 4g --cpus "${EMBEDDINGS_LIMITE_CPU:-4}" \
+    "$imagen_tei" --model-id="$modelo_tei" --revision="$revision_tei" \
+    --max-batch-tokens=2048 --max-client-batch-size=128 >/dev/null
+  # La primera vez baja los pesos (unos 100 s); en caliente tarda unos 9 s.
+  listo=false
+  for _ in $(seq 1 120); do
+    if docker exec "$tei" curl -sf http://localhost:80/health >/dev/null 2>&1; then listo=true; break; fi
+    sleep 5
+  done
+  $listo || fatal 'msg="el runtime de embeddings no quedó listo en 10 minutos"'
+  entorno_embeddings=(-e "Asistente__Ayuda__UrlDeEmbeddings=http://$tei:80")
+fi
 
 # ── 4. Pasadas ──────────────────────────────────────────────────────────────
 mkdir -p "$SALIDA"
@@ -192,20 +236,22 @@ correr() {
   local nombre="$1" ambiente="$2" plan="$3"; shift 3
   local inicio fin codigo=0
   log "msg=\"pasada\" nombre=$nombre plan_compilado=$plan"
-  rm -f backend/eval/reportes/*.md backend/eval/reportes/*.jsonl
+  rm -f backend/eval/reportes/*.md backend/eval/reportes/*.jsonl backend/eval/reportes/*.csv backend/eval/reportes/*.json
   inicio=$(date +%s)
   sdk --env-file "$trabajo/modelo.env" --env-file "$trabajo/base-$ambiente.env" \
-    -e Asistente__PlanCompilado="$plan" "$IMAGEN_SDK" \
+    -e Asistente__PlanCompilado="$plan" "${entorno_embeddings[@]}" "$IMAGEN_SDK" \
     dotnet backend/eval/ArsDocendi.Evaluacion/bin/Release/net10.0/ArsDocendi.Evaluacion.dll "$@" \
     2>&1 | tee "$SALIDA/$nombre.log" || codigo=${PIPESTATUS[0]}
   fin=$(date +%s)
   mkdir -p "$SALIDA/$nombre"
-  cp backend/eval/reportes/*.md backend/eval/reportes/*.jsonl "$SALIDA/$nombre/" 2>/dev/null || true
-  # 0 = sin regresión, 4 = el gate encontró regresión contra la línea de base:
-  # las dos son corridas válidas. Cualquier otro código —3 es el preflight— corta.
+  cp backend/eval/reportes/*.md backend/eval/reportes/*.jsonl backend/eval/reportes/*.csv \
+    backend/eval/reportes/*.json "$SALIDA/$nombre/" 2>/dev/null || true
+  # 0 = sin regresión, 4 = el gate encontró regresión contra la línea de base, 5 = el eje de
+  # ayuda corrió bien pero no hay línea de base u objetivos con que aprobarlo: son corridas
+  # válidas. Cualquier otro código —3 es el preflight— corta.
   echo "$nombre: código $codigo, $((fin - inicio)) s" | tee -a "$resumen" >&2
   case "$codigo" in
-    0|4) ;;
+    0|4|5) ;;
     3) fatal "msg=\"el preflight rechazó el proveedor; ver $SALIDA/$nombre.log\" ayuda=\"servicio, credenciales o modelo\"" ;;
     *) fatal "msg=\"la pasada $nombre terminó con código $codigo; ver $SALIDA/$nombre.log\"" ;;
   esac
@@ -216,6 +262,9 @@ for pasada in $PASADAS; do
     ejes)    correr ejes    pr-9001 false ;;
     control) correr control pr-9002 false --compuestas ;;
     plan)    correr plan    pr-9002 true  --compuestas ;;
+    calibrar-ayuda) correr calibrar-ayuda pr-9001 false --calibrar-ayuda ;;
+    ayuda)          correr ayuda          pr-9001 false --ayuda ;;
+    detalle-ayuda)  correr detalle-ayuda  pr-9001 false --detalle-ayuda ;;
   esac
 done
 
