@@ -1,7 +1,3 @@
-// The PostgreSQL image the infra integration tests run against: the one built from
-// infra/postgres/Dockerfile (PostgreSQL 18 on Alpine plus pgvector), not a pulled tag,
-// so the scripts are exercised against what the hosts deploy. Docker's layer cache
-// makes every build after the first one a no-op.
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 

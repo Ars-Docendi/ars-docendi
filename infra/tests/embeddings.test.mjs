@@ -21,7 +21,6 @@ test("the image is pinned by digest and the model by revision", () => {
 });
 
 test("bge-m3 keeps its memory bounded", () => {
-  // Without the flag the model needs about 10 GiB (design D2).
   assert.match(codigo, /--max-batch-tokens=2048\b/);
   assert.match(codigo, /mem_limit: 4g/);
 });

@@ -211,7 +211,6 @@ test(
         sql(`arsdocendi_recovery_${uid}`, "SELECT valor FROM testigo WHERE id=1;"),
         "edición persistente",
       );
-      // The dump contains the vector extension; it restored under the app role and works.
       assert.equal(
         sql(`arsdocendi_recovery_${uid}`, "SELECT e FROM testigo_vector WHERE id=1;"),
         "[1,2,3]",
