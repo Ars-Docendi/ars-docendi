@@ -49,6 +49,7 @@ test(
       PGUSER: "postgres",
       PGPASSWORD: "synthetic-candidate",
       RED_DATOS: net,
+      CONTENEDOR_POSTGRES: pg,
       APP_DB_USER: "app_staging",
       APP_DB_PASSWORD: "synthetic-candidate",
       ASISTENTE_RO_PASSWORD: "synthetic-candidate",

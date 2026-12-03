@@ -6,7 +6,7 @@ Revision 2 (2026-12-02). Regenerated from design revision 2 and the amended spec
 
 One PR, ten work-unit commits (design D12). Authored lines are additions plus deletions, excluding the generated snapshot.
 
-- Commit 1, PostgreSQL image, workflow, dev compose, fixtures, scripts, infra docs: about 220.
+- Commit 1, pgvector install step, dev compose, fixtures, scripts, infra docs: about 220.
 - Commit 2, embeddings compose and its infra test: about 110.
 - Commit 3, 013, `AyudaAsistente`, migrator, manifest classification, causa, tests and data docs: about 280.
 - Commit 4, exporter, drift test, CI filter, `.prettierignore`: about 300 authored, plus a generated snapshot of 3,000 to 4,500 lines.
@@ -36,7 +36,7 @@ Chain strategy: size-exception
 
 ### Suggested Work Units
 
-- Unit 1 (commit 1). Goal: image with pgvector everywhere code runs. Focused test: `node --test infra/tests/*.test.mjs` and the local image reports `vector` 0.8.7. Runtime harness: build the image and start it with the dev compose. Rollback: remove `infra/postgres/` and the image references.
+- Unit 1 (commit 1). Goal: pgvector everywhere code runs (local build in dev and tests, deploy-time install on the hosts). Focused test: `node --test infra/tests/*.test.mjs` and the local image reports `vector` 0.8.7. Runtime harness: build the image and start it with the dev compose. Rollback: remove `infra/postgres/` and the image references.
 - Unit 2 (commit 2). Goal: CPU embeddings compose. Focused test: `node --test infra/tests/embeddings.test.mjs`. Runtime harness: start the container and call its health route. Rollback: delete the compose file and test.
 - Unit 3 (commit 3). Goal: 013 and its registration. Focused test: the Asistente migration, manifest and privilege tests. Runtime harness: Release build plus `--validar-recursos`. Rollback: additive, revert leaves tables unused.
 - Unit 4 (commit 4). Goal: snapshot and drift test. Focused test: `pnpm --filter frontend test:run`. Runtime harness: N/A, pure generation. Rollback: remove exporter, snapshot and CI filter line.
@@ -50,7 +50,7 @@ Chain strategy: size-exception
 ## Execution order and what can proceed
 
 - Can proceed before any prerequisite in group 1: commits 1 to 8 in full, the code, datasets and tests of commit 9, and commit 10. Tests use the fake embeddings generator and a test calibration entry, so they need no runtime beyond Docker.
-- Blocked until the prerequisites: committing the real `calibracion-ayuda.json`, the baseline and the scoring sheet (tasks 10.15 to 10.17), the production image swap, and the merge itself.
+- Blocked until the prerequisites: committing the real `calibracion-ayuda.json`, the baseline and the scoring sheet (tasks 10.15 to 10.17), the production deploy check (1.4), and the merge itself.
 - 10.15 landed on 2026-12-02 by owner decision: `calibracion-ayuda.json` carries the bge-m3 floor, so the lane runs wherever the embeddings service is deployed and is skipped where it is not.
 - Commit 3 needs the commit 1 image locally. Commit 6 needs commits 3, 4 and 5. Commit 9 needs commit 6 and 7. Commit 8 needs the contract of commit 6 and 7.
 
@@ -58,10 +58,10 @@ Chain strategy: size-exception
 
 All tasks here are operator tasks or owner decisions. None runs automatically.
 
-- [ ] 1.1 (operator) Publish the image built by task 2.4 from the PR branch to the deploy registry. Blocks 1.2 and 1.4.
-- [ ] 1.2 (operator) Rehearsal on the non-production host (Proxmox): record the server version and the database collation columns of `pg_database`; back up with `infra/scripts/backup-storage.sh` (read-only); restore into a scratch container of the new image through the `infra/scripts/restore-storage.sh` (read-only) path and compare; stop `arsdocendi-postgres`, recreate it from the new image on the same volume with the same flags; verify health, no published port, `pg_available_extensions` lists `vector` 0.8.7, and staging and previews still serve. Spec: asistente-indice-de-ayuda «The vector extension is installed by an administrator, not by the application role».
-- [ ] 1.3 Decision needed (owner): the window for the production image swap. Blocks 1.4. Do not assume a date.
-- [ ] 1.4 (operator) Production host (Debian): the same swap and checks as 1.2, inside the window of 1.3 and only after 1.2 passed.
+- [x] 1.1 Superseded 2026-12-03 (owner decision, design D5): no image is published; the deploy installs pgvector into the running server.
+- [ ] 1.2 (operator) Non-production host (Proxmox): deploy staging and verify `pg_available_extensions` lists `vector` 0.8.7, `arsdocendi-postgres` stayed `healthy` without restart, no published port, and staging and previews still serve. Spec: asistente-indice-de-ayuda «The vector extension is installed by an administrator, not by the application role».
+- [x] 1.3 Superseded 2026-12-03: there is no image swap, so no production window is needed.
+- [ ] 1.4 (operator) Production host (Debian): the same checks as 1.2 after its deploy, only after 1.2 passed.
 - [ ] 1.5 (operator) Start `arsdocendi-embeddings` on each host from the commit 2 compose: health 200, `model_id` is BAAI/bge-m3, weights downloaded, the 4 GiB limit set, free RAM headroom verified (resident memory about 3.1 GiB), query latency recorded per host. Spec: asistente-indice-de-ayuda «The embedding model runs on CPU and is never loaded in the shared Ollama».
 - [ ] 1.6 Decision needed (owner): who scores the «Más detalle» faithfulness sheet. Blocks 1.9. The design requires a human reviewer and no LLM judge.
 - [ ] 1.7 Decision needed (owner): the numeric targets for the help baseline. This is the same decision as task 10.1. Blocks 1.8 and 1.9.
@@ -69,15 +69,15 @@ All tasks here are operator tasks or owner decisions. None runs automatically.
 - [ ] 1.9 (operator) Run `--detalle-ayuda` with the real provider; the reviewer named in 1.6 fills the verdict, note and reviewer columns for every row; commit the sheet (task 10.17). The owner records acceptance of the counts in the baseline.
 - [ ] 1.10 (operator) Run the four existing eval axes with the help lane live (`scripts/eval-ollama.sh` (read-only)) and record that every previously passing item still passes. Spec: asistente-gate-de-regresion «Adding the help axis leaves the SQL-axis seals and baselines valid».
 
-## 2. Commit 1: PostgreSQL image with pgvector
+## 2. Commit 1: pgvector for dev, tests and the hosts
 
 Docs in this commit: `infra/README.md`, `docs/operations/migrations-persistence.md`, `database/README.md`.
 
 - [x] 2.1 Create `infra/postgres/Dockerfile` starting from the spike's Dockerfile for pgvector (spike directory ayuda-vectorial): base `postgres:18-alpine` pinned by digest, `PGVECTOR_VERSION` v0.8.7 with the tag commit pinned, build tools as virtual packages, `make OPTFLAGS="" with_llvm=no`, install, cleanup. Do not re-verify the build; the spike did.
 - [x] 2.2 Early check: in a scratch container of the new image, as a non-superuser role, run `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public` after an admin created the extension. Record the result in design D4. If it errors, task 4.1 uses the guarded form.
-- [x] 2.3 Point `docker-compose.yml` (dev) and the postgres service of `infra/compose/compose.base.yml` at the new image (dev builds locally, hosts pull). Leave `IMAGEN_PSQL` in `infra/scripts/_comun.sh` unchanged (client only).
-- [x] 2.4 Add `.github/workflows/postgres-pgvector.yml` that builds and pushes the image to the registry the deploy workflows already use.
-- [x] 2.5 Use the image in `backend/tests/ArsDocendi.IntegrationTests/Infraestructura/PostgresFixture.cs`, `backend/tests/ArsDocendi.IntegrationTests/Infraestructura/MigracionesRuntimeTests.cs`, every infra integration test that starts `postgres:18-alpine`, and `scripts/eval-ollama.sh`.
+- [x] 2.3 Point `docker-compose.yml` (dev) at the locally built image (the hosts keep `postgres:18-alpine`, D5). Leave `IMAGEN_PSQL` in `infra/scripts/_comun.sh` unchanged (client only).
+- [x] 2.4 Superseded 2026-12-03 (owner decision, design D5): the workflow is deleted; `asegurar_pgvector` in `infra/scripts/_comun.sh` installs pgvector into the running server from `infra/postgres/Dockerfile`, only for staging and prod, with `infra/tests/pgvector-install.integration.mjs`.
+- [x] 2.5 Use the image in `backend/tests/ArsDocendi.IntegrationTests/Infraestructura/PostgresFixture.cs`, `backend/tests/ArsDocendi.IntegrationTests/Infraestructura/MigracionesRuntimeTests.cs`, the infra integration tests (they start stock `postgres:18-alpine`), and `scripts/eval-ollama.sh`.
 - [x] 2.6 Early check: with the extension created in the fixture database (temporary, uncommitted), run `ManifiestoPrivilegiosTests` and confirm pgvector functions in `public` do not trip the manifest. If they do, stop and raise it (AGENTS rule 11 territory); do not edit the manifest.
 - [x] 2.7 In `infra/scripts/provision-db.sh` create the extension as admin before migrations, and in `infra/scripts/restore-storage.sh` create it before the restore with the app role. Extend the existing restore integration test so a dump containing the extension restores under the app role. Spec: asistente-indice-de-ayuda «The vector extension is installed by an administrator, not by the application role».
 - [x] 2.8 Docs: image and admin-created extension in `infra/README.md` section 2, restore order in `docs/operations/migrations-persistence.md` and `database/README.md`, the rehearsal procedure from design Migration / rollout.
@@ -225,7 +225,7 @@ Docs in this commit: `backend/eval/README.md`, `backend/eval/lineas-de-base/READ
 - [x] 13.3 W4: the detail lane logs one reason for every case where nothing is served, so the log cannot tell a hidden article from an absent one.
 - [x] 13.4 W6: the malformed-action theory asserts that no registry, history or quota row was written; the stale test name is replaced.
 - [x] 13.5 W2, W3: the delta specs describe the most-recent-list rule, the offers derived from `ayuda.resultado` and `cupoRestante`, the truncated or empty detail output, and the tightened gate scenario.
-- [x] 13.6 W5: `provision-db.sh` stops before `CREATE EXTENSION` with a message that names the required image and points to `infra/README.md` section 2a; the abort itself is unchanged.
+- [x] 13.6 W5: `provision-db.sh` installs pgvector first (staging and prod) or, for a PR environment, aborts before `CREATE EXTENSION` with a message that says to deploy staging first (`infra/README.md` section 2a).
 - [x] 13.7 S1 (the catalog is not read when the lane cannot run) and S2 (`\z` in the article id regex) applied; S3, S4 and S5 left as they are.
 - [x] 13.8 Owner decision 2026-12-02: «Ninguno me sirve» re-asks the thread's original question through the SQL lane (gate bypassed, charged like a data question, fixed answer when it cannot); a floor miss keeps the question and the frontend offers «Buscar en los datos»; tests, frontend, specs, design and docs updated.
 - [x] 13.9 Gate tightening: closed verb set without «dar» and «usar» (only «doy», «uso», «utilizo»), «se» plus verb vetoed by a comparative, quantifier or time anchor, and «tengo que» / «hay que» following the same closed set; residuals are covered by the escape hatch.

@@ -116,7 +116,7 @@ docker run -d \
   -v arsdocendi-pgdata:/var/lib/postgresql \
   --health-cmd='pg_isready -U postgres' \
   --health-interval=10s --health-timeout=5s --health-retries=5 \
-  "${REGISTRO}/arsdocendi-postgres:18-pgvector0.8.7"
+  postgres:18-alpine
 
 docker inspect -f '{{.State.Health.Status}}' arsdocendi-postgres   # -> healthy
 docker port arsdocendi-postgres                                    # -> (vacío)
@@ -124,46 +124,51 @@ docker port arsdocendi-postgres                                    # -> (vacío)
 
 ### 2a. Imagen de PostgreSQL con pgvector
 
-La imagen sale de [`infra/postgres/Dockerfile`](postgres/Dockerfile): `postgres:18-alpine`
-fijada por digest más pgvector 0.8.7 compilado del tag (con su commit fijado, de modo que
-un tag movido hace fallar el build). Mantiene la misma base Alpine/musl que ya usan los
-volúmenes de cada host, así que el cambio de imagen sobre un volumen existente **no
-requiere dump y restore**. Se compila con `OPTFLAGS=""` (sin `-march=native`): corre en
-cualquier x86-64.
+Los hosts siguen corriendo `postgres:18-alpine` tal cual: no hay imagen propia publicada ni
+cambio de contenedor. El deploy (`spin-up.sh` -> `provision-db.sh`) instala pgvector 0.8.7
+en el servidor **en marcha** cuando falta, sin reiniciarlo.
 
-- **Publicación**: el workflow `postgres-pgvector` la construye y la sube a `${REGISTRO}`
-  como `arsdocendi-postgres:18-pgvector0.8.7` y `arsdocendi-postgres:sha-<commit>`. Se
-  dispara a mano (`workflow_dispatch`) desde la rama del PR, y automáticamente al cambiar
-  `infra/postgres/` en `develop` o `main`.
-- **Dev**: `docker-compose.yml` la construye localmente; los tests de backend y de infra
-  también la construyen desde ese Dockerfile (la capa cacheada hace instantáneos los
-  builds siguientes).
+Cómo funciona (`asegurar_pgvector` en [`scripts/_comun.sh`](scripts/_comun.sh)):
+
+1. Si `pg_available_extensions` ya lista `vector`, no hace nada (idempotente).
+2. Construye localmente [`infra/postgres/Dockerfile`](postgres/Dockerfile) (misma base
+   Alpine/musl y mismo major de PostgreSQL; pgvector compilado del tag con su commit
+   fijado, `OPTFLAGS=""` para correr en cualquier x86-64) y copia `vector.so` y los
+   archivos de la extensión al contenedor, a `/var/lib/postgresql/extensiones` **dentro
+   del volumen de datos**.
+3. Ejecuta `ALTER SYSTEM SET extension_control_path` y `dynamic_library_path` apuntando a
+   ese directorio, más `pg_reload_conf()`. PostgreSQL 18 los toma sin reinicio, y como los
+   archivos viven en el volumen, sobreviven a recrear el contenedor.
+4. `provision-db.sh` crea luego `vector` como admin (`CREATE EXTENSION IF NOT EXISTS`);
+   `restore-storage.sh` hace lo mismo en el destino, así que restaurar sobre un servidor
+   nuevo y vacío también funciona.
+
+- **`CONTENEDOR_POSTGRES`** (`scripts/_comun.sh`, por defecto `arsdocendi-postgres`): nombre
+  del contenedor que recibe los archivos. Cambiarlo sólo si el servidor corre con otro nombre
+  (los ensayos de `infra/tests/` pasan el de su contenedor descartable).
+- **Sólo staging y prod instalan.** Un ambiente de PR (`pr-N`) comparte el servidor con
+  staging: si falta la extensión, sólo verifica y aborta con
+  `el servidor no trae pgvector y un ambiente de PR no lo instala`. Desplegar staging primero.
+- **Dev**: `docker-compose.yml`, los tests de backend y `scripts/eval-ollama.sh` construyen
+  `infra/postgres` y lo corren directamente (la capa cacheada hace instantáneos los builds
+  siguientes). Los tests de infra usan `postgres:18-alpine` y ejercitan la instalación.
 - **`IMAGEN_PSQL`** (`scripts/_comun.sh`) sigue siendo `postgres:18-alpine`: sólo se usa
   como cliente `psql`/`pg_restore`.
 - **La extensión la crea un administrador**: `vector` no es una extensión de confianza,
-  así que el rol de la app no puede crearla (`permission denied to create extension`).
-  `provision-db.sh` ejecuta `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public` como
-  admin en la base del ambiente, y `restore-storage.sh` hace lo mismo en el destino antes
-  de restaurar. Con la extensión ya creada, el `CREATE EXTENSION IF NOT EXISTS` que luego
-  ejecute el rol de la app es un no-op (verificado).
-
-**Cambio de imagen en un host con datos** (ensayo primero en el host no productivo;
-producción sólo en la ventana que acuerde el responsable y después de que el ensayo pase):
-
-1. Registrar la versión y el collation de cada base:
-   `SELECT version();` y
-   `SELECT datname, datlocprovider, datcollate, datctype, datcollversion FROM pg_database;`.
-2. Backup con `infra/scripts/backup-storage.sh` y restore del dump en un contenedor
-   descartable de la imagen nueva por el camino de `infra/scripts/restore-storage.sh`;
-   comparar con lo registrado.
-3. Detener `arsdocendi-postgres` y recrearlo con la imagen nueva **sobre el mismo volumen y
-   con los mismos flags** (comando de arriba, sin publicar puertos).
-4. Verificar: contenedor `healthy`, `docker port arsdocendi-postgres` vacío,
-   `SELECT name, default_version FROM pg_available_extensions WHERE name = 'vector';` lista
-   `0.8.7`, y staging y previews siguen respondiendo.
-
-Si algo falla, volver a la imagen anterior (`postgres:18-alpine`) sobre el mismo volumen: la
-imagen nueva sólo agrega archivos de extensión y no modifica el cluster.
+  así que el rol de la app no puede crearla (`permission denied to create extension`). Con
+  la extensión ya creada, el `CREATE EXTENSION IF NOT EXISTS` que luego ejecute el rol de
+  la app es un no-op (verificado).
+- **Rollback**: `ALTER SYSTEM RESET extension_control_path;`,
+  `ALTER SYSTEM RESET dynamic_library_path;`, `SELECT pg_reload_conf();` y borrar
+  `/var/lib/postgresql/extensiones` dentro del contenedor. Antes, `DROP EXTENSION vector`
+  en cada base que la haya creado (si no, PostgreSQL no podrá cargar `vector.so`). El
+  cluster no se modifica: sólo se agregaron archivos al volumen.
+- **Actualizar PostgreSQL a otro major** (p. ej. 19) exige reconstruir: el `vector.so` está
+  compilado contra el major instalado. Actualizar el `FROM` del Dockerfile, borrar el
+  directorio de extensiones y dejar que el siguiente deploy lo regenere.
+- **Actualizar pgvector**: cambiar `PGVECTOR_VERSION` y `PGVECTOR_COMMIT` en el Dockerfile,
+  borrar el directorio de extensiones, desplegar y ejecutar
+  `ALTER EXTENSION vector UPDATE` como admin en cada base.
 
 Si `docker port arsdocendi-postgres` muestra `0.0.0.0:5432` o `[::]:5432`, el
 host **no** cumple la frontera de red: corregir la publicación del contenedor

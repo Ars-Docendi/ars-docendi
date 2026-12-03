@@ -311,7 +311,10 @@ corre con `--role=<rol app>`. Aun así, bajo ese rol `COMMENT ON EXTENSION vecto
 (`must be owner of extension vector`): el script guarda el dump dentro del contenedor
 efímero y restaura con una lista (`pg_restore --use-list`) que omite sólo la entrada de la
 extensión `vector` y su comentario; el resto del dump se restaura completo. El orden
-correcto es siempre: base destino, extensión como admin, restore con el rol app.
+correcto es siempre: base destino, extensión como admin, restore con el rol app. Sobre un
+servidor nuevo sin pgvector, `restore-storage.sh` lo instala antes (`asegurar_pgvector`,
+mismo mecanismo y misma regla de PR que `provision-db.sh`; ver
+[infra/README.md](../../infra/README.md#2a-imagen-de-postgresql-con-pgvector)).
 
 **Despliegue sin la extensión.** Un ambiente al que el administrador todavía no le instaló
 `vector` migra igual: `013_asistente_ayuda.sql` omite las tablas del índice de ayuda, el despliegue
@@ -340,8 +343,8 @@ bash -n infra/scripts/*.sh
 ```
 
 Los ensayos Docker crean sólo redes/contenedores/volúmenes de nombre aleatorio
-registrados por su fixture, PostgreSQL 18 (la imagen de `infra/postgres`, con pgvector,
-que el ensayo construye) y SeaweedFS reales, sin binds. Cubren
+registrados por su fixture, PostgreSQL 18 (`postgres:18-alpine`; el ensayo
+instala pgvector con `asegurar_pgvector`, como el deploy) y SeaweedFS reales, sin binds. Cubren
 restore de filas/bytes/metadata, rechazo de destino poblado, supervivencia al
 cliente/runner, rotación de credencial conservando objeto, fallo de dump,
 retención selectiva, seed atómico/ediciones/retry/autorización y exclusión entre

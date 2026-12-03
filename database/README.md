@@ -184,8 +184,9 @@ confianza**: sólo un administrador puede crearla, no el rol de la app. Por eso 
 app). El DDL del Asistente **no** la crea: `database/asistente/013_asistente_ayuda.sql` detecta el
 tipo `public.vector` y, si falta, omite las tablas de ayuda sin fallar el despliegue (el carril de
 ayuda queda no disponible). La huella del migrador incluye si el tipo estaba instalado: al instalar
-la extensión, la siguiente corrida de migraciones crea las tablas. La imagen de PostgreSQL que la trae
-sale de `infra/postgres/Dockerfile`; ver [infra/README.md](../infra/README.md#2a-imagen-de-postgresql-con-pgvector).
+la extensión, la siguiente corrida de migraciones crea las tablas. Los hosts corren `postgres:18-alpine`: si
+el servidor no trae pgvector, el deploy lo instala en el servidor en marcha desde
+`infra/postgres/Dockerfile` (sin reinicio; un PR sólo verifica); ver [infra/README.md](../infra/README.md#2a-imagen-de-postgresql-con-pgvector).
 
 Orden de recuperación: base destino, extensión como admin, `pg_restore` con el rol app. El
 detalle está en [migrations-persistence.md](../docs/operations/migrations-persistence.md#recovery-aislado-sin-restore-directo-de-prod).

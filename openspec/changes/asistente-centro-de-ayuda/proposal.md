@@ -68,12 +68,12 @@ Asistente users ask "how do I…" questions. Today those questions reach the SQL
 ### Prerequisites
 
 1. The OpenSpec change `centro-de-ayuda` is archived, so its specs exist in `openspec/specs/`.
-2. pgvector available in every PostgreSQL image (dev, CI, Testcontainers and each host's `arsdocendi-postgres`), installed by an administrator, with backup and restore verified.
+2. pgvector available wherever code runs (dev, CI and Testcontainers build `infra/postgres`; each host's stock `arsdocendi-postgres` gets it from the deploy, design D5, 2026-12-03), installed by an administrator, with backup and restore verified.
 3. AGENTS rule 11 is not triggered: the help tables live in the `asistente` schema, outside the read-only roles' grants, so the privilege manifest does not change.
 
 ### Risks
 
-- **Image swap on live per-host volumes** (`postgres:18-alpine`; libc and collation impact not verified). Medium. Restore rehearsal into the new image, or an alpine build with pgvector.
+- **Deploy-time pgvector install on live servers** (`ALTER SYSTEM` of two settings, no restart, files in the data volume; design D5, 2026-12-03). Low. Reversible by `ALTER SYSTEM RESET`; guarded by `infra/tests/pgvector-install.integration.mjs`.
 - **The help lane captures data questions.** Medium. Data-wins routing and eval negatives.
 - **Dense retrieval misses exact UI labels** (spike: bge-m3 ranks the label first in 6 of 10 and within three in 9). Medium. The three-candidate list; the eval reports rank-1 separately.
 - **The floor cannot separate answerable from out-of-corpus questions.** Medium. Low floor only, «Ninguno me sirve», and the eval reports out-of-corpus abstention.

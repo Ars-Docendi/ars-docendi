@@ -134,13 +134,21 @@ ALTER TABLE asistente.registro_analitico ADD CONSTRAINT registro_analitico_causa
 - **Grants:** none; the schema-wide revoke already denies both read-only roles; `manifiesto-privilegios.json` unchanged.
 - **The causa CHECK** is widened with `ayuda_descartada` (D8) through the ratified replacement pattern. On re-application 010's guarded block sees the constraint and skips; 013 replaces it, so the script stays convergent. After a revert, 010 keeps the wider constraint, so stored rows stay valid.
 
-### D5. PostgreSQL image: `postgres:18-alpine` plus pgvector 0.8.7, from the spike Dockerfile
+### D5. pgvector reaches the hosts through the deploy, on stock `postgres:18-alpine`
 
-**Choice:** `infra/postgres/Dockerfile` starts from the spike's `docker/Dockerfile.pgvector`: `FROM postgres:18-alpine@sha256:<digest>`, `ARG PGVECTOR_VERSION=v0.8.7`, `apk add --virtual .build-deps build-base git`, shallow clone of the tag (commit pinned at apply), `make OPTFLAGS="" with_llvm=no`, `make install with_llvm=no`, cleanup, `apk del .build-deps`. Spike: build 16 s, image 308 MB against 304 MB, PostgreSQL 18.6 on musl, `extversion` 0.8.7. `OPTFLAGS=""` avoids `-march=native`, so a CI-built image runs on any x86-64 host. A workflow builds and pushes it to the registry the deploy workflows use; dev compose builds it locally; `PostgresFixture.cs`, `MigracionesRuntimeTests.cs`, the infra integration tests and `scripts/eval-ollama.sh` use it. `IMAGEN_PSQL` in `_comun.sh` stays `postgres:18-alpine` (client only).
+**Decision (2026-12-03, owner decision; replaces the earlier choice of a published custom image with a manual container swap per host).** The hosts keep running stock `postgres:18-alpine`. The existing deploy installs pgvector into the running server when it is missing: `provision-db.sh` and `restore-storage.sh` call `asegurar_pgvector <ambiente>` (`infra/scripts/_comun.sh`) before `CREATE EXTENSION`. The function builds `infra/postgres/Dockerfile` locally (`FROM postgres:18-alpine@sha256:<digest>`, pgvector v0.8.7 with its commit pinned, `make OPTFLAGS="" with_llvm=no`), copies `vector.so` and the extension files into `/var/lib/postgresql/extensiones` inside the data volume, then runs `ALTER SYSTEM SET extension_control_path` and `dynamic_library_path` plus `pg_reload_conf()`. PostgreSQL 18 loads the extension from there with no restart, and the files survive recreating the container because they live in the volume. It is idempotent (no-op when `vector` is already available). `CONTENEDOR_POSTGRES` (default `arsdocendi-postgres`) names the container that receives the files.
+
+**Only staging and prod install.** A PR environment (`pr-N`) shares the server with staging, so on a server without pgvector it only verifies and aborts with a clear error; deploy staging first.
+
+**No workflow, no registry, no swap.** The `postgres-pgvector` workflow is deleted; there is no image to publish and no per-host container swap or rehearsal. Dev compose, `PostgresFixture.cs`, `MigracionesRuntimeTests.cs` and `scripts/eval-ollama.sh` keep building `infra/postgres` locally. The infra integration tests use stock `postgres:18-alpine` and exercise the install. `IMAGEN_PSQL` stays `postgres:18-alpine` (client only). The `infra/postgres/**` path filter in `ci.yml` stays.
+
+**Rollback:** `ALTER SYSTEM RESET` of the two settings, reload, remove the directory (after `DROP EXTENSION vector` in every database that has it). **A PostgreSQL major upgrade needs a rebuild** of the directory, since `vector.so` is compiled against the installed major.
+
+**Verified (2026-12-03, disposable containers):** install on staging in about 2 s with a cached build, no postmaster restart, second run a no-op, `pr-123` on a bare server aborts, extension still works after recreating the container on the same volume, and `infra/tests/pgvector-install.integration.mjs` guards these.
 
 **LLVM bitcode was not built or tested.** It only serves PostgreSQL's JIT inlining, and JIT is irrelevant here: an exact scan over a few hundred rows stays far below the JIT cost thresholds.
 
-**Rationale (unchanged):** the live volumes were initialised by the musl image; the Debian `pgvector/pgvector:pg18` would change the C library behind libc collations, so it would need a logical dump and restore of every cluster. Same base means an in-place image swap with no data migration.
+**Rationale:** the live volumes keep their existing server and its musl C library, so no libc or collation question arises and no dump and restore is needed. This also removes the host-by-host manual step the earlier decision required.
 
 ### D6. Fragments, ranking and the candidate list
 
@@ -313,7 +321,7 @@ Dropped from revision 1: flag-off equivalence tests and the flag-dependent capab
 
 One PR, organised as reviewable work-unit commits:
 
-1. PostgreSQL image, workflow, dev compose, fixtures, eval script, `provision-db.sh` and `restore-storage.sh` extension lines.
+1. pgvector install step (`asegurar_pgvector`), dev compose, fixtures, eval script, `provision-db.sh` and `restore-storage.sh` extension lines.
 2. Embeddings compose file and its infra test.
 3. 013, `AyudaAsistente`, migrator registration, manifest classification, `CausasDelTurno`.
 4. Exporter, snapshot, drift test, CI filter, `.prettierignore`.
@@ -326,13 +334,13 @@ One PR, organised as reviewable work-unit commits:
 
 **Hard prerequisites before merge:**
 
-- The pgvector image runs as `arsdocendi-postgres` on **both** hosts, after the rehearsal below, and `pg_available_extensions` lists `vector` 0.8.7. Without it, 013 fails the deploy.
+- pgvector is installed on **both** hosts by the deploy (D5) and `pg_available_extensions` lists `vector` 0.8.7. Without it, 013 fails the deploy.
 - `arsdocendi-embeddings` runs healthy on both hosts with `--max-batch-tokens 2048`, weights downloaded, the 4 GiB limit set and the RAM headroom verified; query latency recorded on each host.
 - `calibracion-ayuda.json` and `lineas-de-base/ayuda.json` are committed in the PR from a run against the real runtime; the faithfulness sheet is committed fully scored by the human reviewer; the four existing axes show no regression with the lane live.
 
 **Consequence, stated plainly:** there is no switch. On deploy the lane and «Más detalle» are live in every environment (dev, previews, staging, production), and each environment's backend indexes its own database at startup, which costs CPU on the shared host (≈100 s per build on the spike CPU) when several previews start together.
 
-**Rollback:** revert the PR. 013 is additive: tables, extension and the wider causa CHECK stay, unused and harmless. The embeddings container can be stopped. The Postgres image stays on pgvector once the extension exists in any database; dropping it would be an explicit manual operation.
+**Rollback:** revert the PR. 013 is additive: tables, extension and the wider causa CHECK stay, unused and harmless. The embeddings container can be stopped. The installed extension stays once it exists in any database; dropping it would be an explicit manual operation (D5 rollback).
 
 ## Data flow
 
@@ -430,7 +438,7 @@ N/A: no shell command, subprocess, VCS/PR automation or executable-file classifi
 - `docs/architecture/modelo-local.md` and `docs/operations/ollama-compartido.md`: embeddings never in Ollama, the CPU runtime, detail budget and measured cost, the post-deploy measurement.
 - `docs/product/designs/asistente-conversacional-design-spec.md`: list, card, links, «Ninguno me sirve», miss, «Más detalle», «Redactado por el modelo», «?» copy.
 - `backend/src/Modules.Asistente/README.md`, `backend/eval/README.md`, `backend/eval/lineas-de-base/README.md` (help axis, floor rule, scoring sheet, spike reference figures).
-- `infra/README.md`, `docs/operations/migrations-persistence.md`, `database/README.md`: image, admin-created extension, embeddings runtime and RAM, restore order.
+- `infra/README.md`, `docs/operations/migrations-persistence.md`, `database/README.md`: automatic pgvector install, admin-created extension, embeddings runtime and RAM, restore order.
 - `docs/architecture/dependency-graph.md`: unchanged.
 - No Help Center article (owner decision; `integridad.test.ts` unchanged).
 
@@ -438,13 +446,13 @@ N/A: no shell command, subprocess, VCS/PR automation or executable-file classifi
 
 Before merge (the D12 prerequisites):
 
-1. Build and publish the image from the PR branch; dev, CI and tests already use it in the PR.
-2. **Rehearsal on the non-production host (Proxmox):** record `SELECT version()` and `SELECT datname, datlocprovider, datcollate, datctype, datcollversion FROM pg_database`; back up with `backup-storage.sh`; restore the dump into a scratch container of the new image with `restore-storage.sh`'s path and compare; stop `arsdocendi-postgres`, recreate it from the new image on the same volume with the same flags; verify health, the absence of a published port, that `vector` is available, and that staging and previews still serve.
-3. **Production host (Debian):** the same steps in a window agreed with the owner.
+1. Dev, CI and tests already use pgvector in the PR (local build of `infra/postgres`, and the install step in the infra tests).
+2. **Non-production host (Proxmox):** deploy staging; `asegurar_pgvector` installs the extension with no restart. Verify `pg_available_extensions` lists `vector` 0.8.7, the container stayed `healthy`, there is still no published port, and staging and previews still serve.
+3. **Production host (Debian):** the deploy does the same; no image swap and no maintenance window for it.
 4. Start `arsdocendi-embeddings` on each host; verify health, the model id, resident memory and query latency.
 5. Run calibration, the help axis, the faithfulness subset (human-scored) and the four existing axes; commit the results into the PR.
 
-Merge and deploy through the existing workflows (non-production first, then production). Each deploy runs `provision-db.sh` (extension as admin), then `MigradorAsistente` (013), then the indexer in the background. Check the indexer's "ready" log line per environment, then run the post-deploy cache measurement.
+Merge and deploy through the existing workflows (non-production first, then production). Each deploy runs `provision-db.sh` (pgvector install if missing, then the extension as admin), then `MigradorAsistente` (013), then the indexer in the background. Check the indexer's "ready" log line per environment, then run the post-deploy cache measurement.
 
 **Rollback:** revert the PR (D12).
 
@@ -455,7 +463,7 @@ Merge and deploy through the existing workflows (non-production first, then prod
 - **Detail faithfulness** measured on 26 cases that shaped the prompt, with one LLM judge and another model; the new-question human-scored subset is the guard, and production quality on qwen3.5:9b remains unmeasured.
 - **Production cache cost** unmeasured; post-deploy measurement.
 - **Lane live everywhere on deploy**, including previews; indexing CPU bursts on the shared host.
-- **Image swap on live volumes** on both hosts before merge; rehearsal first, owner-agreed window for production.
+- **Install into live servers:** the deploy modifies two server settings (`ALTER SYSTEM`) on both hosts; reversible (D5 rollback) and no restart.
 - **TEI memory** depends on a flag; the infra test asserts it and compose limits memory.
 - **Untested items:** `CREATE EXTENSION IF NOT EXISTS` as the app role on an existing extension; pgvector LLVM bitcode (irrelevant); concurrency on TEI; the production i9 latency.
 - **Small, single-author spike sample**: every figure is an order of magnitude, not a guarantee.
@@ -463,5 +471,4 @@ Merge and deploy through the existing workflows (non-production first, then prod
 ## Open questions for the user
 
 - [ ] Numeric targets for the help baseline: hit@3 for positives, hit@1 (reported or gated), exact-label hit@3, maximum data-negative capture, and acceptable faithfulness counts for «Más detalle» (spike reference figures in D10).
-- [ ] Window for the PostgreSQL image swap on the production host, after the non-production rehearsal.
 - [ ] Who scores the «Más detalle» faithfulness sheet before merge (the design requires a human reviewer; the owner names them).

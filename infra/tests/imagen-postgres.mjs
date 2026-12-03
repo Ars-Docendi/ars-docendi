@@ -1,13 +1,7 @@
-import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+// Stock PostgreSQL image, the same one the hosts run. pgvector is not in it:
+// provision-db.sh installs it into the running server (asegurar_pgvector).
+export const imagenPostgres = "postgres:18-alpine";
 
-export const imagenPostgres = "arsdocendi-postgres:test";
-
-export function construirImagenPostgres(repo) {
-  const r = spawnSync("docker", ["build", "-t", imagenPostgres, join(repo, "infra/postgres")], {
-    encoding: "utf8",
-    timeout: 600000,
-  });
-  if (r.status !== 0) throw new Error(`docker build ${imagenPostgres}: ${r.stderr}`);
+export function construirImagenPostgres() {
   return imagenPostgres;
 }

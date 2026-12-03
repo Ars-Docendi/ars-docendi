@@ -43,6 +43,7 @@ test(
       PGUSER: "postgres",
       PGPASSWORD: "synthetic-disposable",
       RED_DATOS: net,
+      CONTENEDOR_POSTGRES: pg,
       APP_DB_USER: "app_staging",
       APP_DB_PASSWORD: "synthetic-disposable",
       ASISTENTE_RO_PASSWORD: "synthetic-disposable",

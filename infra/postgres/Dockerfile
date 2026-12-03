@@ -1,8 +1,11 @@
 # PostgreSQL 18 on Alpine plus pgvector, compiled from source.
 #
-# Same base family as the image every host already runs (musl), so swapping the
-# image over an existing volume needs no dump and restore. See design D5 of the
-# asistente-centro-de-ayuda change and infra/README.md section 2.
+# Not published and not run on the hosts: they keep stock postgres:18-alpine. The
+# deploy (asegurar_pgvector in infra/scripts/_comun.sh) builds this image only to copy
+# vector.so and the extension files into the running server. Dev compose, the backend
+# test fixture and the eval script run it directly. Same base family as the hosts
+# (musl, same PostgreSQL major), so the binaries load there. See design D5 of the
+# asistente-centro-de-ayuda change and infra/README.md section 2a.
 #
 # The base is pinned by the digest of the multi-arch index published for
 # postgres:18-alpine (resolved with `docker buildx imagetools inspect`). To move

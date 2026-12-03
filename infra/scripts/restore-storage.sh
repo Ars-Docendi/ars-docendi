@@ -155,7 +155,9 @@ fi
 
 # pgvector is not a trusted extension: only an administrator can create it, and the
 # restore below runs under the app role. Create it first, as admin, so the dump's own
-# CREATE EXTENSION becomes a no-op (the same step provision-db.sh does).
+# CREATE EXTENSION becomes a no-op (the same step provision-db.sh does). A brand-new
+# server without pgvector gets it installed first, under the same PR-environment rule.
+asegurar_pgvector "$ambiente"
 psql_base "$target_base" -c "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;"
 
 # El dump se transmite por stdin para no depender de que el daemon Docker
