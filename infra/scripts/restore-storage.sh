@@ -153,11 +153,28 @@ CREATE DATABASE :"base" OWNER :"app_db_user";
 SQL
 fi
 
+# pgvector is not a trusted extension: only an administrator can create it, and the
+# restore below runs under the app role. Create it first, as admin, so the dump's own
+# CREATE EXTENSION becomes a no-op (the same step provision-db.sh does). A brand-new
+# server without pgvector gets it installed first, under the same PR-environment rule.
+asegurar_pgvector "$ambiente"
+psql_base "$target_base" -c "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;"
+
 # El dump se transmite por stdin para no depender de que el daemon Docker
-# comparta el filesystem del runner.
+# comparta el filesystem del runner. Se guarda dentro del contenedor efímero para
+# poder filtrar su tabla de contenidos: bajo --role=app, `COMMENT ON EXTENSION vector`
+# falla con "must be owner of extension vector" (la extensión es del admin), así que
+# esa entrada y la de la extensión se omiten. El resto del dump se restaura completo.
 backup_read postgres.dump | \
-  psql_en_docker -e PGDATABASE="$target_base" "$IMAGEN_PSQL" \
-  pg_restore --exit-on-error --no-owner --role="$APP_DB_USER" --dbname="$target_base"
+  psql_en_docker -e PGDATABASE="$target_base" -e "APP_DB_USER=$APP_DB_USER" "$IMAGEN_PSQL" \
+  sh -euc '
+    cat > /tmp/postgres.dump
+    pg_restore -l /tmp/postgres.dump \
+      | grep -Ev "^[0-9]+; [0-9]+ [0-9]+ (EXTENSION - vector|COMMENT - EXTENSION vector) *$" \
+      > /tmp/restaurar.lista || test $? -eq 1
+    pg_restore --exit-on-error --no-owner --role="$APP_DB_USER" \
+      --use-list=/tmp/restaurar.lista --dbname="$PGDATABASE" /tmp/postgres.dump
+  '
 
 # Ejecuta AWS CLI contra el endpoint privado; los bytes se transmiten por stdin.
 seaweedfs_restore_aws() {

@@ -122,6 +122,54 @@ docker inspect -f '{{.State.Health.Status}}' arsdocendi-postgres   # -> healthy
 docker port arsdocendi-postgres                                    # -> (vacío)
 ```
 
+### 2a. Imagen de PostgreSQL con pgvector
+
+Los hosts siguen corriendo `postgres:18-alpine` tal cual: no hay imagen propia publicada ni
+cambio de contenedor. El deploy (`spin-up.sh` -> `provision-db.sh`) instala pgvector 0.8.7
+en el servidor **en marcha** cuando falta, sin reiniciarlo.
+
+Cómo funciona (`asegurar_pgvector` en [`scripts/_comun.sh`](scripts/_comun.sh)):
+
+1. Si `pg_available_extensions` ya lista `vector`, no hace nada (idempotente).
+2. Construye localmente [`infra/postgres/Dockerfile`](postgres/Dockerfile) (misma base
+   Alpine/musl y mismo major de PostgreSQL; pgvector compilado del tag con su commit
+   fijado, `OPTFLAGS=""` para correr en cualquier x86-64) y copia `vector.so` y los
+   archivos de la extensión al contenedor, a `/var/lib/postgresql/extensiones` **dentro
+   del volumen de datos**.
+3. Ejecuta `ALTER SYSTEM SET extension_control_path` y `dynamic_library_path` apuntando a
+   ese directorio, más `pg_reload_conf()`. PostgreSQL 18 los toma sin reinicio, y como los
+   archivos viven en el volumen, sobreviven a recrear el contenedor.
+4. `provision-db.sh` crea luego `vector` como admin (`CREATE EXTENSION IF NOT EXISTS`);
+   `restore-storage.sh` hace lo mismo en el destino, así que restaurar sobre un servidor
+   nuevo y vacío también funciona.
+
+- **`CONTENEDOR_POSTGRES`** (`scripts/_comun.sh`, por defecto `arsdocendi-postgres`): nombre
+  del contenedor que recibe los archivos. Cambiarlo sólo si el servidor corre con otro nombre
+  (los ensayos de `infra/tests/` pasan el de su contenedor descartable).
+- **Sólo staging y prod instalan.** Un ambiente de PR (`pr-N`) comparte el servidor con
+  staging: si falta la extensión, sólo verifica y aborta con
+  `el servidor no trae pgvector y un ambiente de PR no lo instala`. Desplegar staging primero.
+- **Dev**: `docker-compose.yml`, los tests de backend y `scripts/eval-ollama.sh` construyen
+  `infra/postgres` y lo corren directamente (la capa cacheada hace instantáneos los builds
+  siguientes). Los tests de infra usan `postgres:18-alpine` y ejercitan la instalación.
+- **`IMAGEN_PSQL`** (`scripts/_comun.sh`) sigue siendo `postgres:18-alpine`: sólo se usa
+  como cliente `psql`/`pg_restore`.
+- **La extensión la crea un administrador**: `vector` no es una extensión de confianza,
+  así que el rol de la app no puede crearla (`permission denied to create extension`). Con
+  la extensión ya creada, el `CREATE EXTENSION IF NOT EXISTS` que luego ejecute el rol de
+  la app es un no-op (verificado).
+- **Rollback**: `ALTER SYSTEM RESET extension_control_path;`,
+  `ALTER SYSTEM RESET dynamic_library_path;`, `SELECT pg_reload_conf();` y borrar
+  `/var/lib/postgresql/extensiones` dentro del contenedor. Antes, `DROP EXTENSION vector`
+  en cada base que la haya creado (si no, PostgreSQL no podrá cargar `vector.so`). El
+  cluster no se modifica: sólo se agregaron archivos al volumen.
+- **Actualizar PostgreSQL a otro major** (p. ej. 19) exige reconstruir: el `vector.so` está
+  compilado contra el major instalado. Actualizar el `FROM` del Dockerfile, borrar el
+  directorio de extensiones y dejar que el siguiente deploy lo regenere.
+- **Actualizar pgvector**: cambiar `PGVECTOR_VERSION` y `PGVECTOR_COMMIT` en el Dockerfile,
+  borrar el directorio de extensiones, desplegar y ejecutar
+  `ALTER EXTENSION vector UPDATE` como admin en cada base.
+
 Si `docker port arsdocendi-postgres` muestra `0.0.0.0:5432` o `[::]:5432`, el
 host **no** cumple la frontera de red: corregir la publicación del contenedor
 en una ventana de mantenimiento, preservando el volumen y verificando antes
@@ -226,6 +274,53 @@ migraciones.
 > No es verificable desde el cluster que dos ambientes no compartan contraseña:
 > SCRAM guarda un hash con salt propio por rol, así que dos contraseñas iguales
 > producen verificadores distintos. Esa garantía depende de qué valores se inyectan.
+
+### 2c. Runtime de embeddings del índice de ayuda
+
+El índice de ayuda del asistente necesita un modelo de embeddings (`BAAI/bge-m3`, 1024
+dimensiones). Corre en su propio contenedor, **una instancia por host**, definido en
+[`compose/compose.embeddings.yml`](compose/compose.embeddings.yml): Text Embeddings
+Inference `cpu-1.10` fijada por digest, con la revisión del modelo fijada en el comando
+(el runtime no la informa).
+
+**Lo inicia el deploy.** `spin-up.sh` llama a `asegurar_embeddings` (`scripts/_comun.sh`)
+después de las migraciones y antes de levantar el ambiente: ejecuta el `up -d --no-recreate`
+de abajo, así que un contenedor que ya corre no se toca. No lo inician los ambientes de PR
+(usan el del host si existe) ni un ambiente con `ASISTENTE_URL_EMBEDDINGS` vacía o apuntando
+a otro runtime. Si el arranque falla, el deploy sigue con una advertencia: el carril de ayuda
+queda omitido y el indexador del backend reintenta solo hasta que el runtime responda. El
+comando manual queda para verificar o para aplicar un cambio planificado:
+
+```bash
+docker compose -p embeddings -f infra/compose/compose.embeddings.yml up -d
+docker inspect -f '{{.State.Health.Status}}' arsdocendi-embeddings   # -> healthy
+docker port arsdocendi-embeddings                                    # -> (vacío)
+```
+
+- **Sólo CPU, nunca en el Ollama compartido ni en la GPU**: la 5070 ya está ocupada por el
+  modelo de chat. El compose no declara `gpus`, `devices` ni `runtime` y deja
+  `CUDA_VISIBLE_DEVICES` vacío; `infra/tests/embeddings.test.mjs` falla si eso cambia.
+- **RAM**: `--max-batch-tokens 2048` es obligatorio. Sin él `bge-m3` residente ronda los
+  10 GiB; con él, unos 3,1 GiB, con vectores idénticos y arranque en caliente de unos 9 s
+  (medido en el spike). El compose limita el contenedor a **4 GiB**
+  (`mem_limit`/`memswap_limit`) y a `EMBEDDINGS_LIMITE_CPU` CPUs (4 por defecto). Antes de
+  arrancarlo, verificar en cada host que hay esa RAM libre además de PostgreSQL y los
+  backends.
+- **Acceso sólo interno**: no publica ningún puerto. Vive en la red `arsdocendi-datos` y los
+  backends lo alcanzan como `http://arsdocendi-embeddings:80`; `compose.base.yml` se lo
+  entrega con `Asistente__Ayuda__UrlDeEmbeddings` (override: `ASISTENTE_URL_EMBEDDINGS`;
+  definida y vacía significa runtime ausente, y el carril de ayuda se omite).
+- **Primer arranque**: descarga los pesos (unos 2,2 GB) al volumen `arsdocendi-embeddings-hf`;
+  tarda unos 2 a 3 minutos (126 s medidos en la PC de desarrollo) y el healthcheck espera hasta 5. Los siguientes arrancan en segundos.
+  El host necesita salida a `huggingface.co` sólo en ese primer arranque.
+- **Verificación**: `GET /health` responde 200 al estar listo y `GET /info` informa
+  `model_id: BAAI/bge-m3`. La memoria residente se mira con `docker stats --no-stream
+arsdocendi-embeddings`.
+- **Cambiar modelo o revisión** obliga a reindexar la ayuda; no se hace sobre un host en uso
+  sin ese plan. Por eso el deploy usa `--no-recreate`: un cambio en el compose no reemplaza
+  el contenedor en marcha; se aplica a mano con `up -d`. Detenerlo es seguro (el carril de
+  ayuda se omite mientras no responda), pero el próximo deploy de staging o prod lo vuelve a
+  iniciar; para dejarlo apagado, definir `ASISTENTE_URL_EMBEDDINGS` vacía en ese ambiente.
 
 ## 3. Traefik (reverse proxy interno)
 

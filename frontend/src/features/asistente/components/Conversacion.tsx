@@ -1,9 +1,11 @@
 import { Mensaje } from "./Mensaje";
-import type { TurnoDeLaConversacion } from "../types";
+import type { AccionDeAyuda, TurnoDeLaConversacion } from "../types";
 
 interface ConversacionProps {
   turnos: TurnoDeLaConversacion[];
   onElegir: (pregunta: string) => void;
+  /** The «Ninguno me sirve» / «Más detalle» button of a help list: its action and its label. */
+  onAyuda?: (accion: AccionDeAyuda, etiqueta: string) => void;
   onReintentar: (id: string) => void;
   /** «Volver a consultar» sobre un turno histórico (asistente-historial-conversaciones). */
   onReejecutar?: (id: string) => void;
@@ -22,6 +24,9 @@ interface ConversacionProps {
   umbralDelIndicadorMs?: number;
 }
 
+/** The help results after which an earlier list is no longer the thread's list. */
+const LISTAS_QUE_REEMPLAZAN = new Set(["articulos", "sin_articulo", "descartada"]);
+
 /**
  * La lista de mensajes, y NADA MÁS. ÉSTE ES EL DEFECTO QUE NO HAY QUE REPETIR, y está verificado
  * en el prototipo previo: la región viva envolvía el contenedor entero, así que cada re-render
@@ -31,6 +36,7 @@ interface ConversacionProps {
 export function Conversacion({
   turnos,
   onElegir,
+  onAyuda,
   onReintentar,
   onReejecutar,
   onEditarYReenviar,
@@ -48,6 +54,16 @@ export function Conversacion({
     >
       {turnos.map((turno, indice) => {
         const esUltimo = indice === turnos.length - 1;
+        // The backend keeps ONE help list per thread: a later list replaces it and «Ninguno me
+        // sirve» consumes it (whatever it answers, a data answer included), so the buttons of an
+        // older list could only end in a miss.
+        const listaVigente = !turnos
+          .slice(indice + 1)
+          .some(
+            (t) =>
+              t.ayuda?.accion === "ninguno_me_sirve" ||
+              LISTAS_QUE_REEMPLAZAN.has(t.respuesta?.ayuda?.resultado ?? ""),
+          );
 
         return (
           <Mensaje
@@ -58,6 +74,7 @@ export function Conversacion({
             key={turno.id}
             turno={turno}
             onElegir={onElegir}
+            onAyuda={listaVigente ? onAyuda : undefined}
             onReintentar={onReintentar}
             onReejecutar={onReejecutar}
             onEditarYReenviar={esUltimo ? onEditarYReenviar : undefined}

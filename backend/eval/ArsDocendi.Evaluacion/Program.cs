@@ -66,10 +66,23 @@ public static class Program
             return 0;
         }
 
-        if (argumentos.Contains("--ayuda", StringComparer.Ordinal))
+        // `--ayuda` was the usage text before the help axis took the name (asistente-centro-de-ayuda):
+        // the usage is `--help` now, and the three help-axis runs go to their own file, which builds its own
+        // container so the four SQL axes keep exactly the setup their baselines were produced with.
+        if (argumentos.Contains("--help", StringComparer.Ordinal) || argumentos.Contains("-h", StringComparer.Ordinal))
         {
             Ayuda();
             return CodigoDeUso;
+        }
+
+        var modoDeAyuda = argumentos.Contains("--calibrar-ayuda", StringComparer.Ordinal) ? ModoDeAyuda.Calibrar
+            : argumentos.Contains("--detalle-ayuda", StringComparer.Ordinal) ? ModoDeAyuda.Detalle
+            : argumentos.Contains("--ayuda", StringComparer.Ordinal) ? ModoDeAyuda.Eje
+            : (ModoDeAyuda?)null;
+
+        if (modoDeAyuda is { } modo)
+        {
+            return await EjeDeAyuda.CorrerAsync(modo, argumentos, raiz);
         }
 
         var capacidad = Path.Combine(datasets, "capacidad.json");
@@ -430,6 +443,14 @@ public static class Program
         Emitir el SQL del fixture por salida estándar, para aplicarlo:
 
           dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --fixture
+
+        Eje de ayuda (Centro de ayuda). No usa el modelo de chat salvo --detalle-ayuda;
+        necesita el runtime de embeddings, el índice y la calibración (ver backend/eval/README.md):
+
+          dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --calibrar-ayuda
+          dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --ayuda
+          dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --ayuda --congelar
+          dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --detalle-ayuda [--repeticiones=3]
 
         Congelar la corrida como línea de base del gate de regresión:
 

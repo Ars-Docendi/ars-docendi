@@ -129,7 +129,7 @@ consulta», «Copiar respuesta», «Copiar tabla», «Copiado», «Reintentar»,
 al final», «Enviar», «Consultando…», «Dejar de esperar», «Dejaste de esperar la respuesta. La
 consulta ya salió y cuenta para tu cupo.», «El asistente tardó demasiado en responder. Probá con
 una pregunta más acotada.», «(dato personal)», «Las columnas con candado contienen datos
-personales.», «El modelo está en reposo. La primera respuesta puede demorar unos segundos.», «Activar modelo», «Activando el modelo…», «El modelo está listo.», «No se pudo activar el modelo. Probá de nuevo.». Ningún texto contiene códigos HTTP, nombres de tablas, valores de `estado` ni
+personales.», «El modelo está en reposo. La primera respuesta puede demorar unos segundos.», «Activar modelo», «Activando el modelo…», «El modelo está listo.», «No se pudo activar el modelo. Probá de nuevo.», «Artículo de ayuda», «Abrir artículo», «Más detalle», «Ninguno me sirve», «Redactado por el modelo», «Ir al Centro de ayuda», «Este artículo no responde esa pregunta.». Ningún texto contiene códigos HTTP, nombres de tablas, valores de `estado` ni
 `metricas.categoria`.
 
 **La presentación del estado inicial la escribe el backend, una por rol**, y llega en
@@ -498,7 +498,7 @@ TD-024). Donde el mock y este spec difieren, gana este spec (ver «Desvíos del 
 - **Menú «⋮»** (`MenuAcciones` compartido): «Renombrar» / «Archivar» / «Eliminar» en filas
   activas; «Desarchivar» / «Eliminar» en archivadas. «Eliminar» en `--color-text-danger`.
 - **Encabezado** 56 px: título de la conversación activa (o «Asistente» en la bienvenida),
-  «?» (`AyudaDelAsistente`: presentación, alcance, cantidad de áreas y límites) y «×». El
+  «?» (`AyudaDelAsistente`: presentación, alcance, cantidad de áreas, la frase de ayuda y límites) y «×». El
   nombre accesible del diálogo sigue siendo «Asistente».
 - **Hilo**: columna centrada de 720 px, 44 px entre turnos. Pregunta a la derecha en burbuja
   neutra (`--color-bg-canvas`, texto primario, radio `--radius-sm`, ≤ 80 %); debajo, sus
@@ -583,6 +583,52 @@ página «Tipos de respuesta», tarjetas 01–20 (sólo los tipos con destino ex
   el modal se cerró porque se siguió un vínculo de una respuesta (chip, celda o «Abrir pedido»);
   cerrar con «×», Escape o «Atrás» no lo muestra. Reabre el asistente en el mismo hilo y
   desaparece al reabrir o al navegar a otra pantalla.
+
+### Ayuda del Centro de ayuda (asistente-centro-de-ayuda)
+
+Una pregunta de procedimiento («¿cómo cargo mi CV?») se contesta con artículos del Centro de ayuda,
+sin llamar al modelo. Todo se dibuja con los componentes y tokens del chat: no hay lenguaje visual
+nuevo ni colores propios. La respuesta trae `ayuda.resultado` y **las ofertas se derivan de él**; el
+cliente no lee ningún booleano.
+
+- **Lista** (`articulos`): el texto que armó el servidor (frase de encuadre, texto literal del
+  primer artículo; los otros dos no se repiten en el texto); debajo, el primer artículo como **ficha** de la misma
+  familia que la del pedido (`adoc-asistente-ficha*`: ícono de documento, eyebrow «ARTÍCULO DE
+  AYUDA», título, dato «Módulo» y «Abrir artículo →» con aspecto de botón primario, un enlace con
+  `data-vinculo-del-asistente`: cierra el asistente, navega y deja «Volver a la conversación»);
+  luego, los candidatos dos y tres como filas «título · módulo» con el título como enlace
+  subrayado, **sin** aspecto de chip. Cada enlace lleva a `/ayuda/<módulo>/<artículo>` con la ancla
+  del mejor fragmento (`#paso-N` o `#preguntas-frecuentes`) si viene. No hay chips de sugerencia ni
+  «Elegí una para continuar:».
+- **«Más detalle»**: un botón de texto («Más detalle», nombre accesible «Más detalle: {título}») al
+  lado de cada artículo. Manda un turno nuevo con ese artículo (el mensaje es «Más detalle:
+  {título}»; cuenta para el cupo). Se oculta con `cupoRestante` en 0 o con el asistente bloqueado, y
+  se deshabilita mientras hay un turno en vuelo.
+- **«Ninguno me sirve»**: un botón secundario después de la lista. Vuelve a contestar la pregunta
+  original como una pregunta de datos (cuenta para el cupo como cualquier otra); sin cupo o sin modelo
+  devuelve el texto fijo, y por eso se mantiene aunque el actor esté sin cupo.
+- **Sólo la última lista del hilo ofrece botones**: el servidor guarda una lista por hilo, y una lista
+  más nueva o un «Ninguno me sirve» reemplazan a la anterior; un botón de una lista vieja sólo
+  terminaría en el texto de fallo.
+- **Fallo y salida** (`sin_articulo`, `descartada`, `detalle_no_disponible`): el texto fijo «No
+  encontré un artículo de ayuda sobre eso» y un único enlace «Ir al Centro de ayuda» a la portada
+  (`/ayuda`), nunca a un artículo, un módulo ni una búsqueda. Sin ficha, sin «Más detalle» y sin
+  «Ninguno me sirve». El fallo `sin_articulo` agrega «Buscar en los datos» (la misma acción; se
+  oculta sin cupo o con el asistente bloqueado).
+- **Detalle** (`detalle`): primero el texto literal del artículo; después, bajo el rótulo
+  «Redactado por el modelo» (texto real, con una línea de acento a la izquierda, no sólo color), la
+  prosa del modelo; al final, la ficha. `detalle_sin_respuesta` muestra sólo la frase fija «Este
+  artículo no responde esa pregunta.» —sin rótulo ni prosa—, el texto literal y la ficha.
+- **Turno nacido de un botón**: no ofrece «Editar y reenviar» ni «Repetir consulta», porque
+  reenviaría la etiqueta del botón como pregunta libre.
+- **Turno restaurado del historial**: pregunta y estado, ninguna acción de ayuda; el historial no
+  guarda el cuerpo de la respuesta.
+- **«?»**: dice, siempre, «También podés preguntarme cómo se hace algo en el sistema: te respondo con
+  los artículos del Centro de ayuda.» (la misma frase que la respuesta a «¿qué podés hacer?»). El
+  Centro de ayuda no documenta el asistente.
+- **Accesibilidad**: los botones y enlaces son nativos y quedan en el orden del texto (artículo,
+  «Más detalle», siguiente artículo, «Ninguno me sirve»); el cambio de la respuesta lo anuncia la
+  región viva `role="log"` que ya envuelve la conversación, sin una segunda.
 
 ### Tokens (del mock a `@ars-docendi/ui/theme.css`)
 

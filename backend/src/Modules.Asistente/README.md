@@ -599,6 +599,10 @@ otro caso, el genérico.
 esa misma presentación. Las dos superficies contestan «¿qué podés hacer?», y que se
 contradijeran sería el defecto más visible de las dos.
 
+También dice, siempre y sin flag, que las preguntas de «cómo se hace algo» se responden con
+artículos del Centro de ayuda (`RedaccionDeCapacidades.FraseDeAyuda`); el «?» del frontend dice
+lo mismo.
+
 ## Proveedor del modelo
 
 `IProveedorDeModelo` (en `Application/`) es la interfaz propia detrás de la cual
@@ -801,9 +805,10 @@ Verificado de punta a punta con el ambiente `pr-25`:
 ```bash
 # 1. Postgres y la red que los scripts esperan
 docker network create arsdocendi-datos
+docker build -t arsdocendi-postgres:18-pgvector0.8.7 infra/postgres   # PostgreSQL + pgvector
 docker run -d --name arsdocendi-local --network arsdocendi-datos \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
-  -p 55432:5432 postgres:18-alpine
+  -p 55432:5432 arsdocendi-postgres:18-pgvector0.8.7
 
 # 2. Base + los tres roles (app, asistente básico, asistente con PII)
 PGHOST=arsdocendi-local PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres \
@@ -1217,10 +1222,118 @@ controller; sin la conjunción, el asistente heredaría la puerta sin el acotami
 y como `identity.personas` no tiene RLS, un jefe de cátedra leería documento y
 teléfono de todo el padrón.
 
+## Índice de ayuda y runtime de embeddings
+
+Copia buscable de los artículos del Centro de ayuda (change `asistente-centro-de-ayuda`): el
+snapshot, el índice, el runtime de embeddings, el carril de ayuda que lo consulta y «Más detalle». La
+explicación de por qué es así (la puerta, el piso bajo, lo medido y lo que no) está en
+[`docs/architecture/domains/asistente.md`](../../../docs/architecture/domains/asistente.md#el-carril-de-ayuda);
+acá va lo que hace falta para tocar el código.
+
+```
+centro-de-ayuda.json (embebido, generado desde TypeScript)
+  └─ ReglaDeFragmentos v1 ──► fragmentos (articulo · paso · pregunta · despues)
+        └─ IGeneradorDeEmbeddings ──► GeneradorDeEmbeddingsHttp ──► TEI (CPU, bge-m3)
+              └─ IndexadorDeAyuda ──► asistente.ayuda_indice + asistente.ayuda_fragmento
+                    └─ EstadoDelIndiceDeAyuda (singleton, lo lee cada turno)
+```
+
+**Opciones `Asistente:Ayuda`** (clase `OpcionesDeAyuda`; no hay ninguna bandera):
+
+| Clave                      | Default                                     | Para qué                                                                 |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ |
+| `UrlDeEmbeddings`          | vacío                                       | URL del runtime. Vacío = runtime ausente: índice no disponible, sin red. |
+| `ModeloDeEmbeddings`       | `BAAI/bge-m3`                               | Debe coincidir con el `model_id` que reporta el runtime.                 |
+| `RevisionDelModelo`        | revisión fijada en `compose.embeddings.yml` | Si el runtime reporta otro `model_sha`, el índice queda no disponible.   |
+| `DimensionDeEmbeddings`    | `1024`                                      | Cada vector devuelto se verifica contra ella.                            |
+| `PrefijoDeConsulta`        | vacío                                       | `query: ` para modelos e5.                                               |
+| `PrefijoDePasaje`          | vacío                                       | `passage: ` para modelos e5.                                             |
+| `TimeoutDeEmbeddingMs`     | `1000`                                      | Sólo la consulta por turno. Los lotes de indexación esperan hasta 120 s. |
+| `TamanoDeLoteDeIndexacion` | `16`                                        | Pasajes por pedido al indexar.                                           |
+| `TopeDeTokensDelDetalle`   | `400`                                       | Tope de salida de la llamada de «Más detalle».                           |
+
+En variables de entorno: `Asistente__Ayuda__UrlDeEmbeddings`, etc. Una URL no vacía tiene que ser
+`http(s)` absoluta; vacía es válida a propósito, porque el Host tiene que arrancar sin runtime.
+
+**Adaptador.** `GeneradorDeEmbeddingsHttp` usa el cliente con nombre `asistente-embeddings`, sin
+reintentos. Aplica los prefijos, verifica la dimensión y normaliza L2 del lado del cliente. En la ruta
+por turno corta 30 s tras 3 fallos seguidos (el breaker no frena al indexador, que tiene su propio
+reintento). Cualquier falla lanza `FalloDeEmbeddingsException` con su motivo: quien llama saltea el carril,
+nunca lo confunde con «ningún artículo coincide».
+
+**Regla de fragmentos v1.** Un fragmento del artículo (resumen, introducción y títulos de los pasos), uno
+por paso, uno por pregunta frecuente y uno de «después». El texto embebido es
+`título\npalabras clave separadas por coma\ncuerpo`. Cambiar la regla exige subir
+`ReglaDeFragmentos.Version`, lo que re-embebe todo el corpus.
+
+**Indexador.** `IndexadorDeAyuda` es un `BackgroundService` registrado siempre; el arranque del Host no lo
+espera. En cada intento: lee el snapshot, consulta `/info` del runtime (modelo y, si está fijada, revisión)
+y compara lo guardado en `ayuda_indice` con lo esperado (modelo, dimensión, huella del corpus, regla,
+cantidad de fragmentos). Si coincide queda listo **sin una sola llamada de embeddings**. Si no, toma un
+advisory lock de sesión (`asistente:ayuda:indexador`, conexión propia sin pool), embebe todo el corpus por
+lotes y, recién entonces, en **una transacción** inserta la generación nueva, repunta `ayuda_indice` y borra
+las demás. Una falla en cualquier punto deja intacta la generación anterior. Un proceso que pierde el lock
+mira cada 5 s hasta que el ganador confirma. Reintentos tras una falla: 10 s, 30 s, 60 s y luego cada 5 min,
+sin fin. `huella_corpus` guarda sólo la huella del snapshot; la revisión del modelo y el prefijo de pasaje tienen
+columna propia (`revision_del_modelo`, `prefijo_de_pasaje`), así que cambiar cualquiera de los dos re-embebe.
+
+**Estado.** `EstadoDelIndiceDeAyuda.Actual` devuelve una `InstantaneaDelIndiceDeAyuda`: `IndiceListo`,
+generación, modelo, dimensión, huella del corpus, regla, cantidad de fragmentos, la entrada de calibración
+y `Motivo` (`Ninguno`, `SinRuntime`, `RuntimeInalcanzable`, `ModeloDistinto`, `RevisionDistinta`,
+`DimensionDistinta`, `SinEsquema`, `Construyendo`, `Base`, `SinCalibracion`, `RecursoInvalido`). `Disponible`
+exige índice listo **y** una entrada en `calibracion-ayuda.json` para el modelo, la dimensión y la regla;
+con la lista vacía el carril queda no disponible. Toda consulta de similitud tiene que leer de
+`SqlDelIndiceDeAyuda.FragmentosActivos` (generación activa, mismo modelo y dimensión): la columna no tiene
+dimensión fija y mezclar dimensiones hace fallar la consulta.
+
+**Carril de ayuda** (`PuertaDeAyuda`, `CarrilDeAyuda`, `ConsultasDeAyuda`). La capa conversacional lo
+intenta justo después del social: la puerta léxica decide (marcador de procedimiento y ningún veto; los datos
+ganan), el carril embebe la pregunta (`IGeneradorDeEmbeddings`, 1000 ms, breaker), lee los códigos de permisos
+del actor de `IConsultasIdentity` y `ConsultasDeAyuda` corre **una** sentencia: generación activa, mismo modelo y
+dimensión, predicado de permisos del módulo y del artículo **antes** de ordenar, mejor fragmento por artículo,
+piso de `calibracion-ayuda.json` y los tres mejores, con `statement_timeout` local a la transacción. Sin índice
+listo o sin entrada de calibración, con el runtime caído, con timeout, con el breaker de embeddings abierto o
+con una falla de la consulta el carril se **omite** y el turno sigue por el carril SQL. Todo lo demás termina
+ahí: una lista (`respondida`, token de retroalimentación) o el texto fijo «No encontré un artículo de ayuda sobre
+eso» (`no_contestable`, sin token); en los dos casos cero llamadas al modelo y sin cupo. El texto de la lista se
+copia del snapshot (`TextoDeAyuda`): un marco fijo, el texto literal del primer artículo según el tipo de su mejor
+fragmento; los otros candidatos viajan sólo en `ayuda.articulos` y el cliente los lista una vez, como enlaces. El hilo guarda la última lista servida (`UltimaListaDeAyuda`) para
+«Ninguno me sirve» (que vuelve a contestar la pregunta por el carril SQL y registra la causa `ayuda_descartada` sólo si el hilo la tiene); un fallo `sin_articulo` guarda la pregunta sin artículos para «Buscar en los datos». Los logs llevan resultado,
+tipo del mejor fragmento, puntaje redondeado y milisegundos; nunca la pregunta ni nada de un artículo oculto.
+
+**«Más detalle»** (`CarrilDeDetalle`, `InstruccionesDelDetalle`, `RenderizadorDeArticulo`, `DetectorDeAbstencionDelDetalle`; sin flag). `CapaConversacional` lo resuelve en la rama de acciones de ayuda, después de decidir si hay modelo: sin
+modelo (cupo, tope, mantenimiento, breaker) el turno es `servicio_degradado` con cero llamadas y la lista del hilo queda
+intacta. Con modelo, `CarrilDeDetalle` sirve el artículo sólo si `UltimaListaDeAyuda` lo contiene y
+`IConsultasDeAyuda.EsVisibleAsync` (el mismo `PredicadoDePermisos` de la búsqueda, con los permisos que identidad tiene
+ahora) lo confirma; un artículo nunca listado, un hilo vencido, una visibilidad perdida y una falla de esa consulta
+terminan en **la misma** respuesta sin llamada (`detalle_no_disponible`, texto fijo del carril de ayuda). Después hace
+**una** llamada por el `IProveedorDeModelo` del turno (misma cadena: techo, breaker, compuerta, medidor): prefijo estable
+`InstruccionesDelDetalle` (el texto de la corrida C del spike, byte a byte; un test fija su SHA-256), mensaje con la pregunta
+original y el artículo como texto plano determinista, temperatura 0, esfuerzo mínimo y salida acotada a
+`Ayuda:TopeDeTokensDelDetalle`. La salida que contiene la frase de abstención, normalizada, se reemplaza por la oración fija
+«Este artículo no responde esa pregunta.»; una salida cortada en el tope o vacía se trata igual, con la causa
+`generacion_cortada` o `respuesta_ininteligible`. El registro usa el carril de siempre para un turno con llamadas y la categoría
+`ayuda_detalle` lo separa. Los logs llevan sólo el desenlace y los milisegundos: nunca la pregunta, el texto del
+artículo ni la salida del modelo. El detalle no pasa por el enmascarador: el texto del artículo es contenido público del Centro de
+ayuda y la pregunta viaja como en la generación y la redacción.
+
+**Activo sólo con una calibración que coincida.** El carril exige en `calibracion-ayuda.json` una entrada para el modelo, la
+dimensión y la regla de fragmentos. El archivo trae la de `BAAI/bge-m3` (piso 0,469, producida por `--calibrar-ayuda` el 2026-12-02
+contra el runtime real): con ese modelo configurado y el servicio de embeddings levantado, el carril corre. Con otro modelo, otra
+dimensión u otra regla queda omitido con el motivo `SinCalibracion`, aunque el índice ya esté construido. No hay ninguna bandera que
+lo prenda o lo apague.
+
+**Qué no rompe el arranque:** runtime caído o ausente, extensión `vector` sin instalar (tablas ausentes),
+calibración sin entrada y un recurso embebido mal formado dejan el índice "no disponible" con su motivo y un
+log estructurado; ninguno lanza. `--validar-recursos` parsea el snapshot y la calibración y falla con el
+motivo si alguno está mal formado.
+
 ## Evaluación
 
 La métrica primaria del proyecto —corrección con abstención— se mide con el
-evaluador de [`backend/eval/`](../../eval/README.md).
+evaluador de [`backend/eval/`](../../eval/README.md). El carril de ayuda tiene su propio eje
+(`--ayuda`, `--calibrar-ayuda`, `--detalle-ayuda`; ver «El eje de ayuda» en ese README), con su dataset,
+su sello y su línea de base, que no toca los sellos de los ejes del carril SQL.
 
 Está partido en dos por **qué cuesta dinero**: `ArsDocendi.Evaluacion.Nucleo` está
 en la solución y tiene tests en el CI; el ejecutable, que es lo único que
@@ -1237,7 +1350,9 @@ mediría cuán bien el sistema reproduce ejemplos que ya vio.
 la auditoría de administración y el modo mantenimiento sin SQL directo (ver
 [Modules.Asistente.Contracts/README.md](../Modules.Asistente.Contracts/README.md)).
 No referencia ningún otro módulo ni `Contracts` ajeno: esas aristas llegan con el
-carril determinista de API.
+carril determinista de API. El carril de ayuda no agregó ninguna: lee identidad por
+`IConsultasIdentity` (`ArsDocendi.Shared`) y el contenido del Centro de ayuda por un snapshot
+embebido, no por el frontend ni por otro módulo.
 
 Paquetes: `Anthropic` para el proveedor cloud y `Npgsql` para las conexiones de
 migración y de solo lectura. No declara EF Core ni MediatR: el módulo no tiene

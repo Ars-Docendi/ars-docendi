@@ -191,6 +191,20 @@ internal static class PoliticaDeAbstencion
         "Ya tenés una consulta en curso. Esperá a que termine antes de mandar otra.";
 
     /// <summary>
+    /// The fixed text of the help lane when no visible Help Center article reaches the floor, and
+    /// of «Ninguno me sirve» (asistente-centro-de-ayuda, D7/D8). It is about help articles, never
+    /// about data, and it is the same whether the article is absent or hidden from the actor.
+    /// </summary>
+    public const string TextoSinArticuloDeAyuda = "No encontré un artículo de ayuda sobre eso";
+
+    /// <summary>
+    /// The only thing the user reads when the chosen article does not answer the question: whatever
+    /// the model wrote around or instead of its refusal is discarded (asistente-centro-de-ayuda, D9).
+    /// An unavailable detail request does not use it; that one is the help miss text.
+    /// </summary>
+    public const string TextoDetalleSinRespuesta = "Este artículo no responde esa pregunta.";
+
+    /// <summary>
     /// Texto de modo mantenimiento activo (asistente-modo-mantenimiento, design.md D7/D8).
     /// </summary>
     public static string TextoMantenimiento(string? razon) => string.IsNullOrWhiteSpace(razon)

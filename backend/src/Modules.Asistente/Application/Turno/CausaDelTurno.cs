@@ -70,6 +70,8 @@ public enum CausaDelTurno
 
     /// <summary>The turn lock was refused: another turn of the actor is running.</summary>
     TurnoConcurrente,
+
+    AyudaDescartada,
 }
 
 /// <summary>The family a <see cref="CausaDelTurno"/> belongs to (design D1/D2).</summary>
@@ -116,6 +118,7 @@ internal static class CausasDelTurno
             [CausaDelTurno.Mantenimiento] = ("mantenimiento", FamiliaDeCausa.Politica, EstadoDelTurno.ServicioDegradado),
             [CausaDelTurno.AccesoRevocado] = ("acceso_revocado", FamiliaDeCausa.Politica, EstadoDelTurno.ServicioDegradado),
             [CausaDelTurno.TurnoConcurrente] = ("turno_concurrente", FamiliaDeCausa.Politica, EstadoDelTurno.ServicioDegradado),
+            [CausaDelTurno.AyudaDescartada] = ("ayuda_descartada", FamiliaDeCausa.Senal, EstadoDelTurno.NoContestable),
         };
 
     /// <summary>Every code, in declaration order.</summary>

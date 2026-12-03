@@ -2,6 +2,7 @@ import { AxiosError, type AxiosResponse } from "axios";
 
 import { apiClient } from "../../../shared/api/client";
 import type {
+  AccionDeAyuda,
   CapacidadesDelAsistente,
   DisponibilidadDelModelo,
   RazonDeRetroalimentacion,
@@ -24,6 +25,12 @@ export interface ConsultaDelAsistente {
    * asistente-rediseno-v3), a lo sumo 5.
    */
   referencias?: ReferenciaDeMencion[];
+  /**
+   * The «Ninguno me sirve» / «Más detalle» button of a help list (asistente-centro-de-ayuda, D8).
+   * `mensaje` stays the button's label. The backend refuses it together with `reemplaza` or
+   * `referencias`.
+   */
+  ayuda?: AccionDeAyuda;
 }
 
 /** Lo máximo que el cliente espera un turno, en milisegundos. */

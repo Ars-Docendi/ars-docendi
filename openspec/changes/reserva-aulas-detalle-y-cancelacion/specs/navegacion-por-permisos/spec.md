@@ -27,3 +27,10 @@ La sidebar SHALL calcular sus grupos y enlaces desde los permisos efectivos de l
 - **GIVEN** una sesión con `aulas.ver` pero sin `aulas.solicitar` ni `aulas.aprobar`
 - **WHEN** se renderiza la sidebar
 - **THEN** no aparece "Reserva de aulas", y con cualquiera de esos dos permisos sí aparece
+
+#### Scenario: El Centro de ayuda no depende de permisos
+
+- **GIVEN** una sesión sin ningún permiso de navegación
+- **WHEN** se renderiza la sidebar
+- **THEN** no aparece ningún grupo de navegación
+- **AND** aparece el ítem "Centro de ayuda" en el pie

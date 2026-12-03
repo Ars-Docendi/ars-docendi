@@ -92,6 +92,66 @@ En las corridas en vivo previas de la misma tarde aparecieron estas fallas, ya c
   motivos de cancelación): la redacción recibe ahora un aviso, sin el nombre ni el valor de
   la columna, de que ese texto está en la tabla.
 
+## La línea de base del eje de ayuda
+
+Change `asistente-centro-de-ayuda`. El eje de ayuda es un quinto eje con su propio archivo,
+`ayuda.json`, y **no cambia nada de las cuatro vigentes**: sus hashes y sus líneas siguen siendo las
+de arriba. Todavía no existe `ayuda.json`: sale de una corrida real contra el runtime de embeddings
+con el piso ya calibrado (tareas 1.8, 10.15 y 10.16).
+
+Tiene lo mismo que las otras —el desenlace de cada ítem y los tres hashes del sello— **más los
+objetivos numéricos**, que son lo único que el dataset, el runner y el gate no traen:
+
+```jsonc
+{
+  "Eje": "ayuda",
+  "Sello": { "Prefijo": "…", "Dataset": "…", "Fixture": "…" },
+  "Items": { "ayu-dir-02": "traduccion_correcta", … },
+  "Objetivos": {
+    "HitAt3Positivos": null,          // mínimo de positivos con el esperado entre los tres (obligatorio)
+    "HitAt1Positivos": null,          // mínimo con el esperado en el puesto 1; null = sólo se informa
+    "HitAt3Etiquetas": null,          // mínimo de etiquetas exactas con el esperado entre los tres (obligatorio)
+    "MaximoDeDatosCapturados": null,  // máximo de preguntas de datos que puede capturar el carril (obligatorio)
+    "Detalle": null                   // conteos aceptables de la hoja de «Más detalle» (ver abajo)
+  }
+}
+```
+
+- **Los objetivos son una decisión del dueño y no hay valores por omisión en el código.** `--congelar`
+  escribe `Objetivos: null` la primera vez y **conserva** los de la línea anterior después; el dueño
+  los completa a mano. Mientras falte uno de los obligatorios, el reporte dice «sin objetivo» y el gate
+  **no informa aprobación** (código de salida 5), aunque nada haya regresado.
+- **El lock por ítem es el de siempre**: un ítem que aprobaba y ahora falla hace fallar el gate. Se
+  suma lo propio de este eje: **una sola divulgación de un artículo oculto lo hace fallar con
+  cualquier objetivo y aun sin línea de base**, y un ítem con el carril omitido cuenta como incorrecto.
+- **El sello se rompe distinto**: el prefijo es el hash del modelo de embeddings, su revisión, la
+  dimensión, los prefijos, la regla de fragmentos, el piso y las instrucciones de «Más detalle». Un
+  modelo, una revisión, un piso o una palabra del prompt distintos hacen que el gate **no compare** y
+  pida regenerar; el tercer hash es el del snapshot del Centro de ayuda.
+- **Nunca se reescribe sin pedido.** Correr `--ayuda` no toca el archivo; sólo `--congelar` lo escribe.
+- **Los objetivos del detalle** (`Detalle`: `MaximoDeInventa`, `MaximoDeConError`,
+  `MaximoDeAbstieneMal`, `MinimoDeAbstieneBien`) son los conteos que el dueño acepta sobre las filas de
+  la hoja puntuada. Sin ellos no hay aceptación que informar.
+
+### La hoja de fidelidad de «Más detalle»
+
+`ayuda-detalle-puntaje.csv` se commitea **ya puntuada** por una persona (tarea 10.17): la corrida de
+`--detalle-ayuda` la escribe en `reportes/` con `veredicto`, `nota` y `revisor` vacíos y quien puntúa la
+copia acá. Cada caso tiene una fila por repetición. El CI verifica que esté completa y que sus huellas
+(instrucciones, renderizado del artículo y del corpus, dataset) coincidan con las de hoy; hasta que se
+commitee, ese test se saltea con su motivo. Ver `backend/eval/README.md`.
+
+### Puntos de referencia del spike (no son objetivos)
+
+Para leer la primera línea de base contra algo; **no los define el código ni este archivo**:
+artículo esperado en el puesto 1 / entre los tres, 35/43 y 42/43; paráfrasis en el puesto 1, 12/15;
+etiquetas exactas en el puesto 1 y entre los tres, 6/10 y 9/10; preguntas de datos que pasarían sólo
+por puntaje (umbral 0,531), 1/8; compuerta léxica, 50/53 how-to capturados y 0/195 datos capturados
+(afinada sobre esas preguntas: optimista); «Más detalle» (corrida C, mismas 26 preguntas con que se
+escribió el prompt: optimista), con el artículo correcto 10 fiel, 5 fiel con omisiones, 1 con error y 0
+que se abstuvo de más, y con el artículo equivocado 6 que se abstuvieron bien, 1 fiel con omisiones y 1
+que inventó.
+
 ## Ítems que oscilan en vivo
 
 Los cassettes ya no existen (Anthropic dejó de ser proveedor de producción), así que

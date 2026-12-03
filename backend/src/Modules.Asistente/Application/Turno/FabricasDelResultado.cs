@@ -1,6 +1,6 @@
 namespace Modules.Asistente.Application;
 
-/// <summary>Los cuatro resultados de turno que la capa arma sin pasar por el carril.</summary>
+/// <summary>Los resultados de turno que la capa arma sin pasar por el carril SQL.</summary>
 internal static class FabricasDelResultado
 {
     public static ResultadoDelTurno NecesitaAclaracion(
@@ -41,9 +41,9 @@ internal static class FabricasDelResultado
     /// <summary>Categoría con que el registro analítico marca un turno caído.</summary>
     internal const string CategoriaDelFallo = "fallo";
 
-    /// <summary>Un turno que termina sin modelo: cero llamadas al proveedor.</summary>
+    /// <summary>Un turno que termina sin modelo: cero llamadas al proveedor, salvo el que se cayó en la llamada.</summary>
     public static ResultadoDelTurno Degradado(
-        HiloConversacional conversacion, string texto, CausaDelTurno? causa) =>
+        HiloConversacional conversacion, string texto, CausaDelTurno? causa, int llamadas = 0) =>
         new(EstadoDelTurno.ServicioDegradado,
             texto,
             Razonamiento: string.Empty,
@@ -53,7 +53,7 @@ internal static class FabricasDelResultado
             Truncado: false,
             [],
             GeneracionDeSql.CategoriaNoContestable,
-            LlamadasAlModelo: 0,
+            llamadas,
             conversacion.Id,
             Causa: causa);
 
@@ -74,4 +74,117 @@ internal static class FabricasDelResultado
             // too, even though it never touched the model or the database — a greeting or a "what
             // can you do?" answer is still an answer to rate.
             ClaveDeRetroalimentacion: Guid.NewGuid());
+
+    /// <summary>The category of a turn the help lane answered with a list (or ended with the exit).</summary>
+    internal const string CategoriaDeAyuda = "ayuda";
+
+    /// <summary>The category of a help question that no visible article reached the floor for.</summary>
+    internal const string CategoriaDeAyudaSinArticulo = "ayuda_sin_articulo";
+
+    /// <summary>The category of a «Más detalle» request.</summary>
+    internal const string CategoriaDeAyudaDetalle = "ayuda_detalle";
+
+    /// <summary>
+    /// A help turn that lists one to three articles: zero model calls and, like the social lane, a
+    /// feedback token (a list is still an answer to rate).
+    /// </summary>
+    public static ResultadoDelTurno AyudaConLista(
+        HiloConversacional conversacion, string texto, IReadOnlyList<ArticuloDeAyudaServido> articulos) =>
+        new(EstadoDelTurno.Respondida,
+            texto,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            CategoriaDeAyuda,
+            LlamadasAlModelo: 0,
+            conversacion.Id,
+            ClaveDeRetroalimentacion: Guid.NewGuid(),
+            Ayuda: new AyudaDelTurno(ResultadoDeAyuda.Articulos, articulos));
+
+    /// <summary>
+    /// The help miss: the fixed text and the Help Center link, no token and no cause. Hidden and absent
+    /// articles produce exactly this.
+    /// </summary>
+    public static ResultadoDelTurno AyudaSinArticulo(HiloConversacional conversacion) =>
+        TextoFijoDeAyuda(conversacion, CategoriaDeAyudaSinArticulo, ResultadoDeAyuda.SinArticulo);
+
+    public static ResultadoDelTurno AyudaDescartada(HiloConversacional conversacion, string? preguntaDeLaLista) =>
+        TextoFijoDeAyuda(conversacion, CategoriaDeAyuda, ResultadoDeAyuda.Descartada, preguntaDeLaLista)
+        with
+        {
+            Causa = preguntaDeLaLista is null ? null : CausaDelTurno.AyudaDescartada,
+        };
+
+    public static ResultadoDelTurno AyudaDetalleNoDisponible(HiloConversacional conversacion) =>
+        TextoFijoDeAyuda(conversacion, CategoriaDeAyudaDetalle, ResultadoDeAyuda.DetalleNoDisponible);
+
+    /// <summary>
+    /// A model-written detail of the chosen article: the prose is the answer, the article's verbatim
+    /// text travels apart so the client can show it and label the prose.
+    /// </summary>
+    public static ResultadoDelTurno AyudaDetalle(
+        HiloConversacional conversacion,
+        string prosa,
+        ArticuloDeAyudaServido articulo,
+        string textoDelArticulo,
+        int llamadas) =>
+        new(EstadoDelTurno.Respondida,
+            prosa,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            CategoriaDeAyudaDetalle,
+            llamadas,
+            conversacion.Id,
+            ClaveDeRetroalimentacion: Guid.NewGuid(),
+            Ayuda: new AyudaDelTurno(ResultadoDeAyuda.Detalle, [articulo], textoDelArticulo));
+
+    /// <summary>
+    /// The chosen article does not answer (or the output could not be used): only the fixed sentence, no
+    /// prose and no token, but the call was made so the turn is charged.
+    /// </summary>
+    public static ResultadoDelTurno AyudaDetalleSinRespuesta(
+        HiloConversacional conversacion,
+        ArticuloDeAyudaServido articulo,
+        string textoDelArticulo,
+        int llamadas,
+        CausaDelTurno? causa) =>
+        new(EstadoDelTurno.NoContestable,
+            PoliticaDeAbstencion.TextoDetalleSinRespuesta,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            CategoriaDeAyudaDetalle,
+            llamadas,
+            conversacion.Id,
+            Causa: causa,
+            Ayuda: new AyudaDelTurno(ResultadoDeAyuda.DetalleSinRespuesta, [articulo], textoDelArticulo));
+
+    private static ResultadoDelTurno TextoFijoDeAyuda(
+        HiloConversacional conversacion,
+        string categoria,
+        ResultadoDeAyuda resultado,
+        string? preguntaParaElRegistro = null) =>
+        new(EstadoDelTurno.NoContestable,
+            PoliticaDeAbstencion.TextoSinArticuloDeAyuda,
+            Razonamiento: string.Empty,
+            PreguntaInterpretada: null,
+            [],
+            [],
+            Truncado: false,
+            [],
+            categoria,
+            LlamadasAlModelo: 0,
+            conversacion.Id,
+            Ayuda: new AyudaDelTurno(
+                resultado, [], EnlaceAlCentro: true, PreguntaParaElRegistro: preguntaParaElRegistro));
 }

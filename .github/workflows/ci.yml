@@ -34,12 +34,15 @@ jobs:
               - '!backend/**/*.md'
               - 'database/**'
               - '!database/**/*.md'
+              - 'infra/postgres/**'
               - 'global.json'
               - 'scripts/migrations/**'
               - 'scripts/tests/migrations.test.mjs'
               - '.github/workflows/ci.yml'
             frontend:
               - 'frontend/**'
+              # El test de deriva del frontend compara este snapshot con los artículos.
+              - 'backend/src/Modules.Asistente/Recursos/centro-de-ayuda.json'
               - 'package.json'
               - 'pnpm-workspace.yaml'
               - 'pnpm-lock.yaml'

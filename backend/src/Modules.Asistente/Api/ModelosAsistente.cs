@@ -18,7 +18,62 @@ public sealed record ConsultaDelAsistente(
     // una sexta referencia nunca llega a la acción — el filtro de validación del modelo devuelve
     // 400 antes (escenario «Too many references are rejected» de asistente-menciones).
     [MaxLength(5)]
-    IReadOnlyList<ReferenciaDto>? Referencias = null);
+    IReadOnlyList<ReferenciaDto>? Referencias = null,
+    // A button of the help list. Mutually exclusive with `Reemplaza` and `Referencias`.
+    AccionDeAyudaDto? Ayuda = null);
+
+/// <summary>
+/// What a click on the help list sends: <c>mas_detalle</c> (with <see cref="Articulo"/> as
+/// <c>modulo/articulo</c>) or <c>ninguno_me_sirve</c> (without it).
+/// </summary>
+public sealed record AccionDeAyudaDto(string Accion, string? Articulo = null)
+{
+    internal const string MasDetalle = "mas_detalle";
+    internal const string NingunoMeSirve = "ninguno_me_sirve";
+
+    internal string? MotivoDeRechazo() => Accion switch
+    {
+        MasDetalle when Articulo is null => "«mas_detalle» necesita el artículo.",
+        MasDetalle when !IdDeArticuloValido(Articulo) => "El artículo tiene que ser «modulo/articulo».",
+        NingunoMeSirve when Articulo is not null => "«ninguno_me_sirve» no lleva artículo.",
+        MasDetalle or NingunoMeSirve => null,
+        _ => "La acción de ayuda no es una de las dos que existen.",
+    };
+
+    internal AccionDeAyuda ToApplication() => new(
+        Accion == MasDetalle ? TipoDeAccionDeAyuda.MasDetalle : TipoDeAccionDeAyuda.NingunoMeSirve,
+        Articulo);
+
+    private static bool IdDeArticuloValido(string id) =>
+        id.Length <= 200 && System.Text.RegularExpressions.Regex.IsMatch(
+            id, @"^[a-z0-9-]+/[a-z0-9-]+\z", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+}
+
+/// <summary>A listed Help Center article: <see cref="Id"/> is <c>modulo/articulo</c>.</summary>
+public sealed record ArticuloDeAyudaDto(string Id, string Titulo, string Modulo, string? Ancla);
+
+/// <summary>The help part of a response.</summary>
+public sealed record AyudaDelTurnoDto(
+    string Resultado,
+    IReadOnlyList<ArticuloDeAyudaDto> Articulos,
+    string? TextoDelArticulo,
+    bool EnlaceAlCentro)
+{
+    internal static AyudaDelTurnoDto De(AyudaDelTurno ayuda) => new(
+        ayuda.Resultado switch
+        {
+            ResultadoDeAyuda.Articulos => "articulos",
+            ResultadoDeAyuda.SinArticulo => "sin_articulo",
+            ResultadoDeAyuda.Descartada => "descartada",
+            ResultadoDeAyuda.Detalle => "detalle",
+            ResultadoDeAyuda.DetalleSinRespuesta => "detalle_sin_respuesta",
+            ResultadoDeAyuda.DetalleNoDisponible => "detalle_no_disponible",
+            _ => throw new ArgumentOutOfRangeException(nameof(ayuda), ayuda.Resultado, "Resultado de ayuda desconocido."),
+        },
+        [.. ayuda.Articulos.Select(a => new ArticuloDeAyudaDto(a.Id, a.Titulo, a.Modulo, a.Ancla))],
+        ayuda.TextoDelArticulo,
+        ayuda.EnlaceAlCentro);
+}
 
 /// <summary>Una mención tal como la manda el cliente en el turno (design.md D11).</summary>
 public sealed record ReferenciaDto(string Tipo, Guid Id);
@@ -136,6 +191,8 @@ public sealed record RespuestaDelAsistente
     /// </summary>
     public Guid? Conversacion { get; init; }
 
+    public AyudaDelTurnoDto? Ayuda { get; init; }
+
     /// <summary>Arma la respuesta HTTP a partir del resultado del turno.</summary>
     internal static RespuestaDelAsistente De(ResultadoDelTurno turno)
     {
@@ -166,6 +223,7 @@ public sealed record RespuestaDelAsistente
             ClaveDeRetroalimentacion = turno.ClaveDeRetroalimentacion,
             CupoRestante = turno.CupoRestante,
             Conversacion = turno.Conversacion,
+            Ayuda = turno.Ayuda is { } ayuda ? AyudaDelTurnoDto.De(ayuda) : null,
         };
     }
 

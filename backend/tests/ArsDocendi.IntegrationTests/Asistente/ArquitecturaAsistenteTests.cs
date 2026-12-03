@@ -75,6 +75,11 @@ public sealed partial class ArquitecturaAsistenteTests
         "ConsultasDeCalidad.cs",
         "ConsultasDeProblemasDeCalidad.cs",
         "AuditoriaDeRevisionDeCalidad.cs",
+        // IndexadorDeAyuda.cs writes the help index (ayuda_indice, ayuda_fragmento) in the same
+        // wholesale-revoked `asistente` schema, with the owner connection (asistente-centro-de-ayuda, D3).
+        "IndexadorDeAyuda.cs",
+        // ConsultasDeAyuda.cs reads the same index for the help lane (D4/D6), same reason.
+        "ConsultasDeAyuda.cs",
     ];
 
     // ------------------------------------------------- la cadena del dueño no se filtra
@@ -336,6 +341,16 @@ public sealed partial class ArquitecturaAsistenteTests
         // Same reason: DDL runner for the quality columns and the review audit
         // table (asistente-metricas-de-calidad), no actor involved.
         "CalidadAsistente.cs",
+        // Same reason: DDL runner for the Help Center index tables and the widened cause CHECK
+        // (asistente-centro-de-ayuda, D4), run with the owner connection, no actor involved.
+        "AyudaAsistente.cs",
+        // IndexadorDeAyuda.cs replaces the help index generation in one owner-connection transaction
+        // (insert, repoint, delete others): derived data keyed to no actor, so no actor to fix.
+        "IndexadorDeAyuda.cs",
+        // ConsultasDeAyuda.cs reads only ayuda_indice and ayuda_fragmento: Help Center article text, with no
+        // row keyed to a person and no RLS policy, so there is no actor to fix. The actor's permission codes
+        // are applied inside the query itself (AyudaPermisosTests). Owner decision, 2026-12-02.
+        "ConsultasDeAyuda.cs",
         // Same reason as PresupuestosAdministrablesReal.cs: closes the open price
         // version and opens the new one in one owner-connection transaction
         // (asistente-modelo-en-caliente, D9). tabla_de_precios is keyed to no actor.
@@ -486,6 +501,12 @@ public sealed partial class ArquitecturaAsistenteTests
         "ConsultasDeCalidad.cs",
         "ConsultasDeProblemasDeCalidad.cs",
         "AuditoriaDeRevisionDeCalidad.cs",
+        // IndexadorDeAyuda.cs needs its OWN unpooled connection: the build lock is a session-level
+        // advisory lock, which a pooled connection could hand to someone else (same reason as CandadoDelTurno.cs).
+        "IndexadorDeAyuda.cs",
+        // ConsultasDeAyuda.cs reads the help index in the wholesale-revoked `asistente` schema, which the
+        // read-only roles cannot reach, so it cannot go through the read-only opening. Owner decision, 2026-12-02.
+        "ConsultasDeAyuda.cs",
     ];
 
     [Fact]
@@ -835,6 +856,8 @@ public sealed partial class ArquitecturaAsistenteTests
         // 010 (asistente-metricas-de-calidad, design D2): `causa` is a closed vocabulary on
         // registro_analitico.
         "registro_analitico_causa_valida",
+        // 013 (asistente-centro-de-ayuda, design D4/D8) widens this same CHECK with `ayuda_descartada`
+        // through the same replacement: no new name to ratify.
     ];
 
     /// <summary>

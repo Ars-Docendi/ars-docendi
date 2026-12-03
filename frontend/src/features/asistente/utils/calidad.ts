@@ -17,7 +17,7 @@ const ETIQUETAS_DE_MOTIVO: Record<string, string> = {
   sin_motivo: "Sin motivo (omitió)",
 };
 
-/** The 22 cause codes of design D2 plus the unclassified bucket. */
+/** The 22 cause codes of design D2, `ayuda_descartada`, plus the unclassified bucket. */
 const ETIQUETAS_DE_CAUSA: Record<string, string> = {
   proveedor_no_disponible: "Proveedor no disponible",
   proveedor_saturado: "Proveedor ocupado (no es una caída)",
@@ -41,6 +41,7 @@ const ETIQUETAS_DE_CAUSA: Record<string, string> = {
   mantenimiento: "Modo mantenimiento",
   acceso_revocado: "Acceso revocado",
   turno_concurrente: "Otra pregunta en curso",
+  ayuda_descartada: "Ayuda descartada («Ninguno me sirve»)",
   sin_clasificar: "Sin clasificar",
 };
 

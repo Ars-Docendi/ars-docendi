@@ -18,14 +18,15 @@ namespace ArsDocendi.IntegrationTests.Infraestructura;
 
 public sealed class MigracionesRuntimeTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:18-alpine")
-        .WithDatabase("runtime_prueba").WithUsername("postgres").WithPassword("synthetic-runtime").Build();
+    private PostgreSqlContainer postgres = null!;
     private ServiceProvider servicios = null!;
     private IServiceScope scope = null!;
     private IMigradorModulo[] migradores = [];
 
     public async ValueTask InitializeAsync()
     {
+        postgres = new PostgreSqlBuilder(await ImagenDePostgres.ObtenerAsync())
+            .WithDatabase("runtime_prueba").WithUsername("postgres").WithPassword("synthetic-runtime").Build();
         await postgres.StartAsync(TestContext.Current.CancellationToken);
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -42,7 +43,7 @@ public sealed class MigracionesRuntimeTests : IAsyncLifetime
     {
         scope?.Dispose();
         if (servicios is not null) await servicios.DisposeAsync();
-        await postgres.DisposeAsync();
+        if (postgres is not null) await postgres.DisposeAsync();
     }
 
     [Fact]

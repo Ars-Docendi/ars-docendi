@@ -124,6 +124,27 @@ public sealed class AsistenteController(
             return (Unauthorized(), null);
         }
 
+        // THE HELP ACTION (asistente-centro-de-ayuda, D8). A button of the list is a turn of its own:
+        // it cannot replace a turn or carry mentions, and an unknown action or a malformed article id
+        // is a 400 before anything is charged or written.
+        if (consulta.Ayuda is { } accion)
+        {
+            var motivo = accion.MotivoDeRechazo()
+                ?? (consulta.Reemplaza is not null || consulta.Referencias is { Count: > 0 }
+                    ? "La acción de ayuda no se combina con un reemplazo ni con menciones."
+                    : null);
+
+            if (motivo is not null)
+            {
+                return (BadRequest(new ProblemDetails
+                {
+                    Title = "Acción de ayuda inválida",
+                    Detail = motivo,
+                    Status = StatusCodes.Status400BadRequest,
+                }), null);
+            }
+        }
+
         // REVALIDACIÓN DE LAS MENCIONES, ANTES DEL CANDADO Y DE TODO LO DEMÁS
         // (design.md D11 de asistente-rediseno-v3, tarea 7.3): una mención
         // desconocida o fuera del alcance ACTUAL del actor —sus permisos
@@ -169,7 +190,7 @@ public sealed class AsistenteController(
         {
             turno = await capa.ResponderAsync(
                 actor, consulta.Hilo, consulta.Mensaje, ct, claveDeIdempotencia, consulta.Reemplaza,
-                mencionesResueltas);
+                mencionesResueltas, consulta.Ayuda?.ToApplication());
         }
         catch (HiloAjeno)
         {

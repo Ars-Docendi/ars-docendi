@@ -72,6 +72,18 @@ public sealed class HiloConversacional(Guid id, Guid actor)
     /// </summary>
     internal IdentidadDelUltimoRegistrado? UltimoRegistrado { get; private set; }
 
+    internal ListaDeAyudaServida? UltimaListaDeAyuda { get; private set; }
+
+    internal void RegistrarListaDeAyuda(ListaDeAyudaServida lista) => UltimaListaDeAyuda = lista;
+
+    /// <summary>Takes the served list and forgets it, so one list can be dismissed only once.</summary>
+    internal ListaDeAyudaServida? ConsumirListaDeAyuda()
+    {
+        var lista = UltimaListaDeAyuda;
+        UltimaListaDeAyuda = null;
+        return lista;
+    }
+
     /// <summary>Agrega un turno resuelto por el carril SQL y renueva la vigencia.</summary>
     public void Agregar(
         string pregunta,

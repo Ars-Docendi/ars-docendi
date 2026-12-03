@@ -175,6 +175,22 @@ La reejecución sólo es no-op para historia compatible. `Down` del baseline fal
 explícitamente: recuperar un backup en un destino aislado y una versión
 compatible, no borrar el schema para recuperar una instancia persistente.
 
+## Extensión pgvector
+
+El índice de ayuda del Asistente usa el tipo `vector` de pgvector. La extensión **no es de
+confianza**: sólo un administrador puede crearla, no el rol de la app. Por eso la crea
+`infra/scripts/provision-db.sh` (como admin, en `public`, antes de las migraciones) y
+`infra/scripts/restore-storage.sh` (en el destino, antes de restaurar el dump con el rol
+app). El DDL del Asistente **no** la crea: `database/asistente/013_asistente_ayuda.sql` detecta el
+tipo `public.vector` y, si falta, omite las tablas de ayuda sin fallar el despliegue (el carril de
+ayuda queda no disponible). La huella del migrador incluye si el tipo estaba instalado: al instalar
+la extensión, la siguiente corrida de migraciones crea las tablas. Los hosts corren `postgres:18-alpine`: si
+el servidor no trae pgvector, el deploy lo instala en el servidor en marcha desde
+`infra/postgres/Dockerfile` (sin reinicio; un PR sólo verifica); ver [infra/README.md](../infra/README.md#2a-imagen-de-postgresql-con-pgvector).
+
+Orden de recuperación: base destino, extensión como admin, `pg_restore` con el rol app. El
+detalle está en [migrations-persistence.md](../docs/operations/migrations-persistence.md#recovery-aislado-sin-restore-directo-de-prod).
+
 ## Integración de incrementales del Asistente
 
 La rama del asistente traía migraciones con IDs anteriores al baseline consolidado
@@ -225,3 +241,9 @@ protegido. Los changes archivados conservan los IDs originales como evidencia.
   `asistente.version_aplicada`. Por eso esos archivos figuran en
   `clasificados` del manifiesto y el contexto `asistente` informa una única
   versión disponible a `--estado-migraciones`/`--script-migraciones`.
+- El DDL nuevo del Asistente se escribe como un archivo nuevo `database/asistente/NNN_*.sql`
+  (nunca editando uno publicado), se agrega a `MigradorAsistente.Recursos` antes de
+  `RecursoVersion` con su clase `*Asistente.AplicarAsync` y se clasifica en
+  `migraciones-protegidas.json`. No usa `scaffold.mjs`, que no tiene contexto Asistente. Si el
+  archivo depende de algo que instala un administrador, lo detecta y converge en la corrida
+  siguiente (ver 013 y `AyudaSinExtensionTests`).

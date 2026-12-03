@@ -1,4 +1,5 @@
 import { rutaDetalleSolicitud } from "../../aulas/rutas";
+import { rutaArticulo } from "../../ayuda/rutas";
 
 /** De un tipo de recurso a dónde se lo ve. EL BACKEND NO MANDA RUTAS. */
 export interface DestinoDelVinculo {
@@ -25,7 +26,28 @@ const DESTINOS: Record<string, DestinoDelVinculo> = {
     ruta: rutaDetalleSolicitud,
     sustantivo: "detalle de la solicitud",
   },
+  "articulo-ayuda": {
+    ruta: (id) => rutaDeArticuloDeAyuda(id) ?? "",
+    sustantivo: "artículo de ayuda",
+  },
 };
+
+/** `<modulo>/<articulo>` in lower case, as the backend sends it; any other shape is not an article. */
+const ID_DE_ARTICULO = /^([a-z0-9-]+)\/([a-z0-9-]+)$/;
+/** `paso-3` or `preguntas-frecuentes`: only what the Help Center uses as an element id. */
+const ANCLA = /^[a-z0-9-]+$/;
+
+/**
+ * The URL of a Help Center article, with the best fragment's anchor when there is one. Returns
+ * `null` when the id is not shaped `<modulo>/<articulo>`: with no route no link is drawn.
+ */
+export function rutaDeArticuloDeAyuda(id: string, ancla?: string | null): string | null {
+  const partes = ID_DE_ARTICULO.exec(id);
+  if (!partes) return null;
+
+  const ruta = rutaArticulo(partes[1], partes[2]);
+  return ancla && ANCLA.test(ancla) ? `${ruta}#${ancla}` : ruta;
+}
 
 /** El destino de un tipo, o `undefined` si este cliente no lo conoce. */
 export function destinoDe(tipo: string): DestinoDelVinculo | undefined {

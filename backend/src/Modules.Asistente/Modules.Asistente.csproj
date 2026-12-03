@@ -51,6 +51,10 @@
   <ItemGroup>
     <EmbeddedResource Include="Recursos\ejemplos-sql.json" />
     <EmbeddedResource Include="Recursos\glosario.json" />
+    <!-- Generated from the Help Center articles by the frontend drift test (ACTUALIZAR_AYUDA=1); never hand-edited. -->
+    <EmbeddedResource Include="Recursos\centro-de-ayuda.json" />
+    <!-- Reviewed calibration of the help lane, one entry per model, dimension and chunk rule; an empty list leaves the lane unavailable. -->
+    <EmbeddedResource Include="Recursos\calibracion-ayuda.json" />
   </ItemGroup>
 
   <ItemGroup>

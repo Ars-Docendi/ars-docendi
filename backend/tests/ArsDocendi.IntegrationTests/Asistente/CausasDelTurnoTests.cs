@@ -426,7 +426,7 @@ public sealed class CausasDelTurnoTests(PostgresFixture postgres)
             Assert.Equal(causa == CausaDelTurno.ResultadoVacio, estado == EstadoDelTurno.Respondida);
             Assert.Equal(causa == CausaDelTurno.Excepcion, estado == EstadoDelTurno.Fallo);
             Assert.Equal(
-                causa == CausaDelTurno.ResultadoVacio,
+                causa is CausaDelTurno.ResultadoVacio or CausaDelTurno.AyudaDescartada,
                 CausasDelTurno.Familia(causa) == FamiliaDeCausa.Senal);
         }
 

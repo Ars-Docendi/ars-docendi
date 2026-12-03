@@ -343,4 +343,45 @@ public sealed class OpcionesAsistente
     /// recifra con <see cref="ClaveMaestra"/> al leerlo.
     /// </summary>
     public string ClaveMaestraAnterior { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The help index and its embedding runtime (<c>Asistente:Ayuda</c>, change
+    /// asistente-centro-de-ayuda).
+    /// </summary>
+    public OpcionesDeAyuda Ayuda { get; set; } = new();
+}
+
+/// <summary>Embedding runtime and help-index knobs (<c>Asistente:Ayuda</c>).</summary>
+public sealed class OpcionesDeAyuda
+{
+    /// <summary>Section name inside <see cref="OpcionesAsistente.Seccion"/>.</summary>
+    public const string Seccion = "Ayuda";
+
+    public string UrlDeEmbeddings { get; set; } = string.Empty;
+
+    /// <summary>Model identifier the runtime must report on its info route.</summary>
+    public string ModeloDeEmbeddings { get; set; } = "BAAI/bge-m3";
+
+    /// <summary>
+    /// Pinned Hugging Face revision. When the runtime reports a different <c>model_sha</c> the
+    /// index is unavailable. A runtime started without <c>--revision</c> reports none and is
+    /// not checked.
+    /// </summary>
+    public string RevisionDelModelo { get; set; } = "5617a9f61b028005a4858fdac845db406aefb181";
+
+    public int DimensionDeEmbeddings { get; set; } = 1024;
+
+    /// <summary>Text put before a question (empty for bge-m3; e5 models need <c>query: </c>).</summary>
+    public string PrefijoDeConsulta { get; set; } = string.Empty;
+
+    /// <summary>Text put before an indexed passage (empty for bge-m3; e5 models need <c>passage: </c>).</summary>
+    public string PrefijoDePasaje { get; set; } = string.Empty;
+
+    /// <summary>Timeout of a per-turn query embedding, in milliseconds.</summary>
+    public int TimeoutDeEmbeddingMs { get; set; } = 1000;
+
+    public int TamanoDeLoteDeIndexacion { get; set; } = 16;
+
+    /// <summary>Output-token ceiling of the «Más detalle» call (the detail lane reads it).</summary>
+    public int TopeDeTokensDelDetalle { get; set; } = 400;
 }

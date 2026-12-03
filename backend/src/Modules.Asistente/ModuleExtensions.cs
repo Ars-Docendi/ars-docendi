@@ -336,6 +336,37 @@ public static class ModuleExtensions
                 Random.Shared);
         });
 
+        // Help Center index (asistente-centro-de-ayuda, D2/D3). The client has no timeout of its own
+        // because each call (query, passage batch, info) sets its own, and no retry handler: the
+        // per-turn path must stay within its budget.
+        services.AddHttpClient(
+            GeneradorDeEmbeddingsHttp.Cliente, cliente => cliente.Timeout = Timeout.InfiniteTimeSpan);
+        services.AddSingleton<IGeneradorDeEmbeddings, GeneradorDeEmbeddingsHttp>();
+        services.AddSingleton<EstadoDelIndiceDeAyuda>();
+        services.AddSingleton(new FuentesDeAyuda(RecursosDeAyuda.LeerSnapshot, RecursosDeAyuda.LeerCalibracion));
+        services.AddHostedService<IndexadorDeAyuda>();
+
+        // The help lane itself: scoped because it reads the actor's permissions from identity, which is.
+        // The retrieval query opens the owner connection per call and holds no state.
+        services.AddScoped<IConsultasDeAyuda, ConsultasDeAyuda>();
+        services.AddScoped(sp => new CarrilDeAyuda(
+            sp.GetRequiredService<EstadoDelIndiceDeAyuda>(),
+            sp.GetRequiredService<IGeneradorDeEmbeddings>(),
+            sp.GetRequiredService<IConsultasDeAyuda>(),
+            sp.GetRequiredService<FuentesDeAyuda>(),
+            sp.GetRequiredService<ArsDocendi.Shared.Identity.IConsultasIdentity>(),
+            sp.GetRequiredService<ILogger<CarrilDeAyuda>>()));
+
+        // «Más detalle»: the same provider chain as every other call of the turn (the unkeyed, scoped
+        // port), so the ceiling, the breaker, the gate and the meter apply. Scoped like the lane above.
+        services.AddScoped(sp => new CarrilDeDetalle(
+            sp.GetRequiredService<IProveedorDeModelo>(),
+            sp.GetRequiredService<IConsultasDeAyuda>(),
+            sp.GetRequiredService<FuentesDeAyuda>(),
+            sp.GetRequiredService<ArsDocendi.Shared.Identity.IConsultasIdentity>(),
+            sp.GetRequiredService<IOptions<OpcionesAsistente>>(),
+            sp.GetRequiredService<ILogger<CarrilDeDetalle>>()));
+
         // States at startup whether redaction masks sensible-valor. It reads the
         // options without validating them: see AnuncioDeLaRedaccion.
         services.AddHostedService(sp => new AnuncioDeLaRedaccion(

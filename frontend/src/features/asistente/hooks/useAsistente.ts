@@ -3,7 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { consultar, consultarEnFlujo } from "../api/asistenteApi";
 import { reejecutarTurno } from "../api/historialApi";
 import { esCancelacion, esHiloPerdido, mensajeDeError } from "../errores";
-import type { MencionEnPregunta, TurnoDeHistorial, TurnoDeLaConversacion } from "../types";
+import type {
+  AccionDeAyuda,
+  MencionEnPregunta,
+  TurnoDeHistorial,
+  TurnoDeLaConversacion,
+} from "../types";
 import { crearMedidorDeEspera, esperarHasta } from "../utils/esperaPareja";
 import { ubicarMenciones } from "../utils/menciones";
 
@@ -12,9 +17,14 @@ export interface Asistente {
   enVuelo: boolean;
   /**
    * `menciones`: las «@materia»/«#docente» elegidas en el composer, ya ubicadas en `mensaje`
-   * (asistente-menciones).
+   * (asistente-menciones). `ayuda`: the «Ninguno me sirve» / «Más detalle» button of a help list,
+   * where `mensaje` is the button's label (asistente-centro-de-ayuda).
    */
-  preguntar: (mensaje: string, menciones?: MencionEnPregunta[]) => Promise<void>;
+  preguntar: (
+    mensaje: string,
+    menciones?: MencionEnPregunta[],
+    ayuda?: AccionDeAyuda,
+  ) => Promise<void>;
   /** Reenvía un turno que terminó en error, con su misma clave y su mismo texto. */
   reintentar: (id: string) => Promise<void>;
   /**
@@ -84,7 +94,13 @@ export function useAsistente({ redaccionEnFlujo = false }: OpcionesDelAsistente 
 
   // Un envío, sea el primero, un reintento o un reemplazo.
   const enviar = useCallback(
-    async (id: string, texto: string, reemplaza?: string, menciones?: MencionEnPregunta[]) => {
+    async (
+      id: string,
+      texto: string,
+      reemplaza?: string,
+      menciones?: MencionEnPregunta[],
+      ayuda?: AccionDeAyuda,
+    ) => {
       const aborto = new AbortController();
       enCurso.current = { id, aborto };
       setEnVuelo(true);
@@ -99,7 +115,7 @@ export function useAsistente({ redaccionEnFlujo = false }: OpcionesDelAsistente 
       }));
 
       try {
-        const pedido = { mensaje: texto, hilo: hilo.current, reemplaza, referencias };
+        const pedido = { mensaje: texto, hilo: hilo.current, reemplaza, referencias, ayuda };
         const respuesta = enFlujo.current
           ? await consultarEnFlujo(pedido, id, {
               signal: aborto.signal,
@@ -161,7 +177,7 @@ export function useAsistente({ redaccionEnFlujo = false }: OpcionesDelAsistente 
   );
 
   const preguntar = useCallback(
-    async (mensaje: string, menciones?: MencionEnPregunta[]) => {
+    async (mensaje: string, menciones?: MencionEnPregunta[], ayuda?: AccionDeAyuda) => {
       const texto = mensaje.trim();
       if (texto.length === 0) return;
 
@@ -171,8 +187,8 @@ export function useAsistente({ redaccionEnFlujo = false }: OpcionesDelAsistente 
 
       // Una clave POR INTENTO, que es también el id del turno.
       const id = crypto.randomUUID();
-      setTurnos((previos) => [...previos, { id, pregunta: texto, menciones }]);
-      await enviar(id, texto, undefined, menciones);
+      setTurnos((previos) => [...previos, { id, pregunta: texto, menciones, ayuda }]);
+      await enviar(id, texto, undefined, menciones, ayuda);
     },
     [enviar],
   );
@@ -193,11 +209,17 @@ export function useAsistente({ redaccionEnFlujo = false }: OpcionesDelAsistente 
       setTurnos((previos) =>
         previos.map((t) =>
           t.id === id
-            ? { id: t.id, pregunta: t.pregunta, reemplaza: t.reemplaza, menciones: t.menciones }
+            ? {
+                id: t.id,
+                pregunta: t.pregunta,
+                reemplaza: t.reemplaza,
+                menciones: t.menciones,
+                ayuda: t.ayuda,
+              }
             : t,
         ),
       );
-      await enviar(id, turno.pregunta, turno.reemplaza, turno.menciones);
+      await enviar(id, turno.pregunta, turno.reemplaza, turno.menciones, turno.ayuda);
     },
     [turnos, enviar],
   );

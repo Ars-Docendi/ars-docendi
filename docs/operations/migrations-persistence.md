@@ -305,6 +305,24 @@ de rol es una declaración operativa: el operador verifica el host físico antes
 de autorizar; no demuestra por sí sola ubicación ni permisos institucionales.
 No exponer el destino al wildcard/Traefik.
 
+**Extensión pgvector.** `restore-storage.sh` crea `vector` como administrador en la
+base destino antes de restaurar, porque la extensión no es de confianza y el restore
+corre con `--role=<rol app>`. Aun así, bajo ese rol `COMMENT ON EXTENSION vector` falla
+(`must be owner of extension vector`): el script guarda el dump dentro del contenedor
+efímero y restaura con una lista (`pg_restore --use-list`) que omite sólo la entrada de la
+extensión `vector` y su comentario; el resto del dump se restaura completo. El orden
+correcto es siempre: base destino, extensión como admin, restore con el rol app. Sobre un
+servidor nuevo sin pgvector, `restore-storage.sh` lo instala antes (`asegurar_pgvector`,
+mismo mecanismo y misma regla de PR que `provision-db.sh`; ver
+[infra/README.md](../../infra/README.md#2a-imagen-de-postgresql-con-pgvector)).
+
+**Despliegue sin la extensión.** Un ambiente al que el administrador todavía no le instaló
+`vector` migra igual: `013_asistente_ayuda.sql` omite las tablas del índice de ayuda, el despliegue
+no falla y el carril de ayuda del Asistente queda no disponible. Esa corrida no es final: la huella
+del contexto `asistente` incluye si el tipo estaba instalado, de modo que al instalar la extensión
+(`CREATE EXTENSION vector WITH SCHEMA public` como administrador) el siguiente despliegue informa
+una versión pendiente y la aplica, creando las tablas. No hay que borrar ni reaplicar nada a mano.
+
 Después, validar tablas/historial y una release compatible, comprobar referencias
 metadata/bytes y descargar muestras con credenciales de recovery restringidas.
 No cambiar automáticamente los buckets registrados en PostgreSQL ni reenrutar
@@ -325,7 +343,8 @@ bash -n infra/scripts/*.sh
 ```
 
 Los ensayos Docker crean sólo redes/contenedores/volúmenes de nombre aleatorio
-registrados por su fixture, PostgreSQL 18 y SeaweedFS reales, sin binds. Cubren
+registrados por su fixture, PostgreSQL 18 (`postgres:18-alpine`; el ensayo
+instala pgvector con `asegurar_pgvector`, como el deploy) y SeaweedFS reales, sin binds. Cubren
 restore de filas/bytes/metadata, rechazo de destino poblado, supervivencia al
 cliente/runner, rotación de credencial conservando objeto, fallo de dump,
 retención selectiva, seed atómico/ediciones/retry/autorización y exclusión entre

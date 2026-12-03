@@ -177,8 +177,51 @@ internal sealed class ValidadorDeOpcionesAsistente : IValidateOptions<OpcionesAs
                 + $"es {options.TemperaturaDeMuestrasDelPlan} y tiene que estar entre 0 y 2.");
         }
 
+        ValidarAyuda(options.Ayuda, fallas);
+
         return fallas.Count == 0
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail(fallas);
+    }
+
+    private static void ValidarAyuda(OpcionesDeAyuda? ayuda, List<string> fallas)
+    {
+        var seccion = $"{OpcionesAsistente.Seccion}:{OpcionesDeAyuda.Seccion}";
+
+        if (ayuda is null)
+        {
+            fallas.Add($"'{seccion}' no puede ser nula.");
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(ayuda.UrlDeEmbeddings)
+            && !(Uri.TryCreate(ayuda.UrlDeEmbeddings, UriKind.Absolute, out var url)
+                && (url.Scheme == Uri.UriSchemeHttp || url.Scheme == Uri.UriSchemeHttps)))
+        {
+            fallas.Add(
+                $"'{seccion}:{nameof(OpcionesDeAyuda.UrlDeEmbeddings)}' tiene que ser una URL http(s) "
+                + "absoluta, o estar vacía cuando no hay runtime de embeddings.");
+        }
+
+        if (string.IsNullOrWhiteSpace(ayuda.ModeloDeEmbeddings))
+        {
+            fallas.Add($"'{seccion}:{nameof(OpcionesDeAyuda.ModeloDeEmbeddings)}' no puede estar vacío.");
+        }
+
+        (string Nombre, int Valor)[] positivas =
+        [
+            (nameof(OpcionesDeAyuda.DimensionDeEmbeddings), ayuda.DimensionDeEmbeddings),
+            (nameof(OpcionesDeAyuda.TimeoutDeEmbeddingMs), ayuda.TimeoutDeEmbeddingMs),
+            (nameof(OpcionesDeAyuda.TamanoDeLoteDeIndexacion), ayuda.TamanoDeLoteDeIndexacion),
+            (nameof(OpcionesDeAyuda.TopeDeTokensDelDetalle), ayuda.TopeDeTokensDelDetalle),
+        ];
+
+        foreach (var (nombre, valor) in positivas)
+        {
+            if (valor <= 0)
+            {
+                fallas.Add($"'{seccion}:{nombre}' es {valor} y tiene que ser mayor que cero.");
+            }
+        }
     }
 }

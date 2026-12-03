@@ -150,6 +150,10 @@ public sealed class PrivilegiosLecturaTests(PostgresFixture postgres)
     [InlineData(true, "catalogo_de_modelos")]
     [InlineData(false, "auditoria_revision_de_calidad")]
     [InlineData(true, "auditoria_revision_de_calidad")]
+    [InlineData(false, "ayuda_indice")]
+    [InlineData(true, "ayuda_indice")]
+    [InlineData(false, "ayuda_fragmento")]
+    [InlineData(true, "ayuda_fragmento")]
     public async Task La_administracion_de_uso_es_inalcanzable_por_ninguno_de_los_dos_roles(
         bool conDatosPersonales, string tabla)
     {

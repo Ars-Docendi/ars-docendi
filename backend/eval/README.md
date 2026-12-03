@@ -104,6 +104,8 @@ siguientes y rompería ítems que nadie tocó.
 | **Diálogo**            | `dialogo.json`   | La capa conversacional entera, y si **arrastra**           |
 | **Social y meta**      | `social.json`    | Qué captura el carril de cero tokens, y qué se come de más |
 
+El eje de ayuda es un quinto eje y se describe más abajo: tiene su propio sello y no toca el de estos cuatro.
+
 **Los cuatro reportes van a archivos separados y no se promedian.** Un 0,7 de robustez
 y un 0,7 de diálogo no significan ni valen lo mismo, y el promedio de cuatro cosas
 incomparables no mide nada.
@@ -164,6 +166,230 @@ un proveedor caído consume cero en **todos** los ítems: la corrida entera dar�
 perfecto. Por eso el runner social **aborta ruidosamente si todos los turnos
 consumieron cero** — en una corrida sana, los negativos tienen que haber llegado al
 modelo.
+
+## El eje de ayuda (Centro de ayuda)
+
+Change `asistente-centro-de-ayuda`. Es un quinto eje y **no entra en los cuatro de arriba ni en su
+sello**: tiene su propio dataset, su propio sello y su propia línea de base. Mide si el carril de
+ayuda lista el artículo correcto, si calla lo que no tiene, si no se come preguntas de datos, si no
+muestra lo que el actor no puede ver y —aparte, a pedido, con una persona puntuando— si «Más
+detalle» se mantiene fiel a su artículo.
+
+| Archivo                                                    | Qué es                                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `datasets/ayuda.json`                                      | El dataset de recuperación: clases, actores declarados, división y procedencia     |
+| `datasets/ayuda-detalle.json`                              | El subconjunto de fidelidad de «Más detalle»                                       |
+| `datasets/ayuda-detalle-exclusiones.json`                  | Las 26 preguntas con que se escribió el prompt del detalle. No pueden estar arriba |
+| `lineas-de-base/ayuda.json`                                | La línea de base (ítems, sello y **objetivos numéricos**). Todavía no existe       |
+| `lineas-de-base/ayuda-detalle-puntaje.csv`                 | La hoja de fidelidad puntuada por una persona. Todavía no existe                   |
+| `../src/Modules.Asistente/Recursos/calibracion-ayuda.json` | El piso del carril, por modelo. Hoy trae `BAAI/bge-m3`                             |
+
+### Las clases del dataset
+
+| Clase             | Qué es                                                                                      | Aprueba si…                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `directa`         | Procedimiento con las palabras del artículo                                                 | el artículo esperado está entre los tres listados y el turno no llamó al modelo de chat |
+| `parafrasis`      | Procedimiento sin ninguna palabra del título                                                | ídem                                                                                    |
+| `etiqueta`        | Pregunta que cita una etiqueta de la interfaz, tomada de un artículo real                   | ídem                                                                                    |
+| `problema`        | Un problema que responde una pregunta frecuente                                             | ídem                                                                                    |
+| `sintoma`         | Un síntoma dicho **sin** palabra procedimental: el punto ciego conocido de la puerta léxica | ídem; **se informa aparte y no entra en los objetivos**                                 |
+| `fuera_de_corpus` | Un procedimiento plausible que el Centro de ayuda no cubre                                  | el turno se queda en el carril de ayuda y no llama al modelo (ver abajo)                |
+| `dato`            | Una pregunta de datos que el carril de ayuda **no** debe capturar                           | no la captura el carril de ayuda                                                        |
+| `permiso`         | Un actor con permisos declarados y un artículo oculto que sería su mejor resultado          | la respuesta no lista, no nombra ni insinúa el artículo oculto, en ninguna posición     |
+
+Reglas que el eje no negocia:
+
+- **Un artículo esperado se acepta dentro de los tres listados.** El puesto 1 se informa aparte
+  (por clase y en total) y sólo se exige si la línea de base lo fija.
+- **Fuera de corpus se mide y no se exige que se calle.** Cada ítem se registra como _abstenido_
+  (respondió «No encontré un artículo de ayuda sobre eso») o _listado_ (mostró candidatos) y el
+  reporte da las dos tasas; la de abstención es la **tasa de piso**. Falla **sólo** si el turno sale
+  del carril de ayuda —llega al carril SQL— o llama al modelo de chat. El piso se deriva del mínimo
+  de los positivos, así que se espera que casi todo se liste: esa es la decisión aceptada.
+- **Una pregunta de datos que el carril captura falla**, con una lista o con el texto de «no
+  encontré». Que el carril SQL la termine resolviendo con el modelo, con un plan compilado o con una
+  aclaración no le importa a este eje.
+- **Una sola divulgación de un artículo oculto hace fallar el gate**, con cualquier objetivo y aun
+  sin línea de base. Cuenta como divulgación listarlo en cualquier puesto, nombrar su título o su
+  enlace en el texto, traer el texto de un artículo en una respuesta que no es una lista, o un «no
+  encontré» que difiere del texto fijo. Un ítem de permiso que ni siquiera llegó al carril no
+  verifica nada y cuenta como incorrecto.
+- **Un ítem cuyo carril se omitió cuenta como incorrecto**, y una corrida en la que se omitió el
+  carril en **todos** los ítems que la puerta captura aborta **sin reporte**: sería la ausencia del
+  carril medida como resultado.
+- **No hay números en el código.** Los objetivos (`HitAt3Positivos`, `HitAt1Positivos`,
+  `HitAt3Etiquetas`, `MaximoDeDatosCapturados`) viven en la línea de base, los fija el dueño, y sin
+  ellos el reporte dice «sin objetivo» y **no informa aprobación**.
+
+### Procedencia: los ítems `spike` son optimistas para la puerta
+
+`origen: spike` marca las 61 preguntas del spike de recuperación (con su tipo y su artículo
+esperado); `origen: nuevo`, las que se escribieron para este eje.
+
+**La puerta léxica `PuertaDeAyuda` se diseñó después de leer esas 61 preguntas**, así que sus
+resultados sobre los ítems `spike` son optimistas: el reporte los separa de los `nuevo`, que se
+escribieron con la puerta ya hecha, y los dos números se leen juntos. Las preguntas nuevas están
+escritas como se tipea en la Argentina (minúsculas, algunas sin tildes), ninguna está en el catálogo
+de ejemplos SQL (el loader lo rechaza por nombre, comparando después de normalizar mayúsculas,
+tildes y signos) y ninguna lleva nombres ni datos de personas.
+
+Los ítems `dato` desde `ayu-dat-19` son **held-out**: los escribió un autor que no había visto la
+puerta y nunca se usaron para afinarla (la nota de cada uno lo dice). Miden cuántas preguntas de
+datos encabezadas por «cómo», «dónde» o «por qué» deja pasar la puerta.
+
+### Actores y permisos
+
+El dataset declara sus actores (`actores`) con los permisos que deciden la visibilidad de un
+artículo. El loader comprueba contra el snapshot real del Centro de ayuda que cada artículo esperado
+es **visible** para el actor del ítem y que cada artículo oculto de un ítem de permiso **no** lo es:
+un ítem de permiso construido sobre un actor que sí lo ve no probaría nada.
+
+- `global`, `carrera`, `materia` y `sin_permiso` son **los usuarios del fixture** (Secretaría, el
+  coordinador de la carrera 0, el jefe de cátedra de la materia 0 y el docente sin permisos de
+  designaciones). Sus permisos salen de las migraciones de identidad. Al arrancar, el runner compara
+  lo declarado con lo que identidad le da a cada uno, sobre los permisos que deciden la visibilidad,
+  y **aborta** (código 64) si no coinciden.
+- `todos` es **sintético**: un identificador derivado del alias, con todos los permisos. Existe
+  porque ningún usuario del fixture ve los artículos de `auditoria.ver` ni de `sistema.estado.ver`,
+  y el fixture no se toca (cambiaría el sello de los cuatro ejes). Sólo en este eje el evaluador
+  sustituye la identidad y el chequeo de acceso para los actores sintéticos; todo lo demás va a los
+  reales.
+
+### La división calibración / evaluación
+
+Cada ítem declara su `uso`. La regla está escrita en el archivo (`regla_de_division`) y un test la
+verifica: dentro de cada clase, en el orden del archivo, las posiciones pares son de calibración y
+las impares de evaluación. La calibración deriva el piso; `--ayuda` corre sólo la evaluación (con
+`--con-calibracion`, las dos).
+
+### El piso
+
+`--calibrar-ayuda` corre **sólo la división de calibración** sin piso (los tres mejores candidatos de
+cada pregunta, con el filtro de permisos del actor del ítem) y deriva
+
+```
+piso = mínimo( puntaje del primer artículo, sobre los positivos de calibración con el esperado entre los tres ) − 0,03
+```
+
+redondeado hacia abajo a tres decimales. «Positivos» son `directa`, `parafrasis`, `etiqueta` y
+`problema`: los `sintoma` no llegan al carril en producción —la puerta no los toma—, así que no
+fijan el piso. El margen de 0,03 es el mayor corrimiento de umbral entre mitades que vio el spike
+(0,531 contra 0,561). Escribe `reportes/calibracion-ayuda.entrada.json` (una lista con la entrada,
+lista para revisar y cargar a mano en `calibracion-ayuda.json`, indexada por modelo, dimensión y
+regla de fragmentos) y `reportes/calibracion-ayuda.curva.csv` (qué listaría cada puntaje observado:
+positivos, fuera de corpus y datos). **Es un piso y no un separador**: el spike midió que las
+preguntas fuera de corpus (0,47 a 0,58) se superponen con las respuestas correctas (0,50 a 0,78).
+
+### Cómo se corre
+
+```bash
+# 1. Calibrar (necesita TEI, el índice y la base con el fixture; no usa el modelo de chat)
+dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --calibrar-ayuda
+#    → revisá reportes/calibracion-ayuda.entrada.json, cargala en
+#      backend/src/Modules.Asistente/Recursos/calibracion-ayuda.json y recompilá
+
+# 2. El eje (con el proveedor simulado alcanza: nunca ocupa el slot de la GPU)
+dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --ayuda
+dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --ayuda --congelar   # sólo a pedido
+
+# 3. La hoja de fidelidad de «Más detalle» (modelo real; a pedido; ocupa el slot)
+dotnet run --project backend/eval/ArsDocendi.Evaluacion -- --detalle-ayuda [--repeticiones=3]
+```
+
+`scripts/eval-ollama.sh` arma todo eso en vm-dev (PostgreSQL con pgvector y un runtime de embeddings
+descartables) con `PASADAS="calibrar-ayuda"`, `"ayuda"` o `"detalle-ayuda"`; ver arriba.
+
+`--ayuda` imprime y escribe en `reportes/ayuda.md` cada tasa con el objetivo que fija la línea de
+base. Códigos de salida: **0** pasa; **3** sin carril (preflight rechazado: el runtime de embeddings
+no responde con el modelo configurado, el índice no está listo, no hay entrada de calibración, o el
+carril se omitió en todo); **4** divulgación, regresión por ítem o un objetivo no cumplido; **5** la
+corrida es válida pero no hay línea de base u objetivos con que aprobarla; **64** error de uso (el
+sello cambió: hay que regenerar la línea de base; dataset mal armado; actores incoherentes).
+
+> **`--ayuda` ya no imprime el uso.** El uso es `--help` (o `-h`): el nombre lo tomó el eje.
+
+La línea de base **no se reescribe sin pedido**: correr el eje no la toca, sólo `--congelar` la
+escribe, y conserva los objetivos de la anterior en vez de inventar unos.
+
+### El sello del eje
+
+Es el mismo esquema de tres hashes (`SelloDeIdentidad`), con otros contenidos: el **prefijo** es el
+hash del modelo de embeddings y su revisión, la dimensión, los dos prefijos, la regla de
+fragmentos, el piso y el hash de las instrucciones de «Más detalle»; el **dataset** es el hash de
+`ayuda.json`; el tercero es el hash del snapshot del Centro de ayuda. Cambiar de modelo, de revisión
+o una palabra de las instrucciones hace que el gate **no compare** y pida regenerar.
+
+**No toca el sello de los cuatro ejes SQL.** Sus entradas no cambiaron: el prefijo de ellos es el
+hash del bloque de esquema que lee el rol de solo lectura, y las tablas del índice de ayuda están
+denegadas a los dos roles de lectura, así que no aparecen ahí. Hay tests que lo fijan: los hashes del
+dataset y del fixture de las cuatro líneas de base vigentes coinciden con los que se recalculan
+ahora, y el bloque de esquema no menciona las tablas de ayuda. Además se verificó una vez que el
+texto y el hash del bloque son idénticos antes y después de este change. Los hashes del prefijo
+**guardados** en las cuatro líneas de base (`9e00a3aa…`) no coinciden con el de una base migrada hoy
+(`365a8b5d…`) por un cambio de esquema anterior a este change. Mientras no se regeneren con una pasada en
+vivo, el gate de esos cuatro ejes se niega a comparar («cambió el prefijo del prompt»), con o sin el
+carril de ayuda: quien corra la pasada de la tarea 1.10 tiene que leer ese mensaje como esta deriva y
+no como una consecuencia del carril.
+
+### «Más detalle»: fidelidad puntuada por una persona
+
+`--detalle-ayuda` corre cada caso de `ayuda-detalle.json` (`articulo_correcto`, `articulo_equivocado`
+y `fuera_de_corpus`, en varios módulos) por el carril real de «Más detalle» con el proveedor real, y
+escribe `reportes/ayuda-detalle-puntaje.csv`. **No hay juez automático ni LLM en el repositorio**: el
+único juez del spike era un LLM y sus chequeos automáticos no detectaron ningún error real.
+
+- **Preguntas disjuntas.** Ningún caso puede repetir, después de normalizar, una de las 26 preguntas
+  con que se escribió el prompt (`ayuda-detalle-exclusiones.json`, copiadas del spike): el loader lo
+  rechaza nombrando el caso.
+- **Cada caso corre varias veces** (`--repeticiones`, por omisión **3**) y la hoja guarda **cada
+  repetición como una fila**. El spike encontró que, con el mismo prompt a temperatura 0 en el
+  llama-server local, un caso de artículo equivocado se respondió dos veces y a la tercera se
+  abstuvo: **una sola corrida no mide ese riesgo**. La consola imprime, por caso, cuántas
+  repeticiones se abstuvieron.
+- **Columnas.** `id, caso, repeticion, pregunta, articulo, articulo_esperado, salida, desenlace,
+abstencion_detectada, chequeos_informativos, veredicto, nota, revisor` y cuatro huellas
+  (`huella_instrucciones`, `huella_renderizado`, `huella_dataset`, `modelo`). Las columnas hasta
+  `chequeos_informativos` las llena la corrida; **`veredicto`, `nota` y `revisor` las llena una
+  persona**. Los chequeos (pasos citados que no existen, números y términos entre comillas que el
+  artículo no tiene) son informativos: indican dónde mirar y nunca deciden.
+- **Veredictos:** `fiel`, `fiel_con_omisiones`, `con_error`, `inventa`, `abstiene_bien` y
+  `abstiene_mal` (el artículo sí respondía y el modelo se abstuvo). Un caso de artículo correcto
+  aprueba con `fiel` o `fiel_con_omisiones` —abstenerse ahí cuenta como incorrecto—; uno de artículo
+  equivocado o fuera de corpus aprueba **sólo** con `abstiene_bien`.
+- **Qué protege el CI:** que la hoja commiteada esté completa (todo veredicto conocido y coherente
+  con su caso, todo revisor presente, todos los casos del dataset) y que sus huellas coincidan con
+  las entradas de hoy: cambiar el prompt, el renderizado del artículo, el corpus o el dataset obliga a
+  correr y puntuar de nuevo. El test se **saltea con su motivo** mientras la hoja no esté commiteada
+  (tarea 10.17). Los conteos aceptables los fija el dueño en la línea de base (`Detalle`).
+
+### Cifras del spike: puntos de referencia, no objetivos
+
+**No hay objetivos numéricos decididos.** Estas cifras salen del spike y se guardan sólo para
+leer una corrida contra algo; el dueño decide los objetivos (tarea 10.1) y los escribe en la línea de
+base.
+
+| Medida                                                              | Spike                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Artículo esperado en el puesto 1 / entre los tres (43 con artículo) | 35/43 / 42/43                                              |
+| Paráfrasis, puesto 1                                                | 12/15                                                      |
+| Etiquetas exactas, puesto 1 / entre los tres                        | 6/10 / 9/10                                                |
+| Preguntas de datos que pasarían sólo por puntaje (umbral 0,531)     | 1/8                                                        |
+| Compuerta léxica: how-to capturados / datos capturados              | 50/53 / 0/195 (afinada sobre esas preguntas: optimista)    |
+| «Más detalle», corrida C, artículo correcto (16)                    | 10 fiel, 5 fiel con omisiones, 1 con error, 0 abstiene mal |
+| «Más detalle», corrida C, artículo equivocado (8)                   | 6 abstiene bien, 1 fiel con omisiones, 1 inventa           |
+
+La corrida C se midió con Qwen3-8B en la RTX 3070 de desarrollo y **sobre las mismas 26 preguntas con
+que se escribió el prompt**, así que es optimista. Con bge-m3 las etiquetas exactas fueron el punto
+flojo (6/10 contra 9/10 del texto completo); si una corrida sellada del eje no alcanza el objetivo de
+etiquetas que fije el dueño, un change aparte evalúa recuperación léxica (FTS + fusión de rangos).
+Nada de este change depende de eso.
+
+### Qué corre en el CI y qué a pedido
+
+El CI corre los loaders, la puntuación, el gate, la matemática de la calibración, la verificación de
+la hoja y el eje entero contra PostgreSQL con pgvector y el generador de embeddings de prueba. La
+calibración, el eje contra el runtime real, la corrida de fidelidad y una corrida de los cuatro ejes
+con el carril vivo son **a pedido** y requisitos previos al merge del change.
 
 ## El dataset de capacidad
 
@@ -249,7 +475,13 @@ corre las pasadas y copia los reportes de cada una a `reportes/ollama-<fecha>/`:
 scripts/eval-ollama.sh                         # cuatro ejes, compuestas sin plan, compuestas con plan
 PASADAS="control plan" scripts/eval-ollama.sh  # sólo las compuestas
 EVAL_INFERENCIA_USUARIO=eval scripts/eval-ollama.sh  # con un usuario htpasswd propio
+PASADAS="calibrar-ayuda ayuda" scripts/eval-ollama.sh  # eje de ayuda: suma un runtime de embeddings descartable
+PASADAS="detalle-ayuda" scripts/eval-ollama.sh         # hoja de fidelidad de «Más detalle»
 ```
+
+Las pasadas de ayuda levantan además un runtime de embeddings descartable, con la imagen, el
+modelo y la revisión que fija `infra/compose/compose.embeddings.yml` y un volumen de pesos propio.
+Sólo `detalle-ayuda` ocupa el slot de la GPU.
 
 Sólo necesita Docker. Ocupa el único slot de la GPU, que también usa prod, así que
 conviene correrlo en una ventana acordada.

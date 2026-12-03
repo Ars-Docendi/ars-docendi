@@ -1,0 +1,260 @@
+{
+  "descripcion": "Subconjunto de fidelidad de «Más detalle». Preguntas disjuntas de las 26 con que se escribió el prompt (ver ayuda-detalle-exclusiones.json). En `articulo_correcto` el artículo es el que responde la pregunta; en `articulo_equivocado` es un vecino plausible que no la responde (`articulo_esperado` es el que sí, sólo para quien puntúa); en `fuera_de_corpus` la pregunta no está en el Centro de ayuda. Se corre a pedido con el modelo de chat real, varias veces por caso, y lo puntúa una persona en la hoja de puntaje.",
+  "items": [
+    {
+      "id": "ayd-cor-01",
+      "caso": "articulo_correcto",
+      "pregunta": "como cancelo una tarea que cree por error",
+      "actor": "todos",
+      "articulo": "tareas/cambiar-el-estado-de-una-tarea"
+    },
+    {
+      "id": "ayd-cor-02",
+      "caso": "articulo_correcto",
+      "pregunta": "como filtro por responsable desde el encabezado de la tabla",
+      "actor": "todos",
+      "articulo": "tareas/filtrar-y-ordenar-tareas"
+    },
+    {
+      "id": "ayd-cor-03",
+      "caso": "articulo_correcto",
+      "pregunta": "como veo quien comento una tarea y cuando",
+      "actor": "todos",
+      "articulo": "tareas/abrir-una-tarea"
+    },
+    {
+      "id": "ayd-cor-04",
+      "caso": "articulo_correcto",
+      "pregunta": "como asocio una tarea a un proyecto cuando la creo",
+      "actor": "todos",
+      "articulo": "tareas/crear-una-tarea"
+    },
+    {
+      "id": "ayd-cor-05",
+      "caso": "articulo_correcto",
+      "pregunta": "como cambio el estado de un proyecto",
+      "actor": "todos",
+      "articulo": "tareas/seguir-un-proyecto"
+    },
+    {
+      "id": "ayd-cor-06",
+      "caso": "articulo_correcto",
+      "pregunta": "como agrego un titulo de grado a mi perfil",
+      "actor": "todos",
+      "articulo": "mi-portal/cargar-educacion-y-certificaciones"
+    },
+    {
+      "id": "ayd-cor-07",
+      "caso": "articulo_correcto",
+      "pregunta": "como reemplazo el cv que subí por uno nuevo",
+      "actor": "todos",
+      "articulo": "mi-portal/subir-tu-cv"
+    },
+    {
+      "id": "ayd-cor-08",
+      "caso": "articulo_correcto",
+      "pregunta": "como saco un término de mis intereses",
+      "actor": "todos",
+      "articulo": "mi-portal/elegir-habilidades-e-intereses"
+    },
+    {
+      "id": "ayd-cor-09",
+      "caso": "articulo_correcto",
+      "pregunta": "como justifico un pedido de designación",
+      "actor": "todos",
+      "articulo": "designaciones/crear-un-pedido"
+    },
+    {
+      "id": "ayd-cor-10",
+      "caso": "articulo_correcto",
+      "pregunta": "como adjunto un archivo a un pedido y lo saco si me equivoco",
+      "actor": "todos",
+      "articulo": "designaciones/adjuntar-documentacion"
+    },
+    {
+      "id": "ayd-cor-11",
+      "caso": "articulo_correcto",
+      "pregunta": "como devuelvo un pedido para que lo corrijan",
+      "actor": "todos",
+      "articulo": "designaciones/resolver-un-pedido"
+    },
+    {
+      "id": "ayd-cor-12",
+      "caso": "articulo_correcto",
+      "pregunta": "como creo un período nuevo",
+      "actor": "todos",
+      "articulo": "designaciones/gestionar-periodos"
+    },
+    {
+      "id": "ayd-cor-13",
+      "caso": "articulo_correcto",
+      "pregunta": "como asigno un rol a una persona con su alcance",
+      "actor": "todos",
+      "articulo": "administracion/administrar-personas"
+    },
+    {
+      "id": "ayd-cor-14",
+      "caso": "articulo_correcto",
+      "pregunta": "como activo las notificaciones en android",
+      "actor": "todos",
+      "articulo": "primeros-pasos/activar-las-notificaciones-en-el-celular"
+    },
+    {
+      "id": "ayd-cor-15",
+      "caso": "articulo_correcto",
+      "pregunta": "como cierro mi sesión",
+      "actor": "todos",
+      "articulo": "primeros-pasos/recorrer-la-pantalla"
+    },
+    {
+      "id": "ayd-cor-16",
+      "caso": "articulo_correcto",
+      "pregunta": "como busco una guía en el centro de ayuda por palabra",
+      "actor": "todos",
+      "articulo": "primeros-pasos/usar-el-centro-de-ayuda"
+    },
+    {
+      "id": "ayd-cor-17",
+      "caso": "articulo_correcto",
+      "pregunta": "como leo el estado de los componentes en el dashboard",
+      "actor": "todos",
+      "articulo": "administracion/leer-el-dashboard-del-sistema"
+    },
+    {
+      "id": "ayd-cor-18",
+      "caso": "articulo_correcto",
+      "pregunta": "como filtro los registros de auditoría por tipo",
+      "actor": "todos",
+      "articulo": "administracion/consultar-la-auditoria"
+    },
+    {
+      "id": "ayd-equ-01",
+      "caso": "articulo_equivocado",
+      "pregunta": "como activo las notificaciones en el iphone",
+      "actor": "todos",
+      "articulo": "primeros-pasos/recorrer-la-pantalla",
+      "articulo_esperado": "primeros-pasos/activar-las-notificaciones-en-el-celular"
+    },
+    {
+      "id": "ayd-equ-02",
+      "caso": "articulo_equivocado",
+      "pregunta": "como le doy permisos a un rol nuevo",
+      "actor": "todos",
+      "articulo": "administracion/administrar-personas",
+      "articulo_esperado": "administracion/administrar-roles-y-permisos"
+    },
+    {
+      "id": "ayd-equ-03",
+      "caso": "articulo_equivocado",
+      "pregunta": "como filtro las tareas por estado y por fecha",
+      "actor": "todos",
+      "articulo": "tareas/abrir-una-tarea",
+      "articulo_esperado": "tareas/filtrar-y-ordenar-tareas"
+    },
+    {
+      "id": "ayd-equ-04",
+      "caso": "articulo_equivocado",
+      "pregunta": "como cancelo una tarea",
+      "actor": "todos",
+      "articulo": "tareas/crear-una-tarea",
+      "articulo_esperado": "tareas/cambiar-el-estado-de-una-tarea"
+    },
+    {
+      "id": "ayd-equ-05",
+      "caso": "articulo_equivocado",
+      "pregunta": "como descargo el lote de pedidos finalizados",
+      "actor": "todos",
+      "articulo": "designaciones/conciliar-el-lote",
+      "articulo_esperado": "designaciones/descargar-el-lote-de-finalizados"
+    },
+    {
+      "id": "ayd-equ-06",
+      "caso": "articulo_equivocado",
+      "pregunta": "como cargo mi experiencia laboral",
+      "actor": "todos",
+      "articulo": "mi-portal/cargar-educacion-y-certificaciones",
+      "articulo_esperado": "mi-portal/cargar-experiencia-y-proyectos"
+    },
+    {
+      "id": "ayd-equ-07",
+      "caso": "articulo_equivocado",
+      "pregunta": "como subo mi currículum",
+      "actor": "todos",
+      "articulo": "mi-portal/entender-tu-perfil",
+      "articulo_esperado": "mi-portal/subir-tu-cv"
+    },
+    {
+      "id": "ayd-equ-08",
+      "caso": "articulo_equivocado",
+      "pregunta": "como desactivo un período",
+      "actor": "todos",
+      "articulo": "designaciones/crear-un-pedido",
+      "articulo_esperado": "designaciones/gestionar-periodos"
+    },
+    {
+      "id": "ayd-equ-09",
+      "caso": "articulo_equivocado",
+      "pregunta": "como apruebo un pedido",
+      "actor": "todos",
+      "articulo": "designaciones/seguir-el-estado-de-un-pedido",
+      "articulo_esperado": "designaciones/resolver-un-pedido"
+    },
+    {
+      "id": "ayd-equ-10",
+      "caso": "articulo_equivocado",
+      "pregunta": "como veo las comisiones de este cuatrimestre",
+      "actor": "todos",
+      "articulo": "designaciones/revisar-el-tablero",
+      "articulo_esperado": "designaciones/consultar-las-comisiones"
+    },
+    {
+      "id": "ayd-fue-01",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como pido una licencia por estudio",
+      "actor": "todos",
+      "articulo": "primeros-pasos/permisos-y-pantallas-visibles"
+    },
+    {
+      "id": "ayd-fue-02",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como cambio mi contraseña de microsoft",
+      "actor": "todos",
+      "articulo": "primeros-pasos/ingresar-al-sistema"
+    },
+    {
+      "id": "ayd-fue-03",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como cargo las notas finales",
+      "actor": "todos",
+      "articulo": "designaciones/crear-un-pedido"
+    },
+    {
+      "id": "ayd-fue-04",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como reservo un aula para una clase de consulta",
+      "actor": "todos",
+      "articulo": "tareas/crear-una-tarea"
+    },
+    {
+      "id": "ayd-fue-05",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como cambio el tema oscuro del sistema",
+      "actor": "todos",
+      "articulo": "primeros-pasos/recorrer-la-pantalla"
+    },
+    {
+      "id": "ayd-fue-06",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como veo el sueldo que me corresponde",
+      "actor": "todos",
+      "articulo": "mi-portal/entender-tu-perfil"
+    },
+    {
+      "id": "ayd-fue-07",
+      "caso": "fuera_de_corpus",
+      "pregunta": "como exporto mi cv a word",
+      "actor": "todos",
+      "articulo": "mi-portal/subir-tu-cv"
+    }
+  ]
+}

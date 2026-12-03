@@ -42,6 +42,7 @@ function ejecutar(ambiente, opciones = {}) {
     `#!/bin/bash
 set -eu
 printf 'docker %s\\n' "$*" >> "$TEST_LOG"
+[[ "$FAIL_STEP" != embeddings || "$*" != *"-p embeddings"* ]] || exit 42
 args=("$@")
 for ((i = 0; i < \${#args[@]}; i++)); do
   [[ "\${args[i]}" != --env-file ]] || cp -- "\${args[i + 1]}" "$TEST_ENV"
@@ -90,6 +91,9 @@ fi
       ASISTENTE_RO_PII_PASSWORD: "synthetic",
       ...(opciones.proveedor ? { ASISTENTE_PROVEEDOR: opciones.proveedor } : {}),
       ...(opciones.clave ? { ASISTENTE_CLAVE: opciones.clave } : {}),
+      ...(opciones.urlEmbeddings !== undefined
+        ? { ASISTENTE_URL_EMBEDDINGS: opciones.urlEmbeddings }
+        : {}),
       ...(opciones.inferencia
         ? {
             INFERENCIA_URL: "https://ia.example.net",
@@ -140,6 +144,19 @@ for (const ambiente of ["prod", "presentacion", "staging", "pr-123"]) {
     if (ambiente === "prod" || ambiente === "presentacion") assert.doesNotMatch(r.log, /seed.sh/);
   });
 }
+test("el deploy inicia el runtime de embeddings sin recrearlo, salvo en PR o con el carril apagado", () => {
+  const arranque =
+    /docker compose -p embeddings -f \S+compose\.embeddings\.yml up -d --no-recreate/;
+  assert.match(ejecutar("staging").log, arranque);
+  assert.match(ejecutar("prod").log, arranque);
+  assert.doesNotMatch(ejecutar("pr-123").log, /-p embeddings/);
+  assert.doesNotMatch(ejecutar("staging", { urlEmbeddings: "" }).log, /-p embeddings/);
+});
+test("un runtime de embeddings que no arranca no aborta el deploy", () => {
+  const r = ejecutar("staging", { fail: "embeddings" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.log.includes("smoke.sh"));
+});
 test("PR cerrado bajo lock no provisiona ni publica", () => {
   const r = ejecutar("pr-123", { prState: "closed" });
   assert.notEqual(r.status, 0);
@@ -194,7 +211,7 @@ test("proveedor local con clave suma el perfil del modelo propio a todo compose"
   const r = ejecutar("staging", { proveedor: "local", clave: "synthetic" });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.env, /^ASISTENTE_PROVEEDOR=local$/m);
-  const llamadas = r.log.split("\n").filter((l) => l.startsWith("docker compose"));
+  const llamadas = r.log.split("\n").filter((l) => l.startsWith("docker compose -p staging"));
   assert.ok(llamadas.length > 0);
   assert.ok(llamadas.every((l) => l.includes("compose.asistente-local.yml")));
 });
@@ -202,7 +219,7 @@ test("proveedor ollama con servicio de inferencia suma su perfil sin pedir clave
   const r = ejecutar("staging", { proveedor: "ollama", inferencia: true });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.env, /^ASISTENTE_PROVEEDOR=ollama$/m);
-  const llamadas = r.log.split("\n").filter((l) => l.startsWith("docker compose"));
+  const llamadas = r.log.split("\n").filter((l) => l.startsWith("docker compose -p staging"));
   assert.ok(llamadas.length > 0);
   assert.ok(llamadas.every((l) => l.includes("compose.asistente-ollama.yml")));
   assert.ok(llamadas.every((l) => !l.includes("compose.asistente-local.yml")));

@@ -8,11 +8,16 @@ import { UMBRAL_DE_APARICION_MS } from "./IndicadorDeProceso";
 import { sendIcon } from "../../../app/shell/icons";
 import { useVisibleTrasUmbral } from "../hooks/useVisibleTrasUmbral";
 import { modoDebugAsistente } from "../utils/modoDebug";
-import type { MencionEnPregunta, TurnoDeLaConversacion } from "../types";
+import type { AccionDeAyuda, MencionEnPregunta, TurnoDeLaConversacion } from "../types";
 
 interface MensajeProps {
   turno: TurnoDeLaConversacion;
   onElegir: (pregunta: string) => void;
+  /**
+   * The «Ninguno me sirve» / «Más detalle» button of a help list. Absent when the list is no longer
+   * the thread's list, so the buttons are not drawn.
+   */
+  onAyuda?: (accion: AccionDeAyuda, etiqueta: string) => void;
   onReintentar: (id: string) => void;
   /** «Volver a consultar» sobre un turno histórico (asistente-historial-conversaciones). */
   onReejecutar?: (id: string) => void;
@@ -45,6 +50,7 @@ interface MensajeProps {
 export function Mensaje({
   turno,
   onElegir,
+  onAyuda,
   onReintentar,
   onReejecutar,
   onEditarYReenviar,
@@ -104,7 +110,8 @@ export function Mensaje({
 
   // «Editar y reenviar» sólo en la última pregunta, nunca en vuelo ni
   // bloqueada — el mismo criterio que el composer.
-  const puedeEditar = esUltimo && Boolean(onEditarYReenviar) && !enVuelo && !bloqueado;
+  const puedeEditar =
+    esUltimo && Boolean(onEditarYReenviar) && !enVuelo && !bloqueado && !turno.ayuda;
 
   // «Repetir consulta» es «Editar y reenviar» sin editar (D5): la misma condición, más que el turno
   // haya terminado con una respuesta.
@@ -239,6 +246,8 @@ export function Mensaje({
           respuesta={respuesta}
           pregunta={turno.pregunta}
           onElegir={onElegir}
+          onAyuda={onAyuda}
+          bloqueado={bloqueado}
           enVuelo={enVuelo}
           debug={debug}
           editando={editando}
