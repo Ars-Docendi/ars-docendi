@@ -283,6 +283,14 @@ dimensiones). Corre en su propio contenedor, **una instancia por host**, definid
 Inference `cpu-1.10` fijada por digest, con la revisión del modelo fijada en el comando
 (el runtime no la informa).
 
+**Lo inicia el deploy.** `spin-up.sh` llama a `asegurar_embeddings` (`scripts/_comun.sh`)
+después de las migraciones y antes de levantar el ambiente: ejecuta el `up -d --no-recreate`
+de abajo, así que un contenedor que ya corre no se toca. No lo inician los ambientes de PR
+(usan el del host si existe) ni un ambiente con `ASISTENTE_URL_EMBEDDINGS` vacía o apuntando
+a otro runtime. Si el arranque falla, el deploy sigue con una advertencia: el carril de ayuda
+queda omitido y el indexador del backend reintenta solo hasta que el runtime responda. El
+comando manual queda para verificar o para aplicar un cambio planificado:
+
 ```bash
 docker compose -p embeddings -f infra/compose/compose.embeddings.yml up -d
 docker inspect -f '{{.State.Health.Status}}' arsdocendi-embeddings   # -> healthy
@@ -303,13 +311,16 @@ docker port arsdocendi-embeddings                                    # -> (vací
   entrega con `Asistente__Ayuda__UrlDeEmbeddings` (override: `ASISTENTE_URL_EMBEDDINGS`;
   definida y vacía significa runtime ausente, y el carril de ayuda se omite).
 - **Primer arranque**: descarga los pesos (unos 2,2 GB) al volumen `arsdocendi-embeddings-hf`;
-  tarda unos 3 minutos y el healthcheck espera hasta 5. Los siguientes arrancan en segundos.
+  tarda unos 2 a 3 minutos (126 s medidos en la PC de desarrollo) y el healthcheck espera hasta 5. Los siguientes arrancan en segundos.
   El host necesita salida a `huggingface.co` sólo en ese primer arranque.
 - **Verificación**: `GET /health` responde 200 al estar listo y `GET /info` informa
   `model_id: BAAI/bge-m3`. La memoria residente se mira con `docker stats --no-stream
 arsdocendi-embeddings`.
 - **Cambiar modelo o revisión** obliga a reindexar la ayuda; no se hace sobre un host en uso
-  sin ese plan. Detenerlo es seguro: el carril de ayuda se omite mientras no responda.
+  sin ese plan. Por eso el deploy usa `--no-recreate`: un cambio en el compose no reemplaza
+  el contenedor en marcha; se aplica a mano con `up -d`. Detenerlo es seguro (el carril de
+  ayuda se omite mientras no responda), pero el próximo deploy de staging o prod lo vuelve a
+  iniciar; para dejarlo apagado, definir `ASISTENTE_URL_EMBEDDINGS` vacía en ese ambiente.
 
 ## 3. Traefik (reverse proxy interno)
 

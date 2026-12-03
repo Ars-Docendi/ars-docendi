@@ -1,7 +1,9 @@
 # Embeddings runtime for the help index (design D2): one instance per host, in its own Compose
 # project, on the `arsdocendi-datos` network, as `http://arsdocendi-embeddings:80`. No published port.
 #
-#   docker compose -p embeddings -f infra/compose/compose.embeddings.yml up -d
+# The deploy starts it (asegurar_embeddings in scripts/_comun.sh, called by spin-up.sh) with:
+#
+#   docker compose -p embeddings -f infra/compose/compose.embeddings.yml up -d --no-recreate
 #
 # CPU only, on purpose: the model must never load in the shared Ollama or on the GPU (no `gpus`,
 # `devices` or `runtime`; CUDA_VISIBLE_DEVICES empty, see infra/tests/embeddings.test.mjs).

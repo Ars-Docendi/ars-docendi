@@ -449,7 +449,7 @@ Before merge (the D12 prerequisites):
 1. Dev, CI and tests already use pgvector in the PR (local build of `infra/postgres`, and the install step in the infra tests).
 2. **Non-production host (Proxmox):** deploy staging; `asegurar_pgvector` installs the extension with no restart. Verify `pg_available_extensions` lists `vector` 0.8.7, the container stayed `healthy`, there is still no published port, and staging and previews still serve.
 3. **Production host (Debian):** the deploy does the same; no image swap and no maintenance window for it.
-4. Start `arsdocendi-embeddings` on each host; verify health, the model id, resident memory and query latency.
+4. `arsdocendi-embeddings` is started by the first staging or prod deploy of each host (owner decision 2026-12-03: `spin-up.sh` runs `up -d --no-recreate`, never fatal, never from a PR environment); verify health, the model id, resident memory and query latency.
 5. Run calibration, the help axis, the faithfulness subset (human-scored) and the four existing axes; commit the results into the PR.
 
 Merge and deploy through the existing workflows (non-production first, then production). Each deploy runs `provision-db.sh` (pgvector install if missing, then the extension as admin), then `MigradorAsistente` (013), then the indexer in the background. Check the indexer's "ready" log line per environment, then run the post-deploy cache measurement.

@@ -29,6 +29,8 @@
 #   Con ASISTENTE_PROVEEDOR=ollama no hace falta ASISTENTE_CLAVE: usa el servicio
 #   de inferencia compartido (INFERENCIA_URL, INFERENCIA_USUARIO,
 #   INFERENCIA_CONTRASENA) y sin ellos se degrada a "simulado".
+#   ASISTENTE_URL_EMBEDDINGS          runtime de embeddings del índice de ayuda; sin definir usa el
+#                                     del host y el deploy lo inicia; vacía apaga el carril de ayuda
 #   ASPNETCORE_ENVIRONMENT            default Production
 #   DEVELOPMENT_AUTHENTICATION_ENABLED default false
 #   BACKUP_VOLUME_PREFIX              default arsdocendi-backups
@@ -258,6 +260,9 @@ if [[ "$ambiente" != prod && "$ambiente" != presentacion ]]; then
     consultar_base "DELETE FROM public.seed_metadata WHERE clave = 'sellado_inicial'" >/dev/null
   fi
 fi
+# Embeddings runtime of the help index, only once the release passed preview, backup and
+# migrations. Optional by design: it never aborts the deploy (asegurar_embeddings in _comun.sh).
+asegurar_embeddings "$ambiente"
 critica=true
 compose up -d
 "$scripts_dir/smoke.sh" "$ambiente"

@@ -287,6 +287,27 @@ asegurar_pgvector() {
   fatal "msg=\"pgvector no quedó disponible tras instalarlo\" contenedor=\"${CONTENEDOR_POSTGRES}\""
 }
 
+# Starts the embeddings runtime of the help index (compose.embeddings.yml), one instance per
+# host shared by every environment on it. Idempotent, and --no-recreate on purpose: a running
+# instance is never replaced by a deploy, because a new model or revision means a planned
+# re-embed. Never fatal: without the runtime the help lane is skipped and the turn goes on, and
+# the backend indexer retries on its own until the runtime answers (the first start downloads
+# the model). PR environments never start it; neither does an environment whose
+# ASISTENTE_URL_EMBEDDINGS is empty (lane off) or points somewhere else.
+#   asegurar_embeddings <ambiente>
+URL_EMBEDDINGS_POR_DEFECTO="http://arsdocendi-embeddings:80"
+asegurar_embeddings() {
+  local ambiente="$1" raiz
+  [[ "$ambiente" =~ ^pr- ]] && return 0
+  [[ "${ASISTENTE_URL_EMBEDDINGS-$URL_EMBEDDINGS_POR_DEFECTO}" == "$URL_EMBEDDINGS_POR_DEFECTO" ]] || return 0
+  raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  if docker compose -p embeddings -f "$raiz/compose/compose.embeddings.yml" up -d --no-recreate >&2; then
+    log_info msg="runtime de embeddings en marcha" contenedor="arsdocendi-embeddings"
+  else
+    log_warn msg="no se pudo iniciar el runtime de embeddings; el carril de ayuda queda omitido" ambiente="$ambiente"
+  fi
+}
+
 # Escapa un valor para interpolarlo como literal SQL: duplica las comillas
 # simples y devuelve el literal ya entrecomillado.
 #
